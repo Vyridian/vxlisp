@@ -1,0 +1,272 @@
+
+  typealias Type_cast_funcn = (Vx_Core.Type_type, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_code_funcn = (Vx_Core.Type_scope, Int, String, Vx_Core.Type_any) -> String
+  typealias Type_copy_funcn = (Vx_Core.Type_anylist, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_count_funcn = (Vx_Core.Type_any) -> Int
+  typealias Type_get_keyn_funcn = (String, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_get_indexn_funcn = (Int, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_listany_funcn = (Vx_Core.Type_any) -> [Vx_Core.Type_any]
+  typealias Type_listkey_funcn = (Vx_Core.Type_any) -> [String]
+  typealias Type_mapany_funcn = (Vx_Core.Type_any) -> [String:Vx_Core.Type_any]
+  typealias Type_new_funcn = (Vx_Core.Type_anylist) -> Vx_Core.Type_any
+  typealias Type_run_funcn = (Vx_Core.Type_anylist) -> Vx_Core.Type_any
+  typealias Type_set_anymap_funcn = (Vx_Core.Type_anymap, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_set_keyn_funcn = (String, Vx_Core.Type_any, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_set_indexn_funcn = (Int, Vx_Core.Type_any, Vx_Core.Type_any) -> Vx_Core.Type_any
+  typealias Type_shutdown_funcn = (Vx_Core.Type_any) -> Void
+  typealias Type_value_funcn = (Vx_Core.Type_scope, Vx_Core.Type_type) -> Vx_Core.Type_any
+
+  // (type generic)
+  public class Type_generic : Equatable {
+    var p_any : Vx_Core.Type_any!
+    var p_cast_funcn : Vx_Core.Type_cast_funcn!
+    var p_code_funcn : Vx_Core.Type_code_funcn!
+    var p_copy_funcn : Vx_Core.Type_copy_funcn!
+    var p_count_funcn : Vx_Core.Type_count_funcn!
+    var p_get_keyn_funcn : Vx_Core.Type_get_keyn_funcn!
+    var p_get_indexn_funcn : Vx_Core.Type_get_indexn_funcn!
+    var p_listany_funcn : Vx_Core.Type_listany_funcn!
+    var p_listkey_funcn : Vx_Core.Type_listkey_funcn!
+    var p_mapany_funcn : Vx_Core.Type_mapany_funcn!
+    var p_new_funcn : Vx_Core.Type_new_funcn!
+    var p_run_funcn : Vx_Core.Type_run_funcn!
+    var p_set_anymap_funcn : Vx_Core.Type_set_anymap_funcn!
+    var p_set_keyn_funcn : Vx_Core.Type_set_keyn_funcn!
+    var p_set_indexn_funcn : Vx_Core.Type_set_indexn_funcn!
+    var p_shutdown_funcn : Vx_Core.Type_shutdown_funcn!
+    var p_value_funcn : Vx_Core.Type_value_funcn!
+    public init() {}
+    public static func == (value1 : Type_generic, value2 : Type_generic) -> Bool {
+      return value1 === value2
+    }
+  }
+
+  // v_constructor_generic
+  public static func v_constructor_generic(
+  ) -> Vx_Core.Type_generic {
+    Vx_Core.v_global_countup()
+    let output : Vx_Core.Type_generic = Vx_Core.Type_generic()
+    return output
+  }
+
+  // v_create_generic
+  public static func v_create_generic(
+  ) -> Vx_Core.Type_generic {
+    var output : Vx_Core.Type_generic = Vx_Core.v_constructor_generic()
+    Vx_Core.v_initialize_generic(
+      output)
+    return output
+  }
+
+  // v_initialize_generic
+  public static func v_initialize_generic(
+    _ value : Vx_Core.Type_generic
+  ) {
+    value.p_any = Vx_Core.v_any_from_type_backref(
+      Vx_Core.t_generic,
+      value)
+    value.p_cast_funcn = nil
+    value.p_code_funcn = nil
+    value.p_copy_funcn = nil
+    value.p_count_funcn = nil
+    value.p_get_keyn_funcn = nil
+    value.p_get_indexn_funcn = nil
+    value.p_listany_funcn = nil
+    value.p_listkey_funcn = nil
+    value.p_mapany_funcn = nil
+    value.p_new_funcn = nil
+    value.p_run_funcn = nil
+    value.p_set_anymap_funcn = nil
+    value.p_set_keyn_funcn = nil
+    value.p_set_indexn_funcn = nil
+    value.p_shutdown_funcn = nil
+    value.p_value_funcn = nil
+  }
+
+  // v_release_generic
+  public static func v_release_generic(
+    _ value : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_generic {
+    if value !== Vx_Core.e_generic {
+      Vx_Core.v_release_any(
+        value.p_any)
+    }
+    let output : Vx_Core.Type_generic = Vx_Core.e_generic
+    return output
+  }
+
+  // v_shutdown_generic
+  public static func v_shutdown_generic(
+    _ value : Vx_Core.Type_generic
+  ) {
+    value.p_cast_funcn = nil
+    value.p_code_funcn = nil
+    value.p_copy_funcn = nil
+    value.p_count_funcn = nil
+    value.p_get_keyn_funcn = nil
+    value.p_get_indexn_funcn = nil
+    value.p_listany_funcn = nil
+    value.p_listkey_funcn = nil
+    value.p_mapany_funcn = nil
+    value.p_new_funcn = nil
+    value.p_run_funcn = nil
+    value.p_set_anymap_funcn = nil
+    value.p_set_keyn_funcn = nil
+    value.p_set_indexn_funcn = nil
+    value.p_shutdown_funcn = nil
+    value.p_value_funcn = nil
+    Vx_Core.v_shutdown_any(
+      value.p_any)
+    Vx_Core.v_global_countdown()
+  }
+
+  // v_startup_generic
+  public static func v_startup_generic(
+  ) -> Vx_Core.Type_type {
+    var t_variable : Vx_Core.Type_type = Vx_Core.t_generic
+    var e_variable : Vx_Core.Type_generic = Vx_Core.e_generic
+    Vx_Core.v_initialize_generic(
+      e_variable)
+    Vx_Core.v_type_t_startup(
+      t_variable,
+      "vx/core",
+      "generic",
+      "generic",
+      "",
+      e_variable.p_any)
+    t_variable.p_propertymap = Vx_Core.v_varmap_from_listvar(
+      [
+        Vx_Core.v_var_new_public_from_namen_type(
+          "cast-funcn",
+          Vx_Core.t_cast_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "code-funcn",
+          Vx_Core.t_code_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "copy-funcn",
+          Vx_Core.t_copy_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "count-funcn",
+          Vx_Core.t_count_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "get-keyn-funcn",
+          Vx_Core.t_get_keyn_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "get-indexn-funcn",
+          Vx_Core.t_get_indexn_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "listany-funcn",
+          Vx_Core.t_listany_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "listkey-funcn",
+          Vx_Core.t_listkeyn_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "mapany-funcn",
+          Vx_Core.t_mapany_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "new-funcn",
+          Vx_Core.t_new_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "run-funcn",
+          Vx_Core.t_run_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "set-anymap-funcn",
+          Vx_Core.t_set_anymap_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "set-keyn-funcn",
+          Vx_Core.t_set_keyn_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "set-indexn-funcn",
+          Vx_Core.t_set_indexn_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "shutdown-funcn",
+          Vx_Core.t_shutdown_funcn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "value-funcn",
+          Vx_Core.t_value_funcn)
+      ])
+    let output : Vx_Core.Type_type = t_variable
+    return output
+  }
+
+  // v_cast_generic
+  public static func v_cast_generic(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_generic {
+    var output : Vx_Core.Type_generic = Vx_Core.e_generic
+    if type_any.p_type === Vx_Core.t_generic {
+      output = unsafeBitCast(type_any.backref, to: Vx_Core.Type_generic.self)
+    }
+    return output
+  }
+
+  // a_cast_generic
+  public static func a_cast_generic(
+    _ value : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_clone_generic
+  public static func v_clone_generic(
+    _ value : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_generic {
+    var output : Vx_Core.Type_generic = Vx_Core.v_create_generic()
+    return output
+  }
+
+  // v_copy_generic
+  public static func v_copy_generic(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ value : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_generic {
+    let output : Vx_Core.Type_generic = Vx_Core.e_generic
+    return output
+  }
+
+  // a_copy_generic
+  public static func a_copy_generic(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_generic = Vx_Core.v_cast_generic(
+      type_any)
+    let copy_value : Vx_Core.Type_generic = Vx_Core.v_copy_generic(
+      type_anylist,
+      value)
+    let output : Vx_Core.Type_any = copy_value.p_any
+    return output
+  }
+
+  // v_new_generic
+  public static func v_new_generic(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_generic {
+    let output : Vx_Core.Type_generic = Vx_Core.v_copy_generic(
+      type_anylist,
+      Vx_Core.e_generic)
+    return output
+  }
+
+  // a_new_generic
+  public static func a_new_generic(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_generic = Vx_Core.v_new_generic(
+      type_anylist)
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // f_generic
+  public static func f_generic(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_generic {
+    let output : Vx_Core.Type_generic = Vx_Core.v_new_generic(
+      type_anylist)
+    return output
+  }
+
+  public static let t_generic : Vx_Core.Type_type = Vx_Core.v_constructor_type()
+  public static let e_generic : Vx_Core.Type_generic = Vx_Core.v_constructor_generic()

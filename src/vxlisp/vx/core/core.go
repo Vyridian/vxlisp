@@ -16,6 +16,14 @@ var outputlog = false
 var outputFile *os.File
 var outputWriter *bufio.Writer
 
+// V_anylist_from_listtype_anylist_anylist
+func V_anylist_from_listtype_anylist_anylist(
+	listtype []*Type_type,
+	orig_anylist *Type_anylist,
+	type_anylist *Type_anylist) *Type_anylist {
+	return E_anylist
+}
+
 // V_anymap_any
 func V_anymap_any(
 	type_any *Type_any) *Type_anymap {
@@ -29,74 +37,85 @@ func V_anymap_any(
 	return output
 }
 
-// V_const_from_any
-func V_const_from_any(
-	type_any *Type_any) *Type_const {
-	var output *Type_const = type_any.P_const
-	return output
-}
-
-// V_empty
-func V_empty(
-	type_type *Type_type) *Type_any {
-	var output *Type_any = type_type.P_empty
-	return output
-}
-
-// V_empty_from_any
-func V_empty_from_any(
-	type_any *Type_any) *Type_any {
-	var type_type *Type_type = type_any.P_type
-	var output *Type_any = type_type.P_empty
-	return output
-}
-
-// V_get_keyn_orelse
-func V_get_keyn_orelse[T any](
-	mapany map[string]T,
-	keyn string,
-	elsen T) T {
-	var output T = elsen
-	var value, ok = mapany[keyn]
-	if ok {
-		output = value
+// V_boolean_cast_booleann
+func V_boolean_cast_booleann(
+	value bool) *Type_boolean {
+	var output *Type_boolean = C_false
+	if value {
+		output = C_true
 	}
 	return output
 }
 
-// V_type_t_startup
-func V_type_t_startup(
+// A_boolean_cast_booleann
+func A_boolean_cast_booleann(
+	booleann bool) *Type_any {
+	var output *Type_any = A_cast_boolean(
+		V_boolean_cast_booleann(
+			booleann))
+	return output
+}
+
+// V_booleann_from_boolean
+func V_booleann_from_boolean(
+	type_boolean *Type_boolean) bool {
+	var output bool = false
+	if type_boolean == C_true {
+		output = true
+	}
+	return output
+}
+
+// V_booleann_from_liststringn_findn
+func V_booleann_from_liststringn_findn(
+	liststringn []string,
+	findn string) bool {
+	var output bool = false
+	var posn int = V_intn_from_liststringn_findn(
+		liststringn,
+		findn)
+	if posn >= 1 {
+		output = true
+	}
+	return output
+}
+
+// V_booleann_from_stringn_endsn
+func V_booleann_from_stringn_endsn(
+	stringn string,
+	endsn string) bool {
+	return strings.HasSuffix(stringn, endsn)
+}
+
+// V_booleann_from_stringn_containsn
+func V_booleann_from_stringn_containsn(
+	stringn string,
+	contains string) bool {
+	return strings.Contains(
+		stringn,
+		contains)
+}
+
+// V_booleann_from_stringn_startsn
+func V_booleann_from_stringn_startsn(
+	stringn string,
+	startsn string) bool {
+	return strings.HasPrefix(
+		stringn,
+		startsn)
+}
+
+// A_cast_any
+func A_cast_any(
 	type_type *Type_type,
-	pkgnamen string,
-	namen string,
-	aliasn string,
-	extends_string *Type_string,
-	empty_any *Type_any) {
-	V_initialize_type(
+	type_any *Type_any) *Type_any {
+	var type_generic *Type_generic = V_generic_from_type(
 		type_type)
-	var pathn string = ""
-	switch pkgnamen {
-	case "":
-		pathn = namen
-	default:
-		pathn = pkgnamen +
-			"/" +
-			namen
-	}
-	type_type.P_path = pathn
-	type_type.P_pkgname = pkgnamen
-	type_type.P_name = namen
-	type_type.P_alias = aliasn
-	type_type.P_extends = extends_string
-	type_type.P_empty = empty_any
-	var type_any *Type_any = V_any_from_type_backref(
+	var output *Type_any = V_cast_from_generic(
+		type_generic,
 		type_type,
-		type_type)
-	type_any.P_const = V_const_from_type(
-		type_type)
-	type_type.P_any = type_any
-	empty_any.P_const = V_const_empty(
-		type_type)
+		type_any)
+	return output
 }
 
 // V_cast_from_generic
@@ -114,70 +133,7 @@ func V_cast_from_generic(
 	return output
 }
 
-// V_const_empty
-func V_const_empty(
-	type_type *Type_type) *Type_const {
-	var output *Type_const = V_create_const()
-	switch type_type {
-	case T_boolean:
-		output.P_name = "false"
-		output.P_alias = "false"
-	default:
-		output.P_name = type_type.P_name
-		output.P_alias = type_type.P_name
-	}
-	output.P_pkgname = type_type.P_pkgname
-	output.P_type = type_type
-	output.P_path = output.P_pkgname +
-		"/" +
-		output.P_name
-	output.P_isempty = true
-	return output
-}
-
-func V_anylist_from_listtype_anylist_anylist(
-	listtype []*Type_type,
-	orig_anylist *Type_anylist,
-	type_anylist *Type_anylist) *Type_anylist {
-	return E_anylist
-}
-
-// V_booleann_from_liststringn_findn
-func V_booleann_from_liststringn_findn(
-	liststringn []string,
-	findn string) bool {
-	var output bool = false
-	var posn int = V_intn_from_liststringn_findn(
-		liststringn,
-		findn)
-	if posn >= 1 {
-		output = true
-	}
-	return output
-}
-
-func V_booleann_from_stringn_endsn(
-	stringn string,
-	endsn string) bool {
-	return strings.HasSuffix(stringn, endsn)
-}
-
-func V_booleann_from_stringn_containsn(
-	stringn string,
-	contains string) bool {
-	return strings.Contains(
-		stringn,
-		contains)
-}
-
-func V_booleann_from_stringn_startsn(
-	stringn string,
-	startsn string) bool {
-	return strings.HasPrefix(
-		stringn,
-		startsn)
-}
-
+// V_code_from_listany
 func V_code_from_listany(
 	type_scope *Type_scope,
 	indent int,
@@ -209,7 +165,8 @@ func V_code_const_name(
 	if type_const.P_istype {
 		prefix = "t_"
 	} else if type_const.P_isempty {
-		if type_const != C_false.P_any.P_const {
+		if type_const != V_const_from_any(
+			C_false.P_any) {
 			prefix = "e_"
 		}
 	}
@@ -225,7 +182,17 @@ func V_code_const_name(
 		prefix +
 		V_code_namen(
 			type_scope,
-			type_const.P_name)
+			type_const.P_alias)
+	return output
+}
+
+// V_code_pkgname
+func V_code_pkgname(
+	type_scope *Type_scope,
+	pkgname_string *Type_string) string {
+	var output string = V_code_pkgnamen(
+		type_scope,
+		pkgname_string.P_stringn)
 	return output
 }
 
@@ -315,12 +282,12 @@ func V_code_e(
 		output = "\"\""
 	default:
 		var p_isnative bool = type_type.P_isnative
-		var p_extends *Type_string = type_type.P_extends
+		var p_extends string = type_type.P_extends
 		var container_type *Type_type = type_type.P_container
 		switch p_isnative {
 		case true:
 			switch p_extends {
-			case C_extends_list:
+			case ":list":
 				switch type_lang {
 				case C_lang_go:
 					output = "[]" +
@@ -331,7 +298,7 @@ func V_code_e(
 				default:
 					output = "[]"
 				}
-			case C_extends_map:
+			case ":map":
 				switch type_lang {
 				case C_lang_go:
 					output = "map[string]" +
@@ -362,6 +329,7 @@ func V_code_e(
 	return output
 }
 
+// V_code_func_var
 func V_code_func_var(
 	type_scope *Type_scope,
 	indent int,
@@ -399,12 +367,10 @@ func V_code_func_var(
 func V_code_lineindent(
 	type_scope *Type_scope,
 	indent int) string {
-	var output string = ""
 	var type_lang *Type_lang = type_scope.P_lang
-	output += "\n" +
-		V_stringn_from_stringn_repeatn(
-			V_stringn_cast_string(type_lang.P_indent),
-			indent)
+	var output string = V_lineindent_from_lang(
+		type_lang,
+		indent)
 	return output
 }
 
@@ -443,6 +409,7 @@ func V_code_namen(
 	return output
 }
 
+// V_code_t
 func V_code_t(
 	type_scope *Type_scope,
 	type_type *Type_type) string {
@@ -542,11 +509,6 @@ func V_code_type_typename(
 			type_scope,
 			type_type) +
 			"Type_count_funcn"
-	case T_func_funcn:
-		output = V_code_type_pkgname(
-			type_scope,
-			type_type) +
-			"Type_func_funcn"
 	case T_get_keyn_funcn:
 		output = V_code_type_pkgname(
 			type_scope,
@@ -602,6 +564,11 @@ func V_code_type_typename(
 			type_scope,
 			type_type) +
 			"Type_shutdown_funcn"
+	case T_value_funcn:
+		output = V_code_type_pkgname(
+			type_scope,
+			type_type) +
+			"Type_value_funcn"
 	default:
 		if type_type.P_isnative {
 			var p_container *Type_type = type_type.P_container
@@ -652,7 +619,7 @@ func V_code_type_typename(
 				}
 			}
 			switch type_type.P_extends {
-			case C_extends_list:
+			case ":list":
 				switch type_lang {
 				case C_lang_go:
 					output = "" +
@@ -669,7 +636,7 @@ func V_code_type_typename(
 						containertypen +
 						"]"
 				}
-			case C_extends_map:
+			case ":map":
 				switch type_lang {
 				case C_lang_go:
 					output = "" +
@@ -816,12 +783,22 @@ func V_code_var_value(
 			case C_true.P_any:
 				output = "true"
 			}
+		case T_intn:
+			switch value_any.P_type {
+			case T_int:
+				var type_int *Type_int = V_cast_int(
+					value_any)
+				output = V_stringn_cast_intn(
+					type_int.P_intn)
+			}
 		case T_stringn:
 			switch value_any.P_type {
 			case T_string:
 				var type_string *Type_string = V_cast_string(
 					value_any)
-				output = "\"" + type_string.P_stringn + "\""
+				output = "\"" +
+					type_string.P_stringn +
+					"\""
 			}
 		}
 		if output == "" {
@@ -835,33 +812,74 @@ func V_code_var_value(
 	return output
 }
 
+// V_code_var_name
 func V_code_var_name(
 	type_scope *Type_scope,
 	type_var *Type_var) string {
-	var output string = V_code_name(
+	var varnamen string = V_code_name(
 		type_scope,
 		type_var.P_name)
+	var pkgnamen string = ""
+	if type_var.P_pkgname != E_string {
+		pkgnamen = V_code_pkgname(
+			type_scope,
+			type_var.P_pkgname)
+	}
+	var prefixn string = ""
 	var type_lang *Type_lang = type_scope.P_lang
-	if type_var.P_type == T_global {
+	if (type_var.P_type == T_global) && (varnamen == "global") {
 		switch type_lang {
 		case C_lang_go:
-			output = "G_" + output
+			prefixn = "G_"
 		default:
-			output = "g_" + output
+			prefixn = "g_"
 		}
 	} else if type_var.P_public == C_true {
 		switch type_lang {
 		case C_lang_go:
-			output = "P_" + output
+			prefixn = "P_"
 		default:
-			output = "p_" + output
+			prefixn = "p_"
 		}
 	}
+	var output string = pkgnamen +
+		prefixn +
+		varnamen
 	return output
 }
 
-// V_const_from_pkgnamen_namen_aliasn_any
-func V_const_from_pkgnamen_namen_aliasn_any(
+// V_const_from_any
+func V_const_from_any(
+	type_any *Type_any) *Type_const {
+	var type_mixin *Type_mixin = V_mixin_from_any(
+		type_any)
+	var output *Type_const = type_mixin.P_const
+	return output
+}
+
+// V_const_new_empty
+func V_const_new_empty(
+	type_type *Type_type) *Type_const {
+	var output *Type_const = V_create_const()
+	switch type_type {
+	case T_boolean:
+		output.P_name = "false"
+		output.P_alias = "false"
+	default:
+		output.P_name = type_type.P_name
+		output.P_alias = type_type.P_alias
+	}
+	output.P_pkgname = type_type.P_pkgname
+	output.P_type = type_type
+	output.P_path = output.P_pkgname +
+		"/" +
+		output.P_name
+	output.P_isempty = true
+	return output
+}
+
+// V_const_new_from_pkgnamen_namen_aliasn_any
+func V_const_new_from_pkgnamen_namen_aliasn_any(
 	pkgnamen string,
 	namen string,
 	aliasn string,
@@ -878,14 +896,70 @@ func V_const_from_pkgnamen_namen_aliasn_any(
 	output.P_name = namen
 	output.P_alias = aliasn
 	output.P_type = type_any.P_type
-	type_any.P_const = output
+	type_any.P_mixin = V_mixin_new_from_const(
+		output)
+	return output
+}
+
+// V_copy_from_generic
+func V_copy_from_generic(
+	type_anylist *Type_anylist,
+	type_any *Type_any,
+	type_generic *Type_generic) *Type_any {
+	var output *Type_any = E_any
+	var call_funcn Type_copy_funcn = type_generic.P_copy_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			type_anylist,
+			type_any)
+	}
+	return output
+}
+
+// V_count_from_generic
+func V_count_from_generic(
+	type_any *Type_any,
+	type_generic *Type_generic) int {
+	var output int = 0
+	var call_funcn Type_count_funcn = type_generic.P_count_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			type_any)
+	} else {
+		var type_type *Type_type = type_any.P_type
+		switch type_type.P_extends {
+		case ":list":
+			var listany []*Type_any = A_listany_any(
+				type_any)
+			output = len(listany)
+		case ":map", ":struct", ":func":
+			var listkey []string = A_listkey_any(
+				type_any)
+			output = len(listkey)
+		}
+	}
+	return output
+}
+
+// V_empty
+func V_empty(
+	type_type *Type_type) *Type_any {
+	var output *Type_any = type_type.P_empty
+	return output
+}
+
+// V_empty_from_any
+func V_empty_from_any(
+	type_any *Type_any) *Type_any {
+	var type_type *Type_type = type_any.P_type
+	var output *Type_any = type_type.P_empty
 	return output
 }
 
 // V_extends_from_any
 func V_extends_from_any(
-	type_any *Type_any) *Type_string {
-	var output = V_extends_from_type(
+	type_any *Type_any) string {
+	var output string = V_extends_from_type(
 		V_type_from_any(
 			type_any))
 	return output
@@ -893,8 +967,8 @@ func V_extends_from_any(
 
 // V_extends_from_type
 func V_extends_from_type(
-	type_type *Type_type) *Type_string {
-	var output = type_type.P_extends
+	type_type *Type_type) string {
+	var output string = type_type.P_extends
 	return output
 }
 
@@ -935,12 +1009,185 @@ func V_file_stringn_read_from_filenamen(
 	return text, msgblock
 }
 
+// V_get_indexn_from_generic
+func V_get_indexn_from_generic(
+	indexn int,
+	type_any *Type_any,
+	type_generic *Type_generic) *Type_any {
+	var output *Type_any = E_any
+	var call_funcn Type_get_indexn_funcn = type_generic.P_get_indexn_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			indexn,
+			type_any)
+	}
+	return output
+}
+
+// V_get_keyn_from_generic
+func V_get_keyn_from_generic(
+	keyn string,
+	type_any *Type_any,
+	type_generic *Type_generic) *Type_any {
+	var output *Type_any = E_any
+	var call_funcn Type_get_keyn_funcn = type_generic.P_get_keyn_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			keyn,
+			type_any)
+	}
+	return output
+}
+
+// V_get_keyn_orelse
+func V_get_keyn_orelse[T any](
+	mapany map[string]T,
+	keyn string,
+	elsen T) T {
+	var output T = elsen
+	var value, ok = mapany[keyn]
+	if ok {
+		output = value
+	}
+	return output
+}
+
 // V_global_core
 func V_global_core() *Type_global {
 	V_startup_global()
 	var output *Type_global = V_create_global()
-	output.P_project = V_project_create()
+	output.P_project = V_create_project()
 	return output
+}
+
+// V_global_countdown
+func V_global_countdown() {
+	G_global.P_refcount -= 1
+}
+
+// V_global_countup
+func V_global_countup() {
+	G_global.P_refcount += 1
+}
+
+// V_global_register_from_package
+func V_global_register_from_package(
+	type_scope *Type_scope,
+	type_package *Type_package) *Type_func_call {
+	var t_global_register *Type_type = V_t_global_register_from_pathn_listtype_listconst(
+		type_scope)
+	var pathn string = type_package.P_path
+	var p_path_string *Type_string = V_string_cast_stringn(
+		pathn)
+	var type_typemap *Type_typemap = type_package.P_typemap
+	var type_typelist *Type_typelist = V_typelist_from_typemap(
+		type_typemap)
+	var type_constmap *Type_constmap = type_package.P_constmap
+	var type_constlist *Type_constlist = V_constlist_from_constmap(
+		type_constmap)
+	var p_listtype []*Type_any = []*Type_any{}
+	var p_listconst []*Type_any = []*Type_any{}
+	for _, type_type := range type_typelist.P_listtype {
+		var t_x_startup *Type_type = V_t_startup_x(
+			type_scope,
+			type_type)
+		var func_call *Type_any = A_func_call(
+			t_x_startup,
+			E_anylist)
+		p_listtype = append(p_listtype, func_call)
+	}
+	for _, type_const := range type_constlist.P_listconst {
+		var t_startup_x *Type_type = V_t_const_startup_x(
+			type_scope,
+			type_const)
+		var func_call *Type_any = A_func_call(
+			t_startup_x,
+			E_anylist)
+		p_listconst = append(p_listconst, func_call)
+	}
+	var type_anylist *Type_anylist = V_anylist_from_listany(
+		[]*Type_any{
+			p_path_string.P_any,
+			A_anylist_run_from_listany(
+				p_listtype),
+			A_anylist_run_from_listany(
+				p_listconst)})
+	var output *Type_func_call = V_func_call(
+		t_global_register,
+		type_anylist)
+	return output
+}
+
+// A_global_register_from_package
+func A_global_register_from_package(
+	type_scope *Type_scope,
+	type_package *Type_package) *Type_any {
+	var type_func_call *Type_func_call = V_global_register_from_package(
+		type_scope,
+		type_package)
+	var func_call_any *Type_any = type_func_call.P_any
+	var isregistered_var *Type_var = V_var_new_static_from_namen_type(
+		"isregistered",
+		T_booleann)
+	var type_var_declare *Type_var_declare = V_var_declare(
+		isregistered_var,
+		func_call_any)
+	var output *Type_any = type_var_declare.P_any
+	return output
+}
+
+// V_global_register_from_pathn_listtype_listconst
+func V_global_register_from_pathn_listtype_listconst(
+	pathn string,
+	listtype []*Type_type,
+	listany []*Type_any) bool {
+	var listkey []string = []string{}
+	var listconstany []*Type_any = []*Type_any{}
+	var listconst []*Type_const = []*Type_const{}
+	for _, type_any := range listany {
+		var type_const *Type_const = V_const_from_any(
+			type_any)
+		if type_const != E_const {
+			var namen string = type_const.P_name
+			listkey = append(listkey, namen)
+			listconstany = append(listconstany, type_any)
+			listconst = append(listconst, type_const)
+		}
+	}
+	var anymap *Type_anymap = V_anymap_from_listkey_listany(
+		listkey,
+		listconstany)
+	var constmap *Type_constmap = V_constmap_from_listconst(
+		listconst)
+	var typemap *Type_typemap = V_typemap_from_listtype(
+		listtype)
+	var type_package *Type_package = V_create_package()
+	type_package.P_path = pathn
+	type_package.P_anymap = V_reserve_anymap(
+		anymap)
+	type_package.P_constmap = V_reserve_constmap(
+		constmap)
+	type_package.P_typemap = V_reserve_typemap(
+		typemap)
+	var type_project *Type_project = G_global.P_project
+	var type_packagemap *Type_packagemap = type_project.P_packagemap
+	type_project.P_packagemap = V_replace_packagemap(
+		type_packagemap,
+		V_copy_packagemap(
+			type_packagemap,
+			V_anylist_from_listany(
+				[]*Type_any{
+					A_string_cast_stringn(
+						pathn),
+					type_package.P_any})))
+	var output bool = true
+	return output
+}
+
+// V_global_shutdown
+func V_global_shutdown() {
+	V_shutdown_global(
+		G_global)
 }
 
 // V_indentn_from_lang
@@ -991,18 +1238,28 @@ func V_intn_from_stringn_findlastn(
 	return strings.LastIndex(stringn, findlastn)
 }
 
+// V_is_empty
 func V_is_empty(
 	type_any *Type_any) *Type_boolean {
 	var output *Type_boolean = C_false
 	if type_any == E_any {
 		output = C_true
 	} else {
-		var type_const *Type_const = type_any.P_const
+		var type_const *Type_const = V_const_from_any(
+			type_any)
 		if type_const == E_const {
 		} else if type_const.P_isempty {
 			output = C_true
 		}
 	}
+	return output
+}
+
+func V_isrun_from_any(
+	type_any *Type_any) bool {
+	var type_mixin *Type_mixin = V_mixin_from_any(
+		type_any)
+	var output bool = type_mixin.P_isrun
 	return output
 }
 
@@ -1018,6 +1275,31 @@ func V_lineindent(
 	return output
 }
 
+// V_lineindent_from_lang
+func V_lineindent_from_lang(
+	type_lang *Type_lang,
+	indent int) string {
+	var output string = "\n" +
+		V_stringn_from_stringn_repeatn(
+			V_stringn_cast_string(
+				type_lang.P_indent),
+			indent)
+	return output
+}
+
+// V_listany_from_generic
+func V_listany_from_generic(
+	type_any *Type_any,
+	type_generic *Type_generic) []*Type_any {
+	var output []*Type_any = []*Type_any{}
+	var call_funcn Type_listany_funcn = type_generic.P_listany_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			type_any)
+	}
+	return output
+}
+
 func V_listany_immutable(
 	listany []*Type_any) []*Type_any {
 	var output []*Type_any = []*Type_any{}
@@ -1029,6 +1311,24 @@ func V_listany_mutable(
 	listany []*Type_any) []*Type_any {
 	var output []*Type_any = []*Type_any{}
 	copy(output, listany)
+	return output
+}
+
+// V_listkey_from_generic
+func V_listkey_from_generic(
+	type_any *Type_any,
+	type_generic *Type_generic) []string {
+	var output []string = []string{}
+	var call_funcn Type_listkey_funcn = type_generic.P_listkey_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			type_any)
+	} else {
+		var type_type *Type_type = type_any.P_type
+		var type_varmap *Type_varmap = type_type.P_propertymap
+		output = V_listkey_varmap(
+			type_varmap)
+	}
 	return output
 }
 
@@ -1090,6 +1390,7 @@ func V_log_any(
 		displayn)
 }
 
+// V_log_listany
 func V_log_listany(
 	listany []*Type_any) {
 	if len(listany) == 0 {
@@ -1104,6 +1405,7 @@ func V_log_listany(
 	}
 }
 
+// V_log_liststringn
 func V_log_liststringn(
 	liststringn []string) {
 	if len(liststringn) == 0 {
@@ -1118,6 +1420,7 @@ func V_log_liststringn(
 	}
 }
 
+// V_log_stringn
 func V_log_stringn(
 	stringn string) {
 	fmt.Println(stringn)
@@ -1129,18 +1432,80 @@ func V_log_stringn(
 	}
 }
 
+// V_mapany_from_generic
+func V_mapany_from_generic(
+	type_any *Type_any,
+	type_generic *Type_generic) map[string]*Type_any {
+	var output map[string]*Type_any = map[string]*Type_any{}
+	var call_funcn Type_mapany_funcn = type_generic.P_mapany_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			type_any)
+	} else {
+		var listkey []string = V_listkey_from_generic(
+			type_any,
+			type_generic)
+		if len(listkey) > 0 {
+			for _, keyn := range listkey {
+				if keyn != "" {
+					var value_any *Type_any = V_get_keyn_from_generic(
+						keyn,
+						type_any,
+						type_generic)
+					if V_is_empty(
+						value_any) == C_false {
+						output[keyn] = value_any
+					}
+				}
+			}
+		}
+	}
+	return output
+}
+
+// V_mapany_immutable
 func V_mapany_immutable(
 	mapany map[string]*Type_any) map[string]*Type_any {
 	var output map[string]*Type_any = maps.Clone(mapany)
 	return output
 }
 
+// V_mapany_mutable
 func V_mapany_mutable(
 	mapany map[string]*Type_any) map[string]*Type_any {
 	var output map[string]*Type_any = maps.Clone(mapany)
 	return output
 }
 
+// V_mixin_from_any
+func V_mixin_from_any(
+	type_any *Type_any) *Type_mixin {
+	var output *Type_mixin = type_any.P_mixin
+	return output
+}
+
+// V_mixin_new_from_const
+func V_mixin_new_from_const(
+	type_const *Type_const) *Type_mixin {
+	var output *Type_mixin = V_create_mixin()
+	output.P_const = type_const
+	return output
+}
+
+// V_native_new_from_stringmap
+func V_native_new_from_stringmap(
+	type_stringmap *Type_stringmap) *Type_native {
+	var output *Type_native = V_create_native()
+	var listkey []string = []string{}
+	listkey = append(listkey, type_stringmap.P_listkey...)
+	var mapvalue map[string]*Type_string = map[string]*Type_string{}
+	maps.Copy(mapvalue, type_stringmap.P_mapstring)
+	output.P_listkey = listkey
+	output.P_mapstring = mapvalue
+	return output
+}
+
+// V_namen_from_lang
 func V_namen_from_lang(
 	type_lang *Type_lang) string {
 	var output string = V_stringn_cast_string(
@@ -1160,16 +1525,6 @@ func V_release_except_listany(
 	}
 }
 
-// V_release_global
-func V_release_global() {
-	G_global.P_refcount -= 1
-}
-
-// V_reserve_global
-func V_reserve_global() {
-	G_global.P_refcount += 1
-}
-
 // V_release_listany
 func V_release_listany(
 	listany []*Type_any) {
@@ -1186,6 +1541,87 @@ func V_reserve_listany(
 		V_reserve_any(
 			type_any)
 	}
+}
+
+// V_set_isrun_any
+func V_set_isrun_any(
+	isrun bool,
+	type_any *Type_any) {
+	var type_mixin *Type_mixin = V_mixin_from_any(
+		type_any)
+	if type_mixin == E_mixin {
+		type_mixin = V_create_mixin()
+		type_mixin.P_isrun = isrun
+		type_any.P_mixin = type_mixin
+	} else {
+		type_mixin.P_isrun = isrun
+	}
+}
+
+// V_string_cast_stringn
+func V_string_cast_stringn(
+	value string) *Type_string {
+	var output *Type_string = E_string
+	if value != "" {
+		output = V_create_string()
+		output.P_stringn = value
+	}
+	return output
+}
+
+// A_string_cast_stringn
+func A_string_cast_stringn(
+	value string) *Type_any {
+	var type_string *Type_string = V_string_cast_stringn(
+		value)
+	var output *Type_any = A_cast_string(
+		type_string)
+	return output
+}
+
+// V_stringmap_from_liststringn
+func V_stringmap_from_liststringn(
+	liststringn []string) *Type_stringmap {
+	var output *Type_stringmap = V_stringmap_create()
+	var listkey []string = []string{}
+	var mapstring map[string]*Type_string = map[string]*Type_string{}
+	var key = ""
+	for _, stringn := range liststringn {
+		if stringn == "" {
+		} else if key == "" {
+			key = stringn
+			if V_booleann_from_stringn_startsn(
+				key,
+				":") {
+				key = V_stringn_from_stringn_aftern(
+					key,
+					":")
+			}
+		} else {
+			if !V_booleann_from_liststringn_findn(
+				listkey,
+				key) {
+				listkey = append(listkey, key)
+			}
+			var type_string = V_string_cast_stringn(stringn)
+			mapstring[key] = type_string
+			key = ""
+		}
+	}
+	if len(listkey) > 0 {
+		output.P_listkey = listkey
+		output.P_mapstring = mapstring
+	}
+	return output
+}
+
+// A_stringmap_from_liststringn
+func A_stringmap_from_liststringn(
+	liststringn []string) *Type_any {
+	var type_stringmap *Type_stringmap = V_stringmap_from_liststringn(
+		liststringn)
+	var output *Type_any = type_stringmap.P_any
+	return output
 }
 
 func V_stringn_cast_intn(
@@ -1305,6 +1741,7 @@ func V_stringn_display_from_any_indent(
 	return output
 }
 
+// V_stringn_display_from_any_indent_value
 func V_stringn_display_from_any_indent_value(
 	type_any *Type_any,
 	indent int) string {
@@ -1326,7 +1763,8 @@ func V_stringn_display_from_any_indent_first(
 	if firstn {
 		indentfirst = lineindent
 	}
-	var type_const = type_any.P_const
+	var type_const *Type_const = V_const_from_any(
+		type_any)
 	if indent != 0 && type_const != E_const {
 		var constpath = type_const.P_path
 		var constname = type_const.P_name
@@ -1376,7 +1814,7 @@ func V_stringn_display_from_any_indent_first(
 			var props = ""
 			var p_extends = type_type.P_extends
 			switch p_extends {
-			case C_extends_list:
+			case ":list":
 				var listany []*Type_any = A_listany_any(type_any)
 				if len(listany) > 0 {
 					var listprop []string = []string{}
@@ -1388,7 +1826,7 @@ func V_stringn_display_from_any_indent_first(
 					props = V_stringn_from_liststringn(
 						listprop)
 				}
-			case C_extends_map, C_extends_struct, C_extends_func:
+			case ":map", ":struct", ":func":
 				var listkey []string = A_listkey_any(
 					type_any)
 				if len(listkey) > 0 {
@@ -1405,7 +1843,7 @@ func V_stringn_display_from_any_indent_first(
 							keyn,
 							E_any)
 						if item_any == E_any {
-						} else if (p_extends != C_extends_map) && (C_true == V_is_empty(
+						} else if (p_extends != ":map") && (C_true == V_is_empty(
 							item_any)) {
 						} else {
 							if V_booleann_from_stringn_containsn(
@@ -1538,6 +1976,7 @@ func V_stringn_from_stringn_repeatn(
 	return output
 }
 
+// V_stringn_from_string_startn_endn
 func V_stringn_from_string_startn_endn(
 	stringn string,
 	startn int,
@@ -1562,6 +2001,7 @@ func V_stringn_from_string_startn_endn(
 	return stringn[startnum:endnum]
 }
 
+// V_stringn_ucasefirst_from_stringn_delimn
 func V_stringn_ucasefirst_from_stringn_delimn(
 	stringn string,
 	delimn string) string {
@@ -1577,6 +2017,7 @@ func V_stringn_ucasefirst_from_stringn_delimn(
 	return output
 }
 
+// V_stringlist_from_anylist
 func V_stringlist_from_anylist(
 	type_anylist *Type_anylist) *Type_stringlist {
 	var liststring []*Type_string = []*Type_string{}
@@ -1596,6 +2037,7 @@ func V_stringlist_from_anylist(
 	return output
 }
 
+// V_stringn_from_liststringn
 func V_stringn_from_liststringn(
 	liststringn []string) string {
 	var output string = V_stringn_from_liststringn_joinn(
@@ -1604,6 +2046,7 @@ func V_stringn_from_liststringn(
 	return output
 }
 
+// V_stringn_from_liststringn_joinn
 func V_stringn_from_liststringn_joinn(
 	liststringn []string,
 	joinn string) string {
@@ -1613,12 +2056,14 @@ func V_stringn_from_liststringn_joinn(
 	return output
 }
 
+// V_stringn_cast_string
 func V_stringn_cast_string(
-	type_string *Type_string) string {
-	var output string = type_string.P_stringn
+	value *Type_string) string {
+	var output string = value.P_stringn
 	return output
 }
 
+// V_stringn_stripcolon
 func V_stringn_stripcolon(
 	stringn string) string {
 	var output string = stringn
@@ -1630,6 +2075,7 @@ func V_stringn_stripcolon(
 	return output
 }
 
+// V_stringn_uppercase
 func V_stringn_uppercase(
 	stringn string) string {
 	var output string = ""
@@ -1639,6 +2085,7 @@ func V_stringn_uppercase(
 	return output
 }
 
+// V_stringn_uppercasefirst
 func V_stringn_uppercasefirst(
 	stringn string) string {
 	var output string = ""
@@ -1648,20 +2095,81 @@ func V_stringn_uppercasefirst(
 	return output
 }
 
+// V_t_any_from_type_backref
+func V_t_any_from_type_backref(
+	type_scope *Type_scope) *Type_type {
+	var output *Type_type = V_create_type()
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var backref_var *Type_var = V_var_new_from_namen_type(
+		"backref",
+		T_any)
+	var return_type *Type_type = T_any
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			type_var,
+			backref_var})
+	output = V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value_funcn(
+		"v",
+		"vx/core",
+		"any<-type-backref",
+		"any<-type-backref",
+		return_type,
+		varmap,
+		V_t_any_from_type_backref_valuefuncn)
+	return output
+}
+
+// V_t_any_from_type_backref_valuefuncn
+func V_t_any_from_type_backref_valuefuncn(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_any {
+	var t_any_create *Type_type = V_t_create_x(
+		type_scope,
+		T_any)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var backref_var *Type_var = V_var_new_from_namen_type(
+		"backref",
+		T_any)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		T_any)
+	var output *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call(
+					t_any_create,
+					E_anylist)),
+			A_var_set_propertyn(
+				output_var,
+				"type",
+				A_cast_var(
+					type_var)),
+			A_var_set_propertyn(
+				output_var,
+				"backref",
+				A_cast_var(
+					backref_var))})
+	return output
+}
+
 // V_t_anymap_from_listkey_listany
 func V_t_anymap_from_listkey_listany(
 	type_scope *Type_scope) *Type_type {
 	var t_create_anymap *Type_type = V_t_create_x(
 		type_scope,
 		T_anymap)
-	var t_listany *Type_type = V_t_listx(
-		T_any)
-	var t_listkey *Type_type = V_t_listx(
-		T_stringn)
+	var t_listany *Type_type = V_t_listany()
+	var t_listkey *Type_type = V_t_liststringn()
 	var t_mapany *Type_type = V_t_mapx(
 		T_any)
-	var t_reserve_any *Type_type = V_t_reserve_any(
-		type_scope)
+	var t_reserve_any *Type_type = V_t_reserve_x(
+		type_scope,
+		T_any)
 	var listkey_var *Type_var = V_var_new_from_namen_type(
 		"listkey",
 		t_listkey)
@@ -1692,7 +2200,7 @@ func V_t_anymap_from_listkey_listany(
 	var output_var *Type_var = V_var_new_mutable_from_namen_type(
 		"output",
 		T_anymap)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			listkey_var,
 			listany_var})
@@ -1709,8 +2217,7 @@ func V_t_anymap_from_listkey_listany(
 			A_if_from_if_then(
 				A_gt(
 					keylen_var.P_any,
-					A_int_cast_intn(
-						0)),
+					E_intn.P_any),
 				A_anylist_run_from_listany(
 					[]*Type_any{
 						A_var_declare(
@@ -1756,15 +2263,14 @@ func V_t_anymap_from_listkey_listany(
 															A_var_set_append(
 																listkeyvalid_var,
 																key_var.P_any),
-															A_var_set_key(
+															A_var_set_property(
 																mapany_var,
-																key_var.P_any,
+																key_var,
 																itemvalue_var.P_any)}))}))),
 								A_if_from_if_then(
 									A_gt(
 										itemlen_var.P_any,
-										A_int_cast_intn(
-											0)),
+										E_intn.P_any),
 									A_anylist_run_from_listany(
 										[]*Type_any{
 											A_var_set(
@@ -1780,12 +2286,12 @@ func V_t_anymap_from_listkey_listany(
 												output_var,
 												":container",
 												mapany_var.P_any)}))})}))})
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"anymap<-listkey-listany",
 		"anymap<-listkey-listany",
 		T_anymap,
-		varlist,
+		varmap,
 		value)
 	return output
 }
@@ -1794,31 +2300,38 @@ func V_t_anymap_from_listkey_listany(
 func V_t_clone_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		type_type)
-	var output_var *Type_var = V_var_new_mutable_from_namen_type(
-		"output",
-		type_type)
-	var t_create_x *Type_type = V_t_create_x(
-		type_scope,
-		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			value_var})
-	var value *Type_any = A_anylist_from_listany(
-		[]*Type_any{
-			A_var_declare(
-				output_var,
-				A_func_call(
-					t_create_x,
-					E_anylist))})
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"clone",
-		type_type,
-		varlist,
-		value)
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value",
+			return_type)
+		var output_var *Type_var = V_var_new_mutable_from_namen_type(
+			"output",
+			return_type)
+		var t_create_x *Type_type = V_t_create_x(
+			type_scope,
+			type_type)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				value_var})
+		var value *Type_any = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					output_var,
+					A_func_call(
+						t_create_x,
+						E_anylist))})
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"clone",
+			return_type,
+			varmap,
+			value)
+	}
 	return output
 }
 
@@ -1831,69 +2344,162 @@ func V_t_const_constructor_x(
 		type_const.P_name
 	var funcaliasn string = "const-constructor" +
 		type_const.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		pkgnamen,
 		funcnamen,
 		funcaliasn,
 		T_type,
-		E_varlist,
+		E_varmap,
 		A_anylist_from_listany(
 			listany))
 	return output
 }
 
-// V_t_const_empty
-func V_t_const_empty() *Type_type {
-	var type_var *Type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_type)
-	var type_varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			type_var})
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"const-empty",
-		"const-empty",
-		T_type,
-		type_varlist,
-		value)
-	return output
-}
-
 // V_t_const_from_any
-func V_t_const_from_any() *Type_type {
+func V_t_const_from_any(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_const
+	var t_mixin_from_any *Type_type = V_t_mixin_from_any(
+		type_scope)
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
-	var type_varlist *Type_varlist = V_varlist_from_listvar(
+	var mixin_var *Type_var = V_var_new_from_namen_type(
+		"type-mixin",
+		T_mixin)
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			any_var})
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
-		T_const)
-	var value *Type_any = A_var_declare(
-		output_var,
-		A_var_propertyn(
-			any_var,
-			"const"))
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+		return_type)
+	var value *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				mixin_var,
+				A_func_call_any(
+					t_mixin_from_any,
+					any_var.P_any)),
+			A_var_declare(
+				output_var,
+				A_var_propertyn(
+					mixin_var,
+					"const"))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"const<-any",
 		"const<-any",
-		T_const,
-		type_varlist,
+		return_type,
+		varmap,
 		value)
 	return output
 }
 
-// V_t_const_from_pkgnamen_namen_aliasn_any
-func V_t_const_from_pkgnamen_namen_aliasn_any(
+// V_t_const_new_empty
+func V_t_const_new_empty(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_const
+	var t_create_const *Type_type = V_t_create_x(
+		type_scope,
+		T_const)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			type_var})
+	var value *Type_any = A_anylist_run_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call_any(
+					t_create_const,
+					E_any)),
+			A_switch_from_type_value_thenelselist(
+				E_type,
+				type_var.P_any,
+				V_thenelselist_from_listthenelse(
+					[]*Type_thenelse{
+						V_case_from_if_then(
+							T_boolean.P_any,
+							A_anylist_run_from_listany(
+								[]*Type_any{
+									A_var_set_propertyn(
+										output_var,
+										"name",
+										A_string_cast_stringn(
+											"false")),
+									A_var_set_propertyn(
+										output_var,
+										"alias",
+										A_string_cast_stringn(
+											"false"))})),
+						V_else(
+							A_anylist_run_from_listany(
+								[]*Type_any{
+									A_var_set_propertyn(
+										output_var,
+										"name",
+										A_var_propertyn(
+											type_var,
+											"name")),
+									A_var_set_propertyn(
+										output_var,
+										"alias",
+										A_var_propertyn(
+											type_var,
+											"alias"))}))})),
+			A_var_set_propertyn(
+				output_var,
+				"pkgname",
+				A_var_propertyn(
+					type_var,
+					"pkgname")),
+			A_var_set_propertyn(
+				output_var,
+				"type",
+				type_var.P_any),
+			A_var_set_propertyn(
+				output_var,
+				"path",
+				A_plus_new_from_type_anylist(
+					T_stringn,
+					V_anylist_from_listany(
+						[]*Type_any{
+							A_var_propertyn(
+								output_var,
+								"pkgname"),
+							A_string_cast_stringn(
+								"/"),
+							A_var_propertyn(
+								output_var,
+								"name")}))),
+			A_var_set_propertyn(
+				output_var,
+				"isempty",
+				C_true.P_any)})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"const-new-empty",
+		"const-new-empty",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_const_new_from_pkgnamen_namen_aliasn_any
+func V_t_const_new_from_pkgnamen_namen_aliasn_any(
 	type_scope *Type_scope) *Type_type {
 	var return_type *Type_type = T_const
 	var t_create_const *Type_type = V_t_create_x(
 		type_scope,
 		return_type)
+	var t_mixin_new_from_const *Type_type = V_t_mixin_new_from_const(
+		type_scope)
 	var aliasn_var *Type_var = V_var_new_from_namen_type(
 		"aliasn",
 		T_stringn)
@@ -1909,7 +2515,7 @@ func V_t_const_from_pkgnamen_namen_aliasn_any(
 	var output_var *Type_var = V_var_new_mutable_from_namen_type(
 		"output",
 		return_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			pkgnamen_var,
 			namen_var,
@@ -1961,29 +2567,97 @@ func V_t_const_from_pkgnamen_namen_aliasn_any(
 					"type")),
 			A_var_set_propertyn(
 				any_var,
-				"const",
-				output_var.P_any)})
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+				"mixin",
+				A_func_call_any(
+					t_mixin_new_from_const,
+					output_var.P_any))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
-		"const<-pkgnamen-namen-aliasn-any",
-		"const<-pkgnamen-namen-aliasn-any",
+		"const-new<-pkgnamen-namen-aliasn-any",
+		"const-new<-pkgnamen-namen-aliasn-any",
 		return_type,
-		varlist,
+		varmap,
 		value)
 	return output
 }
 
-// V_t_const_x_startup
-func V_t_const_x_startup(
+// V_t_const_new_from_type
+func V_t_const_new_from_type(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_const
+	var t_create_const *Type_type = V_t_create_x(
+		type_scope,
+		T_const)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			type_var})
+	var value *Type_any = A_anylist_run_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call_any(
+					t_create_const,
+					E_any)),
+			A_var_set_propertyn(
+				output_var,
+				"path",
+				A_var_propertyn(
+					type_var,
+					"path")),
+			A_var_set_propertyn(
+				output_var,
+				"pkgname",
+				A_var_propertyn(
+					type_var,
+					"pkgname")),
+			A_var_set_propertyn(
+				output_var,
+				"name",
+				A_var_propertyn(
+					type_var,
+					"name")),
+			A_var_set_propertyn(
+				output_var,
+				"alias",
+				A_var_propertyn(
+					type_var,
+					"alias")),
+			A_var_set_propertyn(
+				output_var,
+				"type",
+				type_var.P_any),
+			A_var_set_propertyn(
+				output_var,
+				"istype",
+				C_true.P_any)})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"const-new<-type",
+		"const-new<-type",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_const_startup_x
+func V_t_const_startup_x(
 	type_scope *Type_scope,
 	type_const *Type_const) *Type_type {
+	var return_type *Type_type = T_any
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
-		T_any)
+		return_type)
 	var type_type *Type_type = type_const.P_type
 	var c_variable_var *Type_var = V_var_new_mutable_from_namen_type(
 		"c-variable",
-		T_boolean)
+		type_type)
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
@@ -1993,11 +2667,12 @@ func V_t_const_x_startup(
 	var t_x_initialize *Type_type = V_t_initialize_x(
 		type_scope,
 		type_type)
-	var t_const_from_pkgnamen_namen_aliasn_any *Type_type = V_t_const_from_pkgnamen_namen_aliasn_any(
+	var t_const_from_pkgnamen_namen_aliasn_any *Type_type = V_t_const_new_from_pkgnamen_namen_aliasn_any(
 		type_scope)
 	var listany []*Type_any = []*Type_any{}
 	switch type_const {
-	case C_false.P_any.P_const:
+	case V_const_from_any(
+		C_false.P_any):
 		listany = []*Type_any{
 			A_var_declare(
 				c_variable_var,
@@ -2045,14 +2720,33 @@ func V_t_const_x_startup(
 		type_const.P_name
 	var funcaliasn string = "const-startup-" +
 		type_const.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		pkgnamen,
 		funcnamen,
 		funcaliasn,
-		T_any,
-		E_varlist,
+		return_type,
+		E_varmap,
 		A_anylist_from_listany(
 			listany))
+	return output
+}
+
+// V_constmap_from_listconst
+func V_constmap_from_listconst(
+	listconst []*Type_const) *Type_constmap {
+	var listkey []string = []string{}
+	var mapvalue map[string]*Type_const = map[string]*Type_const{}
+	for _, value := range listconst {
+		var keyn string = value.P_path
+		listkey = append(listkey, keyn)
+		mapvalue[keyn] = value
+	}
+	var output *Type_constmap = E_constmap
+	if len(listkey) > 0 {
+		output = V_create_constmap()
+		output.P_listkey = listkey
+		output.P_mapconst = mapvalue
+	}
 	return output
 }
 
@@ -2060,28 +2754,36 @@ func V_t_const_x_startup(
 func V_t_constructor_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var type_lang *Type_lang = type_scope.P_lang
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		type_type)
-	var t_reserve_global = V_t_reserve_global()
-	var value *Type_any = A_anylist_from_listany(
-		[]*Type_any{
-			A_if_run_from_type_booleann_then(
-				T_any,
-				type_lang.P_isrefcount,
-				A_func_call(
-					t_reserve_global,
-					E_anylist)),
-			A_var_declare(
-				output_var,
-				C_enum_new.P_any)})
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"constructor",
-		type_type,
-		E_varlist,
-		value)
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var type_lang *Type_lang = type_scope.P_lang
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var t_reserve_global = V_t_global_countup(
+			type_scope)
+		var value *Type_any = A_anylist_from_listany(
+			[]*Type_any{
+				A_if_run_from_type_booleann_then(
+					T_any,
+					type_lang.P_isrefcount,
+					A_func_call(
+						t_reserve_global,
+						E_anylist)),
+				A_var_declare(
+					output_var,
+					C_enum_new.P_any)})
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"constructor",
+			return_type,
+			E_varmap,
+			value)
+	}
 	return output
 }
 
@@ -2089,50 +2791,58 @@ func V_t_constructor_x(
 func V_t_copy_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var t_copy_funcn *Type_type = V_t_p_copy_funcn()
-	var t_generic_from_any *Type_type = V_t_generic_from_any()
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		type_type)
-	var anylist_var *Type_var = V_var_new_from_namen_type(
-		"type-anylist",
-		T_anylist)
-	var output_var *Type_var = V_var_new_mutable_from_namen_type(
-		"output",
-		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			anylist_var,
-			value_var})
-	var value *Type_any = E_any
+	var output *Type_type = E_type
 	switch type_type {
-	case T_any:
-		var generic_var *Type_var = V_var_new_mutable_from_namen_type(
-			"type-generic",
-			T_generic)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					generic_var,
-					A_func_call_any(
-						t_generic_from_any,
-						value_var.P_any)),
-				A_var_declare(
-					output_var,
-					A_var_method(
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var t_copy_funcn *Type_type = V_t_p_copy_funcn()
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value",
+			return_type)
+		var anylist_var *Type_var = V_var_new_from_namen_type(
+			"type-anylist",
+			T_anylist)
+		var output_var *Type_var = V_var_new_mutable_from_namen_type(
+			"output",
+			return_type)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				anylist_var,
+				value_var})
+		var value *Type_any = E_any
+		switch type_type {
+		case T_any:
+			var generic_var *Type_var = V_var_new_mutable_from_namen_type(
+				"type-generic",
+				T_generic)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
 						generic_var,
-						t_copy_funcn,
-						V_anylist_from_listany(
-							[]*Type_any{
-								value_var.P_any,
-								anylist_var.P_any})))})
+						A_func_call_any(
+							t_generic_from_any,
+							value_var.P_any)),
+					A_var_declare(
+						output_var,
+						A_var_method(
+							generic_var,
+							t_copy_funcn,
+							V_anylist_from_listany(
+								[]*Type_any{
+									value_var.P_any,
+									anylist_var.P_any})))})
+		}
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"copy",
+			return_type,
+			varmap,
+			value)
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"copy",
-		type_type,
-		varlist,
-		value)
 	return output
 }
 
@@ -2140,94 +2850,102 @@ func V_t_copy_x(
 func A_t_copy_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var any_var *Type_var = V_var_new_from_namen_type(
-		"type-any",
-		T_any)
-	var anylist_var *Type_var = V_var_new_from_namen_type(
-		"type-anylist",
-		T_anylist)
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		T_any)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			anylist_var,
-			any_var})
-	var value *Type_any = E_any
+	var output *Type_type = E_type
 	switch type_type {
-	case T_any:
-		var t_x_generic *Type_type = V_t_generic_x(
-			type_scope,
-			T_copy_funcn)
-		var t_generic_from_any *Type_type = V_t_generic_from_any()
-		var generic_var *Type_var = V_var_new_from_namen_type(
-			"type-generic",
-			T_generic)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					generic_var,
-					A_func_call(
-						t_generic_from_any,
-						V_anylist_from_any(
-							A_cast_var(
-								any_var)))),
-				A_var_declare(
-					output_var,
-					A_func_call(
-						t_x_generic,
-						V_anylist_from_listany(
-							[]*Type_any{
-								A_cast_var(
-									generic_var),
-								A_cast_var(
-									any_var),
-								A_cast_var(
-									anylist_var)})))})
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
 	default:
-		var t_x_cast_any *Type_type = V_t_x_cast_x(
-			type_scope,
-			type_type,
+		var full_type *Type_type = V_type_full(
+			type_type)
+		var any_var *Type_var = V_var_new_from_namen_type(
+			"type-any",
 			T_any)
-		var t_copy_x *Type_type = V_t_copy_x(
-			type_scope,
-			type_type)
-		var value_var *Type_var = V_var_new_from_namen_type(
-			"value",
-			type_type)
-		var copy_var *Type_var = V_var_new_from_namen_type(
-			"copy-value",
-			type_type)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					value_var,
-					A_func_call_any(
-						t_x_cast_any,
-						A_cast_var(
-							any_var))),
-				A_var_declare(
-					copy_var,
-					A_func_call(
-						t_copy_x,
-						V_anylist_from_listany(
-							[]*Type_any{
+		var anylist_var *Type_var = V_var_new_from_namen_type(
+			"type-anylist",
+			T_anylist)
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			T_any)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				anylist_var,
+				any_var})
+		var value *Type_any = E_any
+		switch type_type {
+		case T_any:
+			var t_copy_from_generic *Type_type = V_t_x_from_generic(
+				type_scope,
+				T_copy_funcn)
+			var t_generic_from_any *Type_type = V_t_generic_from_any(
+				type_scope)
+			var generic_var *Type_var = V_var_new_from_namen_type(
+				"type-generic",
+				T_generic)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						generic_var,
+						A_func_call(
+							t_generic_from_any,
+							V_anylist_from_any(
 								A_cast_var(
-									anylist_var),
-								A_cast_var(
-									value_var)}))),
-				A_var_declare(
-					output_var,
-					A_var_propertyn(
+									any_var)))),
+					A_var_declare(
+						output_var,
+						A_func_call(
+							t_copy_from_generic,
+							V_anylist_from_listany(
+								[]*Type_any{
+									A_cast_var(
+										anylist_var),
+									A_cast_var(
+										any_var),
+									A_cast_var(
+										generic_var)})))})
+		default:
+			var t_x_cast_any *Type_type = V_t_x_cast_x(
+				type_scope,
+				full_type,
+				T_any)
+			var t_copy_x *Type_type = V_t_copy_x(
+				type_scope,
+				full_type)
+			var value_var *Type_var = V_var_new_from_namen_type(
+				"value",
+				full_type)
+			var copy_var *Type_var = V_var_new_from_namen_type(
+				"copy-value",
+				full_type)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						value_var,
+						A_func_call_any(
+							t_x_cast_any,
+							A_cast_var(
+								any_var))),
+					A_var_declare(
 						copy_var,
-						"any"))})
+						A_func_call(
+							t_copy_x,
+							V_anylist_from_listany(
+								[]*Type_any{
+									A_cast_var(
+										anylist_var),
+									A_cast_var(
+										value_var)}))),
+					A_var_declare(
+						output_var,
+						A_var_propertyn(
+							copy_var,
+							"any"))})
+		}
+		output = A_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"copy",
+			T_any,
+			varmap,
+			value)
 	}
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"copy",
-		T_any,
-		varlist,
-		value)
 	return output
 }
 
@@ -2235,40 +2953,41 @@ func A_t_copy_x(
 func V_t_create_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var t_constructor_x = V_t_constructor_x(
-		type_scope,
-		type_type)
-	var t_initialize_x = V_t_initialize_x(
-		type_scope,
-		type_type)
-	var output_var = V_var_new_mutable_from_namen_type(
-		"output",
-		type_type)
-	var value *Type_any = A_anylist_from_listany(
-		[]*Type_any{
-			A_var_declare(
-				output_var,
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var t_constructor_x = V_t_constructor_x(
+			type_scope,
+			type_type)
+		var t_initialize_x = V_t_initialize_x(
+			type_scope,
+			type_type)
+		var output_var = V_var_new_mutable_from_namen_type(
+			"output",
+			return_type)
+		var value *Type_any = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					output_var,
+					A_func_call(
+						t_constructor_x,
+						E_anylist)),
 				A_func_call(
-					t_constructor_x,
-					E_anylist)),
-			A_func_call(
-				t_initialize_x,
-				V_anylist_from_listany(
-					[]*Type_any{
-						A_cast_var(
-							output_var)}))})
-	var pkgnamen string = type_type.P_pkgname
-	var funcnamen string = "create-" +
-		type_type.P_name
-	var funcaliasn string = "create-" +
-		type_type.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		pkgnamen,
-		funcnamen,
-		funcaliasn,
-		type_type,
-		E_varlist,
-		value)
+					t_initialize_x,
+					V_anylist_from_listany(
+						[]*Type_any{
+							A_cast_var(
+								output_var)}))})
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"create",
+			return_type,
+			E_varmap,
+			value)
+	}
 	return output
 }
 
@@ -2280,12 +2999,12 @@ func V_t_p_copy_funcn() *Type_type {
 		"type-anylist",
 		T_anylist)
 	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"p-copy-funcn",
 		"p-copy-funcn",
 		T_any,
-		V_varlist_from_listvar(
+		V_varmap_from_listvar(
 			[]*Type_var{
 				any_var,
 				anylist_var}),
@@ -2293,26 +3012,29 @@ func V_t_p_copy_funcn() *Type_type {
 	return output
 }
 
-func V_t_count_x(
+// A_t_count_x
+func A_t_count_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
+	var return_type *Type_type = T_intn
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
-		T_intn)
-	var type_varlist *Type_varlist = E_varlist
+		return_type)
+	var varmap *Type_varmap = E_varmap
 	var value *Type_any = E_any
 	switch type_type {
 	case T_any:
-		type_varlist = V_varlist_from_listvar(
+		varmap = V_varmap_from_listvar(
 			[]*Type_var{
 				any_var})
-		var t_x_generic *Type_type = V_t_generic_x(
+		var t_count_from_generic *Type_type = V_t_x_from_generic(
 			type_scope,
 			T_count_funcn)
-		var t_generic_from_any *Type_type = V_t_generic_from_any()
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
 		var generic_var *Type_var = V_var_new_from_namen_type(
 			"type-generic",
 			T_generic)
@@ -2328,366 +3050,224 @@ func V_t_count_x(
 				A_var_declare(
 					output_var,
 					A_func_call(
-						t_x_generic,
+						t_count_from_generic,
 						V_anylist_from_listany(
 							[]*Type_any{
 								A_cast_var(
-									generic_var),
+									any_var),
 								A_cast_var(
-									any_var)})))})
+									generic_var)})))})
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"count",
-		T_intn,
-		type_varlist,
+		return_type,
+		varmap,
 		value)
 	return output
 }
 
-func V_t_f_x(
+// V_t_e_x
+func V_t_e_x(
+	type_type *Type_type) *Type_type {
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"e-type",
+		"e-type",
+		type_type,
+		E_varmap,
+		E_any)
+	return output
+}
+
+// V_t_empty_x
+func V_t_empty_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
+	var typenamen string = ""
+	var value *Type_any = E_any
+	var listvar []*Type_var = []*Type_var{}
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		T_any)
 	var type_var *Type_var = V_var_new_from_namen_type(
 		"type-type",
 		T_type)
-	var anylist_var *Type_var = V_var_new_from_namen_type(
-		"type-anylist",
-		T_anylist)
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		type_type)
-	var value *Type_any = E_any
-	var type_varlist *Type_varlist = E_varlist
 	switch type_type {
 	case T_any:
-		type_varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				type_var,
-				anylist_var})
-		var t_new_x *Type_type = V_t_new_x(
-			type_scope,
-			type_type)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					A_func_call(
-						t_new_x,
-						V_anylist_from_listany(
-							[]*Type_any{
-								A_cast_var(
-									type_var),
-								A_cast_var(
-									anylist_var)})))})
-	default:
-		type_varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				anylist_var})
-		var t_x_new_any *Type_type = V_t_new_x(
-			type_scope,
-			type_type)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					A_func_call_any(
-						t_x_new_any,
-						A_cast_var(
-							anylist_var)))})
-	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"",
-		type_type,
-		type_varlist,
-		value)
-	output.P_prefix = "f"
-	return output
-}
-
-func V_t_generic_from_any() *Type_type {
-	var any_var *Type_var = V_var_new_from_namen_type(
-		"type-any",
-		T_any)
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"generic<-any",
-		"generic<-any",
-		T_generic,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				any_var}),
-		value)
-	return output
-}
-
-func V_t_generic_from_type() *Type_type {
-	var type_var *Type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_any)
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"generic<-type",
-		"generic<-type",
-		T_generic,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				type_var}),
-		value)
-	return output
-}
-
-// V_t_get_keyn_x
-func V_t_get_keyn_x(
-	type_scope *Type_scope,
-	type_type *Type_type) *Type_type {
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		type_type)
-	var keyn_var *Type_var = V_var_new_from_namen_type(
-		"keyn",
-		T_stringn)
-	var output_var *Type_var = E_var
-	var return_type *Type_type = T_any
-	var varlist *Type_varlist = E_varlist
-	var value *Type_any = E_any
-	switch type_type {
-	case T_any:
-		output_var = V_var_new_from_namen_type(
-			"output",
-			T_any)
+		typenamen = "empty<-any"
 		var any_var *Type_var = V_var_new_from_namen_type(
 			"type-any",
 			T_any)
-		varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				keyn_var,
-				any_var})
-		var t_generic_x *Type_type = V_t_generic_x(
-			type_scope,
-			T_get_keyn_funcn)
-		var t_generic_from_any *Type_type = V_t_generic_from_any()
-		var generic_var *Type_var = V_var_new_from_namen_type(
-			"type-generic",
-			T_generic)
+		listvar = append(listvar, any_var)
 		value = A_anylist_from_listany(
 			[]*Type_any{
 				A_var_declare(
-					generic_var,
-					A_func_call(
-						t_generic_from_any,
-						V_anylist_from_any(
-							any_var.P_any))),
+					type_var,
+					A_var_propertyn(
+						any_var,
+						"type")),
 				A_var_declare(
 					output_var,
-					A_func_call(
-						t_generic_x,
-						V_anylist_from_listany(
-							[]*Type_any{
-								keyn_var.P_any,
-								any_var.P_any,
-								generic_var.P_any})))})
-	default:
-		varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				keyn_var,
-				value_var})
-		switch type_type.P_extends {
-		case C_extends_map:
-			return_type = type_type.P_container
-			var t_mapvalue *Type_type = V_t_mapx(
-				return_type)
-			var mapvalue_var *Type_var = V_var_new_from_namen_type(
-				"mapvalue",
-				t_mapvalue)
-			output_var = V_var_new_from_namen_type(
-				"output",
-				return_type)
-			value = A_anylist_from_listany(
-				[]*Type_any{
-					A_var_declare(
-						mapvalue_var,
-						A_var_propertyn(
-							value_var,
-							":container")),
-					A_var_declare(
-						output_var,
-						A_var_property(
-							mapvalue_var,
-							keyn_var))})
-		case C_extends_struct:
-			output_var = V_var_new_mutable_from_namen_type(
-				"output",
-				T_any)
-			var listthenelse []*Type_thenelse = []*Type_thenelse{}
-			var p_varlist *Type_varlist = V_varlist_from_varmap(
-				type_type.P_propertymap)
-			var listvar []*Type_var = p_varlist.P_listvar
-			for _, type_var := range listvar {
-				var var_type *Type_type = type_var.P_type
-				var p_namen string = V_stringn_cast_string(
-					type_var.P_name)
-				var value_p_any *Type_any = A_var_propertyn(
-					value_var,
-					p_namen)
-				var working_type *Type_type = var_type
-				switch var_type {
-				case T_booleann:
-					working_type = T_boolean
-					var t_x_cast_x *Type_type = V_t_x_cast_x(
-						type_scope,
-						T_boolean,
-						T_booleann)
-					value_p_any = A_func_call_any(
-						t_x_cast_x,
-						value_p_any)
-				case T_floatn:
-					working_type = T_float
-					var t_x_cast_x *Type_type = V_t_x_cast_x(
-						type_scope,
-						T_float,
-						T_floatn)
-					value_p_any = A_func_call_any(
-						t_x_cast_x,
-						value_p_any)
-				case T_intn:
-					working_type = T_int
-					var t_x_cast_x *Type_type = V_t_x_cast_x(
-						type_scope,
-						T_int,
-						T_intn)
-					value_p_any = A_func_call_any(
-						t_x_cast_x,
-						value_p_any)
-				case T_stringn:
-					working_type = T_string
-					var t_x_cast_x *Type_type = V_t_x_cast_x(
-						type_scope,
-						T_string,
-						T_stringn)
-					value_p_any = A_func_call_any(
-						t_x_cast_x,
-						value_p_any)
-				}
-				switch var_type {
-				case T_any:
-					var any_var *Type_var = V_var_new_from_namen_type(
-						"type-any",
-						T_any)
-					var t_x_generic *Type_type = V_t_generic_x(
-						type_scope,
-						T_get_keyn_funcn)
-					var t_generic_from_any *Type_type = V_t_generic_from_any()
-					var generic_var *Type_var = V_var_new_from_namen_type(
-						"type-generic",
-						T_generic)
-					value = A_anylist_from_listany(
-						[]*Type_any{
-							A_var_declare(
-								generic_var,
-								A_func_call(
-									t_generic_from_any,
-									V_anylist_from_any(
-										any_var.P_any))),
-							A_var_declare(
-								output_var,
-								A_func_call(
-									t_x_generic,
-									V_anylist_from_listany(
-										[]*Type_any{
-											generic_var.P_any,
-											any_var.P_any,
-											keyn_var.P_any})))})
-				default:
-					var t_cast_x *Type_type = V_t_x_cast_x(
-						type_scope,
-						T_any,
-						working_type)
-					value_p_any = A_func_call_any(
-						t_cast_x,
-						value_p_any)
-				}
-				var type_thenelse *Type_thenelse = V_case_from_if_then(
-					A_string_cast_stringn(
-						p_namen),
-					A_var_set(
-						output_var,
-						value_p_any))
-				listthenelse = append(listthenelse, type_thenelse)
-			}
-			var thenelselist *Type_thenelselist = V_thenelselist_from_listthenelse(
-				listthenelse)
-			value = A_anylist_run_from_listany(
-				[]*Type_any{
-					A_var_declare(
-						output_var,
-						E_any),
-					A_switch_from_type_value_thenelselist(
-						E_type,
-						keyn_var.P_any,
-						thenelselist)})
-		}
+					A_var_propertyn(
+						type_var,
+						"empty"))})
+	case T_type:
+		typenamen = "empty"
+		listvar = append(listvar, type_var)
+		value = A_var_declare(
+			output_var,
+			A_var_propertyn(
+				type_var,
+				"empty"))
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"get-keyn",
-		return_type,
-		varlist,
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		listvar)
+	var pkgnamen string = type_type.P_pkgname
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		pkgnamen,
+		typenamen,
+		typenamen,
+		T_any,
+		varmap,
 		value)
 	return output
 }
 
-func A_t_get_keyn_x(
+// V_t_f_x
+func V_t_f_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var type_var *Type_var = V_var_new_from_namen_type(
+			"type-type",
+			T_type)
+		var anylist_var *Type_var = V_var_new_from_namen_type(
+			"type-anylist",
+			T_anylist)
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var value *Type_any = E_any
+		var varmap *Type_varmap = E_varmap
+		switch type_type {
+		case T_any:
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					type_var,
+					anylist_var})
+			var t_new_x *Type_type = A_t_new_x(
+				type_scope,
+				type_type)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						A_func_call(
+							t_new_x,
+							V_anylist_from_listany(
+								[]*Type_any{
+									A_cast_var(
+										type_var),
+									A_cast_var(
+										anylist_var)})))})
+		default:
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					anylist_var})
+			var t_x_new_any *Type_type = V_t_new_x(
+				type_scope,
+				type_type)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						A_func_call_any(
+							t_x_new_any,
+							A_cast_var(
+								anylist_var)))})
+		}
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"",
+			return_type,
+			varmap,
+			value)
+		output.P_prefix = "f"
+	}
+	return output
+}
+
+// V_t_generic_from_any
+func V_t_generic_from_any(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_generic
+	var t_generic_from_type *Type_type = V_t_generic_from_type(
+		type_scope)
+	var t_type_from_any *Type_type = V_t_type_from_any(
+		type_scope)
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
-	var keyn_var *Type_var = V_var_new_from_namen_type(
-		"keyn",
-		T_stringn)
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
-		T_any)
-	var value *Type_any = E_any
-	var varlist *Type_varlist = V_varlist_from_listvar(
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
-			keyn_var,
 			any_var})
-	var t_cast_x *Type_type = V_t_x_cast_x(
-		type_scope,
-		type_type,
-		T_any)
-	var t_get_keyn_x *Type_type = V_t_get_keyn_x(
-		type_scope,
-		type_type)
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		type_type)
-	value = A_anylist_from_listany(
+	var value *Type_any = A_anylist_run_from_listany(
 		[]*Type_any{
 			A_var_declare(
-				value_var,
-				A_func_call(
-					t_cast_x,
-					V_anylist_from_any(
-						any_var.P_any))),
+				type_var,
+				A_func_call_any(
+					t_type_from_any,
+					any_var.P_any)),
 			A_var_declare(
 				output_var,
-				A_func_call(
-					t_get_keyn_x,
-					V_anylist_from_listany(
-						[]*Type_any{
-							keyn_var.P_any,
-							value_var.P_any})))})
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"get-keyn",
-		T_any,
-		varlist,
+				A_func_call_any(
+					t_generic_from_type,
+					type_var.P_any))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"generic<-any",
+		"generic<-any",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+func V_t_generic_from_type(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_generic
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			type_var})
+	var value *Type_any = A_var_declare(
+		output_var,
+		A_var_propertyn(
+			type_var,
+			"type-generic"))
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"generic<-type",
+		"generic<-type",
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -2738,116 +3318,78 @@ func V_t_get_indexn_x(
 		T_intn)
 	var output_var *Type_var = E_var
 	var item_type *Type_type = T_any
-	var varlist *Type_varlist = E_varlist
+	var varmap *Type_varmap = E_varmap
 	var value *Type_any = E_any
 	if !type_type.P_isnative {
-		switch type_type {
-		case T_any:
-			output_var = V_var_new_from_namen_type(
-				"output",
-				item_type)
-			var any_var *Type_var = V_var_new_from_namen_type(
-				"type-any",
-				T_any)
-			varlist = V_varlist_from_listvar(
-				[]*Type_var{
-					indexn_var,
-					any_var})
-			var t_generic_x *Type_type = V_t_generic_x(
-				type_scope,
-				T_get_indexn_funcn)
-			var t_generic_from_any *Type_type = V_t_generic_from_any()
-			var generic_var *Type_var = V_var_new_from_namen_type(
-				"type-generic",
-				T_generic)
-			value = A_anylist_from_listany(
-				[]*Type_any{
-					A_var_declare(
-						generic_var,
-						A_func_call(
-							t_generic_from_any,
-							V_anylist_from_any(
-								any_var.P_any))),
-					A_var_declare(
-						output_var,
-						A_func_call(
-							t_generic_x,
-							V_anylist_from_listany(
-								[]*Type_any{
-									indexn_var.P_any,
-									any_var.P_any,
-									generic_var.P_any})))})
-		default:
-			item_type = type_type.P_container
-			output_var = V_var_new_mutable_from_namen_type(
-				"output",
-				item_type)
-			var value_var *Type_var = V_var_new_from_namen_type(
-				"value",
-				type_type)
-			varlist = V_varlist_from_listvar(
-				[]*Type_var{
-					indexn_var,
-					value_var})
-			var t_listitem *Type_type = V_t_listx(
-				item_type)
-			var listitem_var *Type_var = V_var_new_from_namen_type(
-				"listitem",
-				t_listitem)
-			var item_var *Type_var = V_var_new_from_namen_type(
-				"item",
-				item_type)
-			var t_get_indexn_listvar *Type_type = V_t_get_indexn_x(
-				type_scope,
-				t_listitem)
-			var offset_var *Type_var = V_var_new_from_namen_type(
-				"offsetn",
-				T_intn)
-			value = A_anylist_from_listany(
-				[]*Type_any{
-					A_var_declare(
-						output_var,
-						E_var.P_any),
-					A_var_declare(
-						listitem_var,
-						A_var_propertyn(
-							value_var,
-							":container")),
-					A_if_from_if_then(
-						A_le(
-							A_func_call_any(
-								T_length_1,
-								listitem_var.P_any),
-							indexn_var.P_any),
-						A_anylist_run_from_listany(
-							[]*Type_any{
-								A_var_declare(
-									offset_var,
-									A_func_call(
-										T_minus,
-										V_anylist_from_listany(
-											[]*Type_any{
-												indexn_var.P_any,
-												A_int_cast_intn(
-													1)}))),
-								A_var_declare(
-									item_var,
-									A_func_call(
-										t_get_indexn_listvar,
-										V_anylist_from_listany(
-											[]*Type_any{
-												listitem_var.P_any,
-												offset_var.P_any}))),
-								A_var_set(
-									output_var,
-									item_var.P_any)}))})
-		}
+		item_type = type_type.P_container
+		output_var = V_var_new_mutable_from_namen_type(
+			"output",
+			item_type)
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value",
+			type_type)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				indexn_var,
+				value_var})
+		var t_listitem *Type_type = V_t_listx(
+			item_type)
+		var listitem_var *Type_var = V_var_new_from_namen_type(
+			"listitem",
+			t_listitem)
+		var item_var *Type_var = V_var_new_from_namen_type(
+			"item",
+			item_type)
+		var t_get_indexn_listvar *Type_type = V_t_get_indexn_x(
+			type_scope,
+			t_listitem)
+		var offset_var *Type_var = V_var_new_from_namen_type(
+			"offsetn",
+			T_intn)
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					output_var,
+					E_any),
+				A_var_declare(
+					listitem_var,
+					A_var_propertyn(
+						value_var,
+						":container")),
+				A_if_from_if_then(
+					A_le(
+						A_func_call_any(
+							T_length_1,
+							listitem_var.P_any),
+						indexn_var.P_any),
+					A_anylist_run_from_listany(
+						[]*Type_any{
+							A_var_declare(
+								offset_var,
+								A_func_call(
+									T_minus,
+									V_anylist_from_listany(
+										[]*Type_any{
+											indexn_var.P_any,
+											A_int_cast_intn(
+												1)}))),
+							A_var_declare(
+								item_var,
+								A_func_call(
+									t_get_indexn_listvar,
+									V_anylist_from_listany(
+										[]*Type_any{
+											listitem_var.P_any,
+											offset_var.P_any}))),
+							A_var_set(
+								output_var,
+								item_var.P_any)}))})
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = V_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"get-indexn",
 		item_type,
-		varlist,
+		varmap,
 		value)
 	if type_type.P_isnative {
 		var type_generic *Type_generic = V_create_generic()
@@ -2857,9 +3399,12 @@ func V_t_get_indexn_x(
 	return output
 }
 
+// A_t_get_indexn_x
 func A_t_get_indexn_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
+	var return_type *Type_type = T_any
+	var item_type *Type_type = T_any
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
@@ -2868,51 +3413,463 @@ func A_t_get_indexn_x(
 		T_intn)
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
-		T_any)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			indexn_var,
 			any_var})
 	var value *Type_any = E_any
+	switch type_type {
+	case T_any:
+		output_var = V_var_new_from_namen_type(
+			"output",
+			item_type)
+		var any_var *Type_var = V_var_new_from_namen_type(
+			"type-any",
+			T_any)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				indexn_var,
+				any_var})
+		var t_get_indexn_from_generic *Type_type = V_t_x_from_generic(
+			type_scope,
+			T_get_indexn_funcn)
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
+		var generic_var *Type_var = V_var_new_from_namen_type(
+			"type-generic",
+			T_generic)
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					generic_var,
+					A_func_call(
+						t_generic_from_any,
+						V_anylist_from_any(
+							any_var.P_any))),
+				A_var_declare(
+					output_var,
+					A_func_call(
+						t_get_indexn_from_generic,
+						V_anylist_from_listany(
+							[]*Type_any{
+								indexn_var.P_any,
+								any_var.P_any,
+								generic_var.P_any})))})
+	default:
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value",
+			type_type)
+		var container_type *Type_type = type_type.P_container
+		var item_var *Type_var = V_var_new_from_namen_type(
+			"item",
+			container_type)
+		var t_value_cast *Type_type = V_t_x_cast_x(
+			type_scope,
+			type_type,
+			T_any)
+		var t_get_indexn_x *Type_type = V_t_get_indexn_x(
+			type_scope,
+			type_type)
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					value_var,
+					A_func_call_any(
+						t_value_cast,
+						any_var.P_any)),
+				A_var_declare(
+					item_var,
+					A_func_call(
+						t_get_indexn_x,
+						V_anylist_from_listany(
+							[]*Type_any{
+								indexn_var.P_any,
+								value_var.P_any}))),
+				A_var_declare(
+					output_var,
+					A_var_propertyn(
+						item_var,
+						"any"))})
+	}
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
+		type_type,
+		"get-indexn",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_get_keyn_x
+func V_t_get_keyn_x(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_type {
 	var value_var *Type_var = V_var_new_from_namen_type(
 		"value",
 		type_type)
-	var container_type *Type_type = type_type.P_container
-	var item_var *Type_var = V_var_new_from_namen_type(
-		"item",
-		container_type)
-	var t_value_cast *Type_type = V_t_x_cast_x(
-		type_scope,
-		type_type,
-		T_any)
-	var t_get_indexn_x *Type_type = V_t_get_indexn_x(
-		type_scope,
-		type_type)
-	value = A_anylist_from_listany(
-		[]*Type_any{
-			A_var_declare(
+	var keyn_var *Type_var = V_var_new_from_namen_type(
+		"keyn",
+		T_stringn)
+	var output_var *Type_var = E_var
+	var return_type *Type_type = T_any
+	var varmap *Type_varmap = E_varmap
+	var value *Type_any = E_any
+	varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			keyn_var,
+			value_var})
+	switch type_type.P_extends {
+	case ":map":
+		return_type = type_type.P_container
+		var t_mapvalue *Type_type = V_t_mapx(
+			return_type)
+		var mapvalue_var *Type_var = V_var_new_from_namen_type(
+			"mapvalue",
+			t_mapvalue)
+		output_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					mapvalue_var,
+					A_var_propertyn(
+						value_var,
+						":container")),
+				A_var_declare(
+					output_var,
+					A_var_property(
+						mapvalue_var,
+						keyn_var))})
+	case ":struct":
+		output_var = V_var_new_mutable_from_namen_type(
+			"output",
+			T_any)
+		var listthenelse []*Type_thenelse = []*Type_thenelse{}
+		var p_varlist *Type_varlist = V_varlist_from_varmap(
+			type_type.P_propertymap)
+		var listvar []*Type_var = p_varlist.P_listvar
+		for _, type_var := range listvar {
+			var var_type *Type_type = type_var.P_type
+			var p_namen string = V_stringn_cast_string(
+				type_var.P_name)
+			var value_p_any *Type_any = A_var_propertyn(
 				value_var,
-				A_func_call_any(
-					t_value_cast,
-					any_var.P_any)),
-			A_var_declare(
-				item_var,
-				A_func_call(
-					t_get_indexn_x,
-					V_anylist_from_listany(
-						[]*Type_any{
-							indexn_var.P_any,
-							value_var.P_any}))),
+				p_namen)
+			var working_type *Type_type = var_type
+			switch var_type {
+			case T_booleann:
+				working_type = T_boolean
+				var t_x_cast_x *Type_type = V_t_x_cast_x(
+					type_scope,
+					T_boolean,
+					T_booleann)
+				value_p_any = A_func_call_any(
+					t_x_cast_x,
+					value_p_any)
+			case T_floatn:
+				working_type = T_float
+				var t_x_cast_x *Type_type = V_t_x_cast_x(
+					type_scope,
+					T_float,
+					T_floatn)
+				value_p_any = A_func_call_any(
+					t_x_cast_x,
+					value_p_any)
+			case T_intn:
+				working_type = T_int
+				var t_x_cast_x *Type_type = V_t_x_cast_x(
+					type_scope,
+					T_int,
+					T_intn)
+				value_p_any = A_func_call_any(
+					t_x_cast_x,
+					value_p_any)
+			case T_stringn:
+				working_type = T_string
+				var t_x_cast_x *Type_type = V_t_x_cast_x(
+					type_scope,
+					T_string,
+					T_stringn)
+				value_p_any = A_func_call_any(
+					t_x_cast_x,
+					value_p_any)
+			}
+			switch var_type {
+			case T_any:
+				var any_var *Type_var = V_var_new_from_namen_type(
+					"type-any",
+					T_any)
+				var t_get_keyn_from_generic *Type_type = V_t_x_from_generic(
+					type_scope,
+					T_get_keyn_funcn)
+				var t_generic_from_any *Type_type = V_t_generic_from_any(
+					type_scope)
+				var generic_var *Type_var = V_var_new_from_namen_type(
+					"type-generic",
+					T_generic)
+				value = A_anylist_from_listany(
+					[]*Type_any{
+						A_var_declare(
+							generic_var,
+							A_func_call(
+								t_generic_from_any,
+								V_anylist_from_any(
+									any_var.P_any))),
+						A_var_declare(
+							output_var,
+							A_func_call(
+								t_get_keyn_from_generic,
+								V_anylist_from_listany(
+									[]*Type_any{
+										generic_var.P_any,
+										any_var.P_any,
+										keyn_var.P_any})))})
+			default:
+				var t_cast_x *Type_type = V_t_x_cast_x(
+					type_scope,
+					T_any,
+					working_type)
+				value_p_any = A_func_call_any(
+					t_cast_x,
+					value_p_any)
+			}
+			var type_thenelse *Type_thenelse = V_case_from_if_then(
+				A_string_cast_stringn(
+					p_namen),
+				A_var_set(
+					output_var,
+					value_p_any))
+			listthenelse = append(listthenelse, type_thenelse)
+		}
+		var thenelselist *Type_thenelselist = V_thenelselist_from_listthenelse(
+			listthenelse)
+		value = A_anylist_run_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					output_var,
+					E_any),
+				A_switch_from_type_value_thenelselist(
+					E_type,
+					keyn_var.P_any,
+					thenelselist)})
+	}
+	var output *Type_type = V_type_new_from_type_funcprefixn_return_varmap_value(
+		type_type,
+		"get-keyn",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// A_t_get_keyn_x
+func A_t_get_keyn_x(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_type {
+	var any_var *Type_var = V_var_new_from_namen_type(
+		"type-any",
+		T_any)
+	var keyn_var *Type_var = V_var_new_from_namen_type(
+		"keyn",
+		T_stringn)
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		T_any)
+	var value *Type_any = E_any
+	var varmap *Type_varmap = E_varmap
+	switch type_type {
+	case T_any:
+		var any_var *Type_var = V_var_new_from_namen_type(
+			"type-any",
+			T_any)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				keyn_var,
+				any_var})
+		var t_get_keyn_from_generic *Type_type = V_t_x_from_generic(
+			type_scope,
+			T_get_keyn_funcn)
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
+		var generic_var *Type_var = V_var_new_from_namen_type(
+			"type-generic",
+			T_generic)
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					generic_var,
+					A_func_call(
+						t_generic_from_any,
+						V_anylist_from_any(
+							any_var.P_any))),
+				A_var_declare(
+					output_var,
+					A_func_call(
+						t_get_keyn_from_generic,
+						V_anylist_from_listany(
+							[]*Type_any{
+								keyn_var.P_any,
+								any_var.P_any,
+								generic_var.P_any})))})
+	default:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				keyn_var,
+				any_var})
+		var t_cast_x *Type_type = V_t_x_cast_x(
+			type_scope,
+			type_type,
+			T_any)
+		var t_get_keyn_x *Type_type = V_t_get_keyn_x(
+			type_scope,
+			type_type)
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value",
+			type_type)
+		var container_type *Type_type = type_type.P_container
+		if type_type.P_extends == ":struct" || container_type == T_any {
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						value_var,
+						A_func_call(
+							t_cast_x,
+							V_anylist_from_any(
+								any_var.P_any))),
+					A_var_declare(
+						output_var,
+						A_func_call(
+							t_get_keyn_x,
+							V_anylist_from_listany(
+								[]*Type_any{
+									keyn_var.P_any,
+									value_var.P_any})))})
+		} else {
+			var item_var *Type_var = V_var_new_from_namen_type(
+				"item",
+				container_type)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						value_var,
+						A_func_call(
+							t_cast_x,
+							V_anylist_from_any(
+								any_var.P_any))),
+					A_var_declare(
+						item_var,
+						A_func_call(
+							t_get_keyn_x,
+							V_anylist_from_listany(
+								[]*Type_any{
+									keyn_var.P_any,
+									value_var.P_any}))),
+					A_var_declare(
+						output_var,
+						A_var_propertyn(
+							item_var,
+							"any"))})
+		}
+	}
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
+		type_type,
+		"get-keyn",
+		T_any,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_global_core
+func V_t_global_core(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_global
+	var t_create_global *Type_type = V_t_create_x(
+		type_scope,
+		T_global)
+	var t_create_project *Type_type = V_t_create_x(
+		type_scope,
+		T_project)
+	var t_startup_global *Type_type = V_t_startup_x(
+		type_scope,
+		T_global)
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = E_varmap
+	var value *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_func_call_any(
+				t_startup_global,
+				E_any),
 			A_var_declare(
 				output_var,
-				A_var_propertyn(
-					item_var,
-					"any"))})
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"get-indexn",
-		T_any,
-		varlist,
+				A_func_call_any(
+					t_create_global,
+					E_any)),
+			A_var_set_propertyn(
+				output_var,
+				"project",
+				A_func_call_any(
+					t_create_project,
+					E_any))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"global-core",
+		"global-core",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_global_countdown
+func V_t_global_countdown(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = E_type
+	var global_var *Type_var = V_var_new_from_pkgnamen_namen_type(
+		"vx/core",
+		"global",
+		T_global)
+	var varmap *Type_varmap = E_varmap
+	var value *Type_any = A_var_set_propertyn_operatorn(
+		global_var,
+		"refcount",
+		"-=",
+		A_int_cast_intn(
+			1))
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"global-countdown",
+		"global-countdown",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_global_countup
+func V_t_global_countup(
+	type_scope *Type_scope) *Type_type {
+	var global_var *Type_var = V_var_new_from_pkgnamen_namen_type(
+		"vx/core",
+		"global",
+		T_global)
+	var varmap *Type_varmap = E_varmap
+	var value *Type_any = A_var_set_propertyn_operatorn(
+		global_var,
+		"refcount",
+		"+=",
+		A_int_cast_intn(
+			1))
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"global-countup",
+		"global-countup",
+		E_type,
+		varmap,
 		value)
 	return output
 }
@@ -2931,7 +3888,7 @@ func V_t_global_register_from_pathn_listtype_listconst(
 	var listany_var *Type_var = V_var_new_from_namen_type(
 		"listany",
 		t_listany)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			pathn_var,
 			listtype_var,
@@ -2952,7 +3909,8 @@ func V_t_global_register_from_pathn_listtype_listconst(
 	var constmap_var *Type_var = V_var_new_from_namen_type(
 		"constmap",
 		T_constmap)
-	var global_var *Type_var = V_var_new_from_namen_type(
+	var global_var *Type_var = V_var_new_from_pkgnamen_namen_type(
+		"vx/core",
 		"global",
 		T_global)
 	var listconst_var *Type_var = V_var_new_mutable_from_namen_type(
@@ -2987,7 +3945,8 @@ func V_t_global_register_from_pathn_listtype_listconst(
 		T_anylist)
 	var t_anymap_from_listkey_listany = V_t_anymap_from_listkey_listany(
 		type_scope)
-	var t_const_from_any *Type_type = V_t_const_from_any()
+	var t_const_from_any *Type_type = V_t_const_from_any(
+		type_scope)
 	var t_constmap_from_listconst *Type_type = V_t_xmap_from_listx(
 		type_scope,
 		T_constmap)
@@ -3141,22 +4100,216 @@ func V_t_global_register_from_pathn_listtype_listconst(
 			C_true.P_any)}
 	var value *Type_any = A_anylist_from_listany(
 		listvalue)
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"global-register<-pathn-listtype-listconst",
 		"global-register<-pathn-listtype-listconst",
 		T_booleann,
-		varlist,
+		varmap,
 		value)
 	return output
 }
 
+// V_t_global_shutdown
+func V_t_global_shutdown(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = E_type
+	var t_shutdown_global *Type_type = V_t_shutdown_x(
+		type_scope,
+		T_global)
+	var global_var *Type_var = V_var_new_from_pkgnamen_namen_type(
+		"vx/core",
+		"global",
+		T_global)
+	var varmap *Type_varmap = E_varmap
+	var value *Type_any = A_func_call_any(
+		t_shutdown_global,
+		global_var.P_any)
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"global-shutdown",
+		"global-shutdown",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+func V_t_initialize_x(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_type {
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = E_type
+		var p_extends string = type_type.P_extends
+		var t_any_from_type_backref *Type_type = V_t_any_from_type_backref(
+			type_scope)
+		var full_type *Type_type = V_type_full(
+			type_type)
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value",
+			full_type)
+		var listany []*Type_any = []*Type_any{}
+		var type_any *Type_any = E_any
+		switch type_type {
+		case T_any:
+			type_any = A_var_set_propertyn(
+				value_var,
+				"backref",
+				A_cast_var(
+					value_var))
+			listany = append(listany, type_any)
+			type_any = A_var_set_propertyn(
+				value_var,
+				"refcount",
+				A_cast_int(
+					E_int))
+			listany = append(listany, type_any)
+			type_any = A_var_set_propertyn(
+				value_var,
+				"mixin",
+				A_cast_mixin(
+					E_mixin))
+			listany = append(listany, type_any)
+			type_any = A_var_set_propertyn(
+				value_var,
+				"type",
+				A_cast_type(
+					type_type))
+			listany = append(listany, type_any)
+		default:
+			type_any = A_var_set_propertyn(
+				value_var,
+				"any",
+				A_func_call(
+					t_any_from_type_backref,
+					V_anylist_from_listany(
+						[]*Type_any{
+							A_cast_type(
+								type_type),
+							A_cast_var(
+								value_var)})))
+			listany = append(listany, type_any)
+			switch p_extends {
+			case ":map":
+				type_any = A_var_set_propertyn(
+					value_var,
+					":listkey",
+					E_any)
+				listany = append(listany, type_any)
+			}
+			switch p_extends {
+			case ":list", ":map":
+				type_any = A_var_set_propertyn(
+					value_var,
+					":container",
+					E_any)
+				listany = append(listany, type_any)
+			}
+			var p_propertymap *Type_varmap = type_type.P_propertymap
+			var p_propertylist *Type_varlist = V_varlist_from_varmap(
+				p_propertymap)
+			var listproperty []*Type_var = p_propertylist.P_listvar
+			for _, property_var := range listproperty {
+				var var_type *Type_type = property_var.P_type
+				var propertyvalue *Type_any = E_any
+				switch var_type {
+				case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_set_anymap_funcn, T_new_funcn, T_run_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+					propertyvalue = E_type.P_any
+				default:
+					propertyvalue = V_empty(
+						var_type)
+				}
+				type_any = A_var_set_property(
+					value_var,
+					property_var,
+					propertyvalue)
+				listany = append(listany, type_any)
+			}
+		}
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"initialize",
+			return_type,
+			V_varmap_from_listvar(
+				[]*Type_var{
+					value_var}),
+			A_anylist_from_listany(
+				listany))
+	}
+	return output
+}
+
+// V_t_is_empty
+func V_t_is_empty(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_boolean
+	var t_const_from_any *Type_type = V_t_const_from_any(
+		type_scope)
+	var any_var *Type_var = V_var_new_from_namen_type(
+		"type-any",
+		T_any)
+	var const_var *Type_var = V_var_new_from_namen_type(
+		"type-const",
+		T_const)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			any_var})
+	var value *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				E_any),
+			A_if_from_if_then_else(
+				A_eqeq(
+					any_var.P_any,
+					E_any),
+				A_var_set(
+					output_var,
+					C_true.P_any),
+				A_anylist_run_from_listany(
+					[]*Type_any{
+						A_var_declare(
+							const_var,
+							A_func_call_any(
+								t_const_from_any,
+								any_var.P_any)),
+						A_if_from_listthenelse(
+							[]*Type_thenelse{
+								V_then(
+									A_eqeq(
+										const_var.P_any,
+										E_const.P_any),
+									E_any),
+								V_then(
+									A_var_propertyn(
+										const_var,
+										"isempty"),
+									A_var_set(
+										output_var,
+										C_true.P_any))})}))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"is-empty",
+		"is-empty",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_listany
 func V_t_listany() *Type_type {
 	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
 		"vx/core",
 		"listany",
 		"listany",
-		C_extends_list,
+		":list",
 		T_any,
 		true)
 	return output
@@ -3176,7 +4329,7 @@ func V_t_listany_x(
 	var value_var *Type_var = V_var_new_from_namen_type(
 		"value",
 		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			value_var})
 	var listitem_var *Type_var = V_var_from_type_propertyn(
@@ -3202,11 +4355,11 @@ func V_t_listany_x(
 					A_var_propertyn(
 						item_var,
 						"any")))})
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = V_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"listany",
 		t_listany,
-		varlist,
+		varmap,
 		value)
 	return output
 }
@@ -3222,16 +4375,17 @@ func A_t_listany_x(
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
 		t_listany)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			any_var})
 	var value *Type_any = E_any
 	switch type_type {
 	case T_any:
-		var t_x_generic *Type_type = V_t_generic_x(
+		var t_listany_from_generic *Type_type = V_t_x_from_generic(
 			type_scope,
 			T_listany_funcn)
-		var t_generic_from_any *Type_type = V_t_generic_from_any()
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
 		var generic_var *Type_var = V_var_new_from_namen_type(
 			"type-generic",
 			T_generic)
@@ -3246,7 +4400,7 @@ func A_t_listany_x(
 				A_var_declare(
 					output_var,
 					A_func_call(
-						t_x_generic,
+						t_listany_from_generic,
 						V_anylist_from_listany(
 							[]*Type_any{
 								any_var.P_any,
@@ -3275,11 +4429,11 @@ func A_t_listany_x(
 						t_listany_x,
 						value_var.P_any))})
 	}
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"listany",
 		t_listany,
-		varlist,
+		varmap,
 		value)
 	return output
 }
@@ -3289,10 +4443,11 @@ func V_t_listany_from_listitem_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
 	var item_type *Type_type = type_type.P_container
-	var t_listany *Type_type = V_t_listany()
+	var return_type *Type_type = V_t_listany()
 	var output_var *Type_var = V_var_new_mutable_from_namen_type(
 		"output",
-		t_listany)
+		return_type)
+	var container_type *Type_type = type_type.P_container
 	var container_var *Type_var = V_var_from_type_propertyn(
 		type_type,
 		":container")
@@ -3301,8 +4456,8 @@ func V_t_listany_from_listitem_x(
 		container_var.P_type)
 	var value_var *Type_var = V_var_new_from_namen_type(
 		"value",
-		T_any)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+		container_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			listvar_var})
 	var value *Type_any = A_anylist_from_listany(
@@ -3329,12 +4484,12 @@ func V_t_listany_from_listitem_x(
 		item_type.P_alias +
 		"-" +
 		type_type.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		pkgnamen,
 		funcnamen,
 		funcaliasn,
-		t_listany,
-		varlist,
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -3347,19 +4502,19 @@ func V_t_listkey_x(
 		"vx/core",
 		"listkey",
 		"listkey",
-		C_extends_list,
+		":list",
 		T_stringn,
 		true)
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
 		t_listkey)
-	var varlist *Type_varlist = E_varlist
+	var varmap *Type_varmap = E_varmap
 	var value *Type_any = E_any
 	var prefixn string = ""
 	var value_var *Type_var = V_var_new_from_namen_type(
 		"value",
 		type_type)
-	varlist = V_varlist_from_listvar(
+	varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			value_var})
 	value = A_var_declare(
@@ -3367,12 +4522,12 @@ func V_t_listkey_x(
 		A_var_propertyn(
 			value_var,
 			":listkey"))
-	var output *Type_type = V_type_new_func_from_prefixn_type_funcprefixn_return_varlist_value(
+	var output *Type_type = V_type_new_from_prefixn_type_funcprefixn_return_varmap_value(
 		prefixn,
 		type_type,
 		"listkey",
 		t_listkey,
-		varlist,
+		varmap,
 		value)
 	return output
 }
@@ -3384,14 +4539,14 @@ func A_t_listkey_x(
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			any_var})
 	var type_listkey *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
 		"vx/core",
 		"listkey",
 		"listkey",
-		C_extends_list,
+		":list",
 		T_stringn,
 		true)
 	var output_var *Type_var = V_var_new_from_namen_type(
@@ -3400,13 +4555,14 @@ func A_t_listkey_x(
 	var value *Type_any = E_any
 	switch type_type {
 	case T_any:
-		varlist = V_varlist_from_listvar(
+		varmap = V_varmap_from_listvar(
 			[]*Type_var{
 				any_var})
-		var t_x_generic *Type_type = V_t_generic_x(
+		var t_listkey_from_generic *Type_type = V_t_x_from_generic(
 			type_scope,
 			T_listkeyn_funcn)
-		var t_generic_from_any *Type_type = V_t_generic_from_any()
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
 		var generic_var *Type_var = V_var_new_from_namen_type(
 			"type-generic",
 			T_generic)
@@ -3421,7 +4577,7 @@ func A_t_listkey_x(
 				A_var_declare(
 					output_var,
 					A_func_call(
-						t_x_generic,
+						t_listkey_from_generic,
 						V_anylist_from_listany(
 							[]*Type_any{
 								any_var.P_any,
@@ -3451,12 +4607,45 @@ func A_t_listkey_x(
 						t_listkey_x,
 						value_var.P_any))})
 	}
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"listkey",
 		type_listkey,
-		varlist,
+		varmap,
 		value)
+	return output
+}
+
+func V_t_liststringn() *Type_type {
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+		"vx/core",
+		"liststringn",
+		"liststringn",
+		":list",
+		T_stringn,
+		true)
+	return output
+}
+
+func V_t_listtype() *Type_type {
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+		"vx/core",
+		"listtype",
+		"listtype",
+		":list",
+		T_type,
+		true)
+	return output
+}
+
+func V_t_listvar() *Type_type {
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+		"vx/core",
+		"listvar",
+		"listvar",
+		":list",
+		T_var,
+		true)
 	return output
 }
 
@@ -3470,71 +4659,101 @@ func V_t_listx(
 			p_namen,
 		"list"+
 			p_aliasn,
-		C_extends_list,
+		":list",
 		type_type,
 		true)
 	return output
 }
 
-func V_t_mapx(
-	type_type *Type_type) *Type_type {
-	var p_namen string = type_type.P_name
-	var p_aliasn string = type_type.P_name
-	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
-		"",
-		"map"+
-			p_namen,
-		"map"+
-			p_aliasn,
-		C_extends_map,
-		type_type,
-		true)
-	return output
-}
-
-func V_t_listtype() *Type_type {
-	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+// V_t_log_stringn
+func V_t_log_stringn(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = E_type
+	var stringn_var *Type_var = V_var_new_from_namen_type(
+		"stringn",
+		T_stringn)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			stringn_var})
+	var go_indent1 string = V_lineindent_from_lang(
+		C_lang_go,
+		1)
+	var go_indent2 string = V_lineindent_from_lang(
+		C_lang_go,
+		2)
+	var go_indent3 string = V_lineindent_from_lang(
+		C_lang_go,
+		3)
+	var go_stringn string = "" +
+		go_indent1 + "fmt.Println(stringn)" +
+		go_indent1 + "if outputlog {" +
+		go_indent2 + "_, err := fmt.Fprintln(outputWriter, stringn)" +
+		go_indent2 + "if err != nil {" +
+		go_indent3 + "fmt.Println(err)" +
+		go_indent2 + "}" +
+		go_indent1 + "}"
+	var swift_indent string = V_lineindent_from_lang(
+		C_lang_swift,
+		2)
+	var swift_stringn string = "" +
+		swift_indent + "print(stringn)"
+	var type_stringmap *Type_stringmap = V_stringmap_from_liststringn(
+		[]string{
+			V_namen_from_lang(
+				C_lang_go),
+			go_stringn,
+			V_namen_from_lang(
+				C_lang_swift),
+			swift_stringn})
+	var type_native *Type_native = V_native_new_from_stringmap(
+		type_stringmap)
+	var value *Type_any = type_native.P_any
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
-		"listtype",
-		"listtype",
-		C_extends_list,
-		T_type,
-		true)
+		"log-stringn",
+		"log-stringn",
+		return_type,
+		varmap,
+		value)
 	return output
 }
 
-func V_t_listvar() *Type_type {
-	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
-		"vx/core",
-		"listvar",
-		"listvar",
-		C_extends_list,
-		T_var,
-		true)
-	return output
-}
-
-func V_t_log_liststringn() *Type_type {
+// V_t_log_liststringn
+func V_t_log_liststringn(
+	type_scope *Type_scope) *Type_type {
 	var t_liststringn = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
 		"vx/core",
 		"liststringn",
 		"liststringn",
-		C_extends_list,
+		":list",
 		T_stringn,
 		true)
 	var stringn_var *Type_var = V_var_new_from_namen_type(
 		"liststringn",
 		t_liststringn)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			stringn_var})
 	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"log-liststringn",
 		"log-liststringn",
 		T_any,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				stringn_var}),
+		varmap,
 		value)
+	return output
+}
+
+// V_t_mapany
+func V_t_mapany() *Type_type {
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+		"vx/core",
+		"mapany",
+		"mapany",
+		":map",
+		T_any,
+		true)
 	return output
 }
 
@@ -3549,14 +4768,14 @@ func V_t_mapany_x(
 		"vx/core",
 		"listkey",
 		"listkey",
-		C_extends_list,
+		":list",
 		T_stringn,
 		true)
 	var t_mapany *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
 		"vx/core",
 		"mapany",
 		"mapany",
-		C_extends_map,
+		":map",
 		T_any,
 		true)
 	var listkey_var *Type_var = V_var_new_from_namen_type(
@@ -3572,13 +4791,13 @@ func V_t_mapany_x(
 	var value_var = V_var_new_from_namen_type(
 		"value",
 		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			value_var})
 	var value *Type_any = E_any
-	var p_extends *Type_string = type_type.P_extends
+	var p_extends string = type_type.P_extends
 	switch p_extends {
-	case C_extends_map:
+	case ":map":
 		var p_container *Type_type = type_type.P_container
 		item_var = V_var_new_from_namen_type(
 			"item-value",
@@ -3608,9 +4827,9 @@ func V_t_mapany_x(
 										[]*Type_any{
 											keyn_var.P_any,
 											value_var.P_any}))),
-							A_var_set_key(
+							A_var_set_property(
 								output_var,
-								keyn_var.P_any,
+								keyn_var,
 								A_var_propertyn(
 									item_var,
 									"any"))}))})
@@ -3652,16 +4871,16 @@ func V_t_mapany_x(
 								A_noteqeq(
 									item_var.P_any,
 									E_any),
-								A_var_set_key(
+								A_var_set_property(
 									output_var,
-									keyn_var.P_any,
+									keyn_var,
 									item_var.P_any))}))})
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = V_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"mapany",
 		t_mapany,
-		varlist,
+		varmap,
 		value)
 	return output
 }
@@ -3677,13 +4896,13 @@ func A_t_mapany_x(
 		"vx/core",
 		"mapany",
 		"mapany",
-		C_extends_map,
+		":map",
 		T_any,
 		true)
 	var output_var *Type_var = V_var_new_from_namen_type(
 		"output",
 		t_mapany)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			any_var})
 	var value *Type_any = E_any
@@ -3692,16 +4911,17 @@ func A_t_mapany_x(
 		var any_var *Type_var = V_var_new_from_namen_type(
 			"type-any",
 			T_any)
-		varlist = V_varlist_from_listvar(
+		varmap = V_varmap_from_listvar(
 			[]*Type_var{
 				any_var})
 		output_var = V_var_new_from_namen_type(
 			"output",
 			t_mapany)
-		var t_x_generic *Type_type = V_t_generic_x(
+		var t_mapany_from_generic *Type_type = V_t_x_from_generic(
 			type_scope,
 			T_mapany_funcn)
-		var t_generic_from_any *Type_type = V_t_generic_from_any()
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
 		var generic_var *Type_var = V_var_new_from_namen_type(
 			"type-generic",
 			T_generic)
@@ -3716,7 +4936,7 @@ func A_t_mapany_x(
 				A_var_declare(
 					output_var,
 					A_func_call(
-						t_x_generic,
+						t_mapany_from_generic,
 						V_anylist_from_listany(
 							[]*Type_any{
 								any_var.P_any,
@@ -3745,11 +4965,92 @@ func A_t_mapany_x(
 						t_mapany_x,
 						value_var.P_any))})
 	}
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"mapany",
 		t_mapany,
-		varlist,
+		varmap,
+		value)
+	return output
+}
+
+func V_t_mapx(
+	type_type *Type_type) *Type_type {
+	var p_namen string = type_type.P_name
+	var p_aliasn string = type_type.P_name
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+		"",
+		"map"+
+			p_namen,
+		"map"+
+			p_aliasn,
+		":map",
+		type_type,
+		true)
+	return output
+}
+
+// V_t_mixin_from_any
+func V_t_mixin_from_any(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_mixin
+	var any_var *Type_var = V_var_new_from_namen_type(
+		"type-any",
+		T_any)
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			any_var})
+	var value *Type_any = A_var_declare(
+		output_var,
+		A_var_propertyn(
+			any_var,
+			"mixin"))
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"mixin<-any",
+		"mixin<-any",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_mixin_new_from_const
+func V_t_mixin_new_from_const(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_mixin
+	var t_create_mixin *Type_type = V_t_create_x(
+		type_scope,
+		T_mixin)
+	var const_var *Type_var = V_var_new_from_namen_type(
+		"type-const",
+		T_const)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			const_var})
+	var value *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call_any(
+					t_create_mixin,
+					E_any)),
+			A_var_set_propertyn(
+				output_var,
+				"const",
+				const_var.P_any)})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"mixin-new<-const",
+		"mixin-new<-const",
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -3758,52 +5059,24 @@ func A_t_mapany_x(
 func V_t_new_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var t_copy_x *Type_type = V_t_copy_x(
-		type_scope,
-		type_type)
-	var anylist_var *Type_var = V_var_new_from_namen_type(
-		"type-anylist",
-		T_anylist)
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		type_type)
-	var varlist *Type_varlist = E_varlist
-	var value *Type_any = E_any
+	var output *Type_type = E_type
 	switch type_type {
-	case T_any:
-		var type_var *Type_var = V_var_new_from_namen_type(
-			"type-type",
-			T_type)
-		varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				type_var,
-				anylist_var})
-		var t_generic_x *Type_type = V_t_generic_x(
-			type_scope,
-			T_new_funcn)
-		var t_generic_from_type *Type_type = V_t_generic_from_type()
-		var generic_var *Type_var = V_var_new_from_namen_type(
-			"type-generic",
-			T_generic)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					generic_var,
-					A_func_call(
-						t_generic_from_type,
-						V_anylist_from_any(
-							type_var.P_any))),
-				A_var_declare(
-					output_var,
-					A_func_call(
-						t_generic_x,
-						V_anylist_from_listany(
-							[]*Type_any{
-								generic_var.P_any,
-								type_var.P_any,
-								anylist_var.P_any})))})
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
 	default:
-		varlist = V_varlist_from_listvar(
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var t_copy_x *Type_type = V_t_copy_x(
+			type_scope,
+			type_type)
+		var anylist_var *Type_var = V_var_new_from_namen_type(
+			"type-anylist",
+			T_anylist)
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var varmap *Type_varmap = E_varmap
+		var value *Type_any = E_any
+		varmap = V_varmap_from_listvar(
 			[]*Type_var{
 				anylist_var})
 		value = A_anylist_from_listany(
@@ -3817,125 +5090,134 @@ func V_t_new_x(
 								A_cast_var(
 									anylist_var),
 								V_empty(
-									type_type)})))})
+									return_type)})))})
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"new",
+			return_type,
+			varmap,
+			value)
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"new",
-		type_type,
-		varlist,
-		value)
 	return output
 }
 
+// A_t_new_x
 func A_t_new_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var anylist_var *Type_var = V_var_new_from_namen_type(
-		"type-anylist",
-		T_anylist)
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		T_any)
-	var value *Type_any = E_any
-	var varlist *Type_varlist = E_varlist
-	varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			anylist_var})
-	var t_x_new_any *Type_type = V_t_new_x(
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = T_any
+		var full_type *Type_type = V_type_full(
+			type_type)
+		var anylist_var *Type_var = V_var_new_from_namen_type(
+			"type-anylist",
+			T_anylist)
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var value *Type_any = E_any
+		var varmap *Type_varmap = E_varmap
+		switch type_type {
+		case T_any:
+			var type_var *Type_var = V_var_new_from_namen_type(
+				"type-type",
+				T_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					type_var,
+					anylist_var})
+			var t_new_from_generic *Type_type = V_t_x_from_generic(
+				type_scope,
+				T_new_funcn)
+			var t_generic_from_type *Type_type = V_t_generic_from_type(
+				type_scope)
+			var generic_var *Type_var = V_var_new_from_namen_type(
+				"type-generic",
+				T_generic)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						generic_var,
+						A_func_call(
+							t_generic_from_type,
+							V_anylist_from_any(
+								type_var.P_any))),
+					A_var_declare(
+						output_var,
+						A_func_call(
+							t_new_from_generic,
+							V_anylist_from_listany(
+								[]*Type_any{
+									type_var.P_any,
+									anylist_var.P_any,
+									generic_var.P_any})))})
+		default:
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					anylist_var})
+			var t_x_new_any *Type_type = V_t_new_x(
+				type_scope,
+				full_type)
+			var value_var *Type_var = V_var_new_from_namen_type(
+				"value",
+				full_type)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						value_var,
+						A_func_call_any(
+							t_x_new_any,
+							A_cast_var(
+								anylist_var))),
+					A_var_declare(
+						output_var,
+						A_var_propertyn(
+							value_var,
+							"any"))})
+		}
+		output = A_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"new",
+			return_type,
+			varmap,
+			value)
+	}
+	return output
+}
+
+// V_t_release_listany
+func V_t_release_listany(
+	type_scope *Type_scope) *Type_type {
+	var t_listany *Type_type = V_t_listany()
+	var t_release_any *Type_type = V_t_release_x(
 		type_scope,
-		type_type)
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		type_type)
-	value = A_anylist_from_listany(
-		[]*Type_any{
-			A_var_declare(
-				value_var,
-				A_func_call_any(
-					t_x_new_any,
-					A_cast_var(
-						anylist_var))),
-			A_var_declare(
-				output_var,
-				A_var_propertyn(
-					value_var,
-					"any"))})
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"new",
-		T_any,
-		varlist,
-		value)
-	return output
-}
-
-func V_t_p_new_funcn() *Type_type {
-	var type_var *Type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_type)
-	var anylist_var *Type_var = V_var_new_from_namen_type(
-		"type-anylist",
-		T_anylist)
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"p-new-funcn",
-		"p-new-funcn",
-		T_any,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				type_var,
-				anylist_var}),
-		value)
-	return output
-}
-
-func V_t_p_shutdown_funcn(
-	type_type *Type_type) *Type_type {
+		T_any)
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"p-shutdown-funcn",
-		"p-shutdown-funcn",
-		T_any,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				any_var}),
-		value)
-	return output
-}
-
-// V_t_release_global
-func V_t_release_global() *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"release-global",
-		"release-global",
-		E_type,
-		E_varlist,
-		E_any)
-	return output
-}
-
-func V_t_release_listany() *Type_type {
-	var t_listany *Type_type = V_t_listany()
 	var listany_var *Type_var = V_var_new_from_namen_type(
 		"listany",
 		t_listany)
-	var value *Type_any = E_any
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var value *Type_any = A_for_from_type_container_key_item_value(
+		E_type,
+		listany_var,
+		E_var,
+		any_var,
+		A_func_call_any(
+			t_release_any,
+			any_var.P_any))
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			listany_var})
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"release-listany",
 		"release-listany",
 		E_type,
-		varlist,
+		varmap,
 		value)
 	return output
 }
@@ -3944,107 +5226,112 @@ func V_t_release_listany() *Type_type {
 func V_t_release_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var return_type *Type_type = type_type
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		return_type)
-	var varlist *Type_varlist = E_varlist
-	var value *Type_any = E_any
+	var output *Type_type = E_type
 	switch type_type {
-	case T_any:
-		var t_shutdown_any *Type_type = A_t_shutdown_x(
-			type_scope,
-			T_any)
-		var t_typenamen_from_any *Type_type = V_t_typenamen_from_any()
-		var any_var *Type_var = V_var_new_mutable_from_namen_type(
-			"type-any",
-			T_any)
-		varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				any_var})
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_set_propertyn_operatorn(
-					any_var,
-					"refcount",
-					"-=",
-					A_int_cast_intn(
-						1)),
-				A_if_from_if_then(
-					A_le(
-						A_var_propertyn(
-							any_var,
-							"refcount"),
-						A_int_cast_intn(
-							0)),
-					A_anylist_run_from_listany(
-						[]*Type_any{
-							A_if_from_if_then(
-								A_lt(
-									A_var_propertyn(
-										any_var,
-										"refcount"),
-									A_int_cast_intn(
-										0)),
-								A_func_call_any(
-									T_log_stringn,
-									A_plus_new_from_type_any_any(
-										T_stringn,
-										A_string_cast_stringn(
-											"Error: Negative Refcount - "),
-										A_func_call_any(
-											t_typenamen_from_any,
-											A_cast_var(
-												any_var))))),
-							A_func_call_any(
-								t_shutdown_any,
-								A_cast_var(
-									any_var))})),
-				A_var_declare(
-					output_var,
-					E_any)})
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
 	default:
-		var value_var *Type_var = V_var_new_mutable_from_namen_type(
-			"value",
+		var return_type *Type_type = V_type_full(
 			type_type)
-		varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				value_var})
-		var t_release_any *Type_type = V_t_release_x(
-			type_scope,
-			T_any)
-		var release_any *Type_any = E_any
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var varmap *Type_varmap = E_varmap
+		var value *Type_any = E_any
 		switch type_type {
 		case T_any:
-			release_any = value_var.P_any
+			var t_shutdown_any *Type_type = A_t_shutdown_x(
+				type_scope,
+				T_any)
+			var t_typenamen_from_any *Type_type = V_t_typenamen_from_any(
+				type_scope)
+			var any_var *Type_var = V_var_new_mutable_from_namen_type(
+				"type-any",
+				T_any)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					any_var})
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_set_propertyn_operatorn(
+						any_var,
+						"refcount",
+						"-=",
+						A_int_cast_intn(
+							1)),
+					A_if_from_if_then(
+						A_le(
+							A_var_propertyn(
+								any_var,
+								"refcount"),
+							E_intn.P_any),
+						A_anylist_run_from_listany(
+							[]*Type_any{
+								A_if_from_if_then(
+									A_lt(
+										A_var_propertyn(
+											any_var,
+											"refcount"),
+										E_intn.P_any),
+									A_func_call_any(
+										T_log_stringn,
+										A_plus_new_from_type_any_any(
+											T_stringn,
+											A_string_cast_stringn(
+												"Error: Negative Refcount - "),
+											A_func_call_any(
+												t_typenamen_from_any,
+												A_cast_var(
+													any_var))))),
+								A_func_call_any(
+									t_shutdown_any,
+									A_cast_var(
+										any_var))})),
+					A_var_declare(
+						output_var,
+						E_any)})
 		default:
-			release_any = A_var_propertyn(
-				value_var,
-				"any")
-		}
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_if_from_if_then(
-					A_noteqeq(
-						value_var.P_any,
+			var value_var *Type_var = V_var_new_mutable_from_namen_type(
+				"value",
+				return_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			var t_release_any *Type_type = V_t_release_x(
+				type_scope,
+				T_any)
+			var release_any *Type_any = E_any
+			switch type_type {
+			case T_any:
+				release_any = value_var.P_any
+			default:
+				release_any = A_var_propertyn(
+					value_var,
+					"any")
+			}
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_if_from_if_then(
+						A_noteqeq(
+							value_var.P_any,
+							V_empty(
+								return_type)),
+						A_anylist_run_from_listany(
+							[]*Type_any{
+								A_func_call_any(
+									t_release_any,
+									release_any)})),
+					A_var_declare(
+						output_var,
 						V_empty(
-							type_type)),
-					A_anylist_run_from_listany(
-						[]*Type_any{
-							A_func_call_any(
-								t_release_any,
-								release_any)})),
-				A_var_declare(
-					output_var,
-					V_empty(
-						type_type))})
+							return_type))})
+		}
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"release",
+			return_type,
+			varmap,
+			value)
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"release",
-		return_type,
-		varlist,
-		value)
 	return output
 }
 
@@ -4052,93 +5339,55 @@ func V_t_release_x(
 func V_t_replace_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var oldvalue_var *Type_var = V_var_new_from_namen_type(
-		"old-value",
-		type_type)
-	var newvalue_var *Type_var = V_var_new_from_namen_type(
-		"new-value",
-		type_type)
-	var output_var *Type_var = V_var_new_mutable_from_namen_type(
-		"output",
-		type_type)
-	var t_release_x *Type_type = V_t_release_x(
-		type_scope,
-		type_type)
-	var t_reserve_x *Type_type = V_t_reserve_x(
-		type_scope,
-		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			oldvalue_var,
-			newvalue_var})
-	var value *Type_any = A_anylist_from_listany(
-		[]*Type_any{
-			A_var_declare(
-				output_var,
-				newvalue_var.P_any),
-			A_if_from_if_then(
-				A_noteqeq(
-					newvalue_var.P_any,
-					oldvalue_var.P_any),
-				A_anylist_from_listany(
-					[]*Type_any{
-						A_func_call_any(
-							t_release_x,
-							oldvalue_var.P_any),
-						A_func_call_any(
-							t_reserve_x,
-							newvalue_var.P_any)}))})
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"replace",
-		type_type,
-		varlist,
-		value)
-	return output
-}
-
-// V_t_reserve_any
-func V_t_reserve_any(
-	type_scope *Type_scope) *Type_type {
-	var return_type *Type_type = T_any
-	var any_var *Type_var = V_var_new_mutable_from_namen_type(
-		"type-any",
-		T_any)
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		return_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			any_var})
-	var value *Type_any = A_anylist_run_from_listany(
-		[]*Type_any{
-			A_var_set_propertyn_append(
-				any_var,
-				"refcount",
-				A_int_cast_intn(
-					1)),
-			A_var_declare(
-				output_var,
-				any_var.P_any)})
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"reserve-any",
-		"reserve-any",
-		return_type,
-		varlist,
-		value)
-	return output
-}
-
-// V_t_reserve_global
-func V_t_reserve_global() *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"reserve-global",
-		"reserve-global",
-		E_type,
-		E_varlist,
-		E_any)
+	var output *Type_type = E_type
+	switch type_type {
+	case T_booleann, T_intn, T_floatn, T_generic, T_stringn:
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = type_type
+		var oldvalue_var *Type_var = V_var_new_from_namen_type(
+			"old-value",
+			type_type)
+		var newvalue_var *Type_var = V_var_new_from_namen_type(
+			"new-value",
+			type_type)
+		var output_var *Type_var = V_var_new_mutable_from_namen_type(
+			"output",
+			type_type)
+		var t_release_x *Type_type = V_t_release_x(
+			type_scope,
+			type_type)
+		var t_reserve_x *Type_type = V_t_reserve_x(
+			type_scope,
+			type_type)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				oldvalue_var,
+				newvalue_var})
+		var value *Type_any = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					output_var,
+					newvalue_var.P_any),
+				A_if_from_if_then(
+					A_noteqeq(
+						newvalue_var.P_any,
+						oldvalue_var.P_any),
+					A_anylist_run_from_listany(
+						[]*Type_any{
+							A_func_call_any(
+								t_release_x,
+								oldvalue_var.P_any),
+							A_func_call_any(
+								t_reserve_x,
+								newvalue_var.P_any)}))})
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"replace",
+			return_type,
+			varmap,
+			value)
+	}
 	return output
 }
 
@@ -4148,62 +5397,62 @@ func V_t_reserve_x(
 	type_type *Type_type) *Type_type {
 	var output *Type_type = E_type
 	switch type_type {
-	case T_any, T_generic:
+	case T_generic:
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
 	default:
+		var return_type *Type_type = V_type_full(
+			type_type)
+		var varmap *Type_varmap = E_varmap
 		var value *Type_any = E_any
 		var output_var *Type_var = V_var_new_from_namen_type(
 			"output",
-			type_type)
-		var value_var *Type_var = V_var_new_mutable_from_namen_type(
-			"value",
-			type_type)
-		var t_reserve_any *Type_type = V_t_reserve_any(
-			type_scope)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_func_call_any(
-					t_reserve_any,
-					A_var_propertyn(
-						value_var,
-						"any")),
-				A_var_declare(
-					output_var,
-					value_var.P_any)})
-		var varlist *Type_varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				value_var})
-		output = V_type_new_func_from_type_funcprefixn_return_varlist_value(
+			return_type)
+		switch type_type {
+		case T_any:
+			var any_var *Type_var = V_var_new_mutable_from_namen_type(
+				"type-any",
+				T_any)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					any_var})
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_set_propertyn_append(
+						any_var,
+						"refcount",
+						A_int_cast_intn(
+							1)),
+					A_var_declare(
+						output_var,
+						any_var.P_any)})
+		default:
+			var value_var *Type_var = V_var_new_mutable_from_namen_type(
+				"value",
+				return_type)
+			var t_reserve_any *Type_type = V_t_reserve_x(
+				type_scope,
+				T_any)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_func_call_any(
+						t_reserve_any,
+						A_var_propertyn(
+							value_var,
+							"any")),
+					A_var_declare(
+						output_var,
+						value_var.P_any)})
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+		}
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
 			type_type,
 			"reserve",
-			type_type,
-			varlist,
+			return_type,
+			varmap,
 			value)
 	}
-	return output
-}
-
-// V_t_shutdown_from_generic
-func V_t_shutdown_from_generic(
-	type_scope *Type_scope) *Type_type {
-	var any_var *Type_var = V_var_new_mutable_from_namen_type(
-		"type-any",
-		T_any)
-	var generic_var *Type_var = V_var_new_mutable_from_namen_type(
-		"type-generic",
-		T_generic)
-	var value *Type_any = E_any
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			generic_var,
-			any_var})
-	var funcnamen string = "shutdown<-generic"
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		funcnamen,
-		funcnamen,
-		E_type,
-		varlist,
-		value)
 	return output
 }
 
@@ -4211,203 +5460,188 @@ func V_t_shutdown_from_generic(
 func V_t_shutdown_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var type_lang *Type_lang = type_scope.P_lang
-	var value *Type_any = E_any
-	var value_var *Type_var = V_var_new_mutable_from_namen_type(
-		"value",
-		type_type)
-	var t_global_release *Type_type = V_t_release_global()
-	var t_release_any *Type_type = V_t_release_x(
-		type_scope,
-		T_any)
+	var output *Type_type = E_type
 	switch type_type {
-	case T_any:
-		var msgblock_var = V_var_new_from_namen_type(
-			"type-msgblock",
-			T_msgblock)
-		var const_var = V_var_new_from_namen_type(
-			"type-const",
-			T_const)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_set_propertyn(
-					value_var,
-					"backref",
-					E_type.P_any),
-				A_var_declare(
-					msgblock_var,
-					A_var_propertyn(
-						value_var,
-						"msgblock")),
-				A_if_from_if_then(
-					A_noteqeq(
-						A_cast_var(
-							msgblock_var),
-						V_cast_msgblock(
-							E_msgblock)),
-					A_anylist_run_from_listany(
-						[]*Type_any{
-							A_var_set_propertyn(
-								value_var,
-								"msgblock",
-								V_cast_msgblock(
-									E_msgblock)),
-							A_func_call(
-								t_release_any,
-								V_anylist_run_from_any(
-									A_var_propertyn(
-										msgblock_var,
-										"any")))})),
-				A_var_declare(
-					const_var,
-					A_var_propertyn(
-						value_var,
-						"const")),
-				A_if_from_if_then(
-					A_noteqeq(
-						A_cast_var(
-							const_var),
-						A_cast_const(
-							E_const)),
-					A_anylist_run_from_listany(
-						[]*Type_any{
-							A_var_set_propertyn(
-								value_var,
-								"const",
-								A_cast_const(
-									E_const)),
-							A_func_call_any(
-								t_release_any,
-								A_var_propertyn(
-									const_var,
-									"any"))})),
-				A_var_set_propertyn(
-					value_var,
-					"type",
-					A_cast_type(
-						E_type)),
-				A_if_run_from_type_booleann_then(
-					T_any,
-					type_lang.P_isrefcount,
-					A_func_call(
-						t_global_release,
-						E_anylist))})
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
 	default:
+		var return_type *Type_type = E_type
+		var full_type *Type_type = V_type_full(
+			type_type)
+		var type_lang *Type_lang = type_scope.P_lang
+		var t_global_countdown *Type_type = V_t_global_countdown(
+			type_scope)
+		var value_var *Type_var = V_var_new_mutable_from_namen_type(
+			"value",
+			full_type)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				value_var})
 		var listany []*Type_any = []*Type_any{}
-		var propertymap *Type_varmap = type_type.P_propertymap
-		var propertylist *Type_varlist = V_varlist_from_varmap(
-			propertymap)
-		var listproperty []*Type_var = propertylist.P_listvar
-		var sub_any *Type_any = E_any
-		for _, property_var := range listproperty {
-			var property_type = property_var.P_type
-			var propertyname string = V_stringn_cast_string(
-				property_var.P_name)
-			switch property_type {
-			case T_booleann, T_floatn, T_intn, T_stringn, T_type:
-				sub_any = A_var_set_propertyn(
+		switch type_type {
+		case T_any:
+			var t_release_mixin *Type_type = V_t_release_x(
+				type_scope,
+				T_mixin)
+			var mixin_var = V_var_new_from_namen_type(
+				"type-mixin",
+				T_mixin)
+			var value *Type_any = E_any
+			value = A_var_set_propertyn(
+				value_var,
+				"backref",
+				E_type.P_any)
+			listany = append(listany, value)
+			value = A_var_set_propertyn(
+				value_var,
+				"refcount",
+				E_any)
+			listany = append(listany, value)
+			value = A_var_declare(
+				mixin_var,
+				A_var_propertyn(
 					value_var,
-					propertyname,
-					V_empty(
-						property_type))
+					"mixin"))
+			listany = append(listany, value)
+			value = A_if_from_if_then(
+				A_noteqeq(
+					A_cast_var(
+						mixin_var),
+					A_cast_mixin(
+						E_mixin)),
+				A_var_set_propertyn(
+					value_var,
+					"mixin",
+					A_func_call_any(
+						t_release_mixin,
+						mixin_var.P_any)))
+			listany = append(listany, value)
+			value = A_var_set_propertyn(
+				value_var,
+				"type",
+				A_cast_type(
+					E_type))
+			listany = append(listany, value)
+			if type_lang.P_isrefcount {
+				value = A_func_call(
+					t_global_countdown,
+					E_anylist)
+				listany = append(listany, value)
+			}
+		default:
+			var propertymap *Type_varmap = type_type.P_propertymap
+			var propertylist *Type_varlist = V_varlist_from_varmap(
+				propertymap)
+			var listproperty []*Type_var = propertylist.P_listvar
+			var sub_any *Type_any = E_any
+			for _, property_var := range listproperty {
+				var property_type = property_var.P_type
+				var propertyname string = V_stringn_cast_string(
+					property_var.P_name)
+				switch property_type {
+				case T_booleann, T_floatn, T_intn, T_stringn, T_type:
+					sub_any = A_var_set_propertyn(
+						value_var,
+						propertyname,
+						V_empty(
+							property_type))
+					listany = append(listany, sub_any)
+				case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+					sub_any = A_var_set_propertyn(
+						value_var,
+						propertyname,
+						E_type.P_any)
+					listany = append(listany, sub_any)
+				case T_generic:
+					var t_generic_release *Type_type = V_t_release_x(
+						type_scope,
+						T_generic)
+					sub_any = A_var_set_propertyn(
+						value_var,
+						propertyname,
+						A_func_call_any(
+							t_generic_release,
+							A_var_propertyn(
+								value_var,
+								"type-generic")))
+					listany = append(listany, sub_any)
+				default:
+					var t_release_x *Type_type = V_t_release_x(
+						type_scope,
+						property_type)
+					sub_any = A_var_set_propertyn(
+						value_var,
+						propertyname,
+						A_func_call_any(
+							t_release_x,
+							A_var_propertyn(
+								value_var,
+								propertyname)))
+					listany = append(listany, sub_any)
+				}
+			}
+			var p_extends string = type_type.P_extends
+			switch p_extends {
+			case ":list", ":map":
+				var t_listany = V_t_listany()
+				var t_listany_any *Type_type = A_t_listany_x(
+					type_scope,
+					T_any)
+				var listany_var *Type_var = V_var_new_from_namen_type(
+					"listany",
+					t_listany)
+				sub_any = A_var_declare(
+					listany_var,
+					A_func_call_any(
+						t_listany_any,
+						A_var_propertyn(
+							value_var,
+							"any")))
 				listany = append(listany, sub_any)
-			case T_cast_funcn, T_code_funcn, T_copy_funcn, T_func_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn:
+				var t_release_listany *Type_type = V_t_release_listany(
+					type_scope)
+				sub_any = A_func_call_any(
+					t_release_listany,
+					listany_var.P_any)
+				listany = append(listany, sub_any)
+				switch p_extends {
+				case ":map":
+					sub_any = A_var_set_propertyn(
+						value_var,
+						":listkey",
+						E_type.P_any)
+					listany = append(listany, sub_any)
+				}
 				sub_any = A_var_set_propertyn(
 					value_var,
-					propertyname,
+					":container",
 					E_type.P_any)
 				listany = append(listany, sub_any)
-			case T_generic:
-				var t_generic_release *Type_type = V_t_release_x(
-					type_scope,
-					T_generic)
-				sub_any = A_var_set_propertyn(
-					value_var,
-					propertyname,
-					A_func_call_any(
-						t_generic_release,
-						A_var_propertyn(
-							value_var,
-							"type-generic")))
-				listany = append(listany, sub_any)
-			default:
-				var t_release_x *Type_type = V_t_release_x(
-					type_scope,
-					property_type)
-				sub_any = A_var_set_propertyn(
-					value_var,
-					propertyname,
-					A_func_call_any(
-						t_release_x,
-						A_var_propertyn(
-							value_var,
-							propertyname)))
-				listany = append(listany, sub_any)
 			}
-		}
-		var p_extends *Type_string = type_type.P_extends
-		switch p_extends {
-		case C_extends_list, C_extends_map:
-			var t_listany = V_t_listany()
-			var t_listany_any *Type_type = A_t_listany_x(
+			var t_any_shutdown *Type_type = V_t_shutdown_x(
 				type_scope,
 				T_any)
-			var listany_var *Type_var = V_var_new_from_namen_type(
-				"listany",
-				t_listany)
-			sub_any = A_var_declare(
-				listany_var,
-				A_func_call_any(
-					t_listany_any,
-					A_var_propertyn(
-						value_var,
-						"any")))
-			listany = append(listany, sub_any)
-			var t_release_listany *Type_type = V_t_release_listany()
 			sub_any = A_func_call_any(
-				t_release_listany,
-				listany_var.P_any)
-			listany = append(listany, sub_any)
-			switch p_extends {
-			case C_extends_map:
-				sub_any = A_var_set_propertyn(
+				t_any_shutdown,
+				A_var_propertyn(
 					value_var,
-					":listkey",
-					E_type.P_any)
+					"any"))
+			listany = append(listany, sub_any)
+			if type_lang.P_isrefcount {
+				sub_any = A_func_call(
+					t_global_countdown,
+					E_anylist)
 				listany = append(listany, sub_any)
 			}
-			sub_any = A_var_set_propertyn(
-				value_var,
-				":container",
-				E_type.P_any)
-			listany = append(listany, sub_any)
 		}
-		var t_any_shutdown *Type_type = V_t_shutdown_x(
-			type_scope,
-			T_any)
-		sub_any = A_func_call_any(
-			t_any_shutdown,
-			A_var_propertyn(
-				value_var,
-				"any"))
-		listany = append(listany, sub_any)
-		if type_lang.P_isrefcount {
-			sub_any = A_func_call(
-				t_global_release,
-				E_anylist)
-			listany = append(listany, sub_any)
-		}
-		value = A_anylist_from_listany(
+		var value *Type_any = A_anylist_from_listany(
 			listany)
+		output = V_type_new_from_type_funcprefixn_return_varmap_value(
+			type_type,
+			"shutdown",
+			return_type,
+			varmap,
+			value)
 	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"shutdown",
-		E_type,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				value_var}),
-		value)
 	return output
 }
 
@@ -4415,35 +5649,69 @@ func V_t_shutdown_x(
 func A_t_shutdown_x(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var t_shutdown_from_generic *Type_type = V_t_shutdown_from_generic(
+	var return_type *Type_type = E_type
+	var t_shutdown_from_generic *Type_type = V_t_x_from_generic(
+		type_scope,
+		T_shutdown_funcn)
+	var t_generic_from_any *Type_type = V_t_generic_from_any(
 		type_scope)
-	var t_generic_from_any *Type_type = V_t_generic_from_any()
 	var any_var *Type_var = V_var_new_mutable_from_namen_type(
 		"type-any",
 		T_any)
 	var generic_var *Type_var = V_var_new_mutable_from_namen_type(
 		"type-generic",
 		T_generic)
-	var value *Type_any = A_anylist_from_listany(
-		[]*Type_any{
-			A_var_declare(
-				generic_var,
-				A_func_call_any(
-					t_generic_from_any,
-					any_var.P_any)),
-			A_func_call(
-				t_shutdown_from_generic,
-				V_anylist_from_listany(
-					[]*Type_any{
-						generic_var.P_any,
-						any_var.P_any}))})
-	var output *Type_type = A_type_new_func_from_type_funcprefixn_return_varlist_value(
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			any_var})
+	var value *Type_any = E_any
+	switch type_type {
+	case T_any:
+		var t_shutdown_from_generic *Type_type = V_t_x_from_generic(
+			type_scope,
+			T_shutdown_funcn)
+		var t_generic_from_any *Type_type = V_t_generic_from_any(
+			type_scope)
+		var generic_var *Type_var = V_var_new_from_namen_type(
+			"type-generic",
+			T_generic)
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					generic_var,
+					A_func_call(
+						t_generic_from_any,
+						V_anylist_from_any(
+							A_cast_var(
+								any_var)))),
+				A_func_call(
+					t_shutdown_from_generic,
+					V_anylist_from_listany(
+						[]*Type_any{
+							A_cast_var(
+								any_var),
+							A_cast_var(
+								generic_var)}))})
+	default:
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					generic_var,
+					A_func_call_any(
+						t_generic_from_any,
+						any_var.P_any)),
+				A_func_call(
+					t_shutdown_from_generic,
+					V_anylist_from_listany(
+						[]*Type_any{
+							generic_var.P_any,
+							any_var.P_any}))})
+	}
+	var output *Type_type = A_type_new_from_type_funcprefixn_return_varmap_value(
 		type_type,
 		"shutdown",
-		E_type,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				any_var}),
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -4459,9 +5727,18 @@ func V_t_startup_x(
 	var t_variable_var = V_var_new_mutable_from_namen_type(
 		"t-variable",
 		T_type)
+	var e_start_value *Type_any = E_any
+	var e_type *Type_type = V_type_full(
+		type_type)
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+		e_start_value = V_empty(
+			type_type)
+		e_type = T_type
+	}
 	var e_variable_var = V_var_new_mutable_from_namen_type(
 		"e-variable",
-		type_type)
+		e_type)
 	var t_initialize_x *Type_type = V_t_initialize_x(
 		type_scope,
 		type_type)
@@ -4469,8 +5746,10 @@ func V_t_startup_x(
 		type_scope)
 	var t_varmap_from_listvar *Type_type = V_t_varmap_from_listvar(
 		type_type)
-	var t_var_new_private_from_namen_type *Type_type = V_t_var_new_private_from_namen_type()
-	var t_var_new_public_from_namen_type *Type_type = V_t_var_new_public_from_namen_type()
+	var t_var_new_private_from_namen_type *Type_type = V_t_var_new_private_from_namen_type(
+		type_scope)
+	var t_var_new_public_from_namen_type *Type_type = V_t_var_new_public_from_namen_type(
+		type_scope)
 	var type_propertymap *Type_varmap = type_type.P_propertymap
 	var type_propertylist *Type_varlist = V_varlist_from_varmap(
 		type_propertymap)
@@ -4515,7 +5794,7 @@ func V_t_startup_x(
 				type_type)),
 		A_var_declare(
 			e_variable_var,
-			E_any),
+			e_start_value),
 		A_func_call(
 			t_initialize_x,
 			V_anylist_from_listany(
@@ -4534,7 +5813,7 @@ func V_t_startup_x(
 						type_type.P_name),
 					A_string_cast_stringn(
 						type_type.P_alias),
-					A_cast_string(
+					A_string_cast_stringn(
 						type_type.P_extends),
 					e_variable_any}))}
 	if len(listproperty_listany) > 0 {
@@ -4629,7 +5908,7 @@ func V_t_startup_x(
 		listany = append(listany, line_any)
 		// get-keyn
 		switch type_type.P_extends {
-		case C_extends_map, C_extends_struct:
+		case ":map", ":struct":
 			x_funcn_namen = "a-get-keyn-" +
 				type_type.P_name
 			switch type_lang {
@@ -4650,7 +5929,7 @@ func V_t_startup_x(
 		}
 		// get-indexn
 		switch type_type.P_extends {
-		case C_extends_list:
+		case ":list":
 			x_funcn_namen = "a-get-indexn-" +
 				type_type.P_name
 			switch type_lang {
@@ -4671,7 +5950,7 @@ func V_t_startup_x(
 		}
 		// listany
 		switch type_type.P_extends {
-		case C_extends_list:
+		case ":list":
 			x_funcn_namen = "a-listany-" +
 				type_type.P_name
 			switch type_lang {
@@ -4692,7 +5971,7 @@ func V_t_startup_x(
 		}
 		// listkey
 		switch type_type.P_extends {
-		case C_extends_map:
+		case ":map":
 			x_funcn_namen = "a-listkey-" +
 				type_type.P_name
 			switch type_lang {
@@ -4713,7 +5992,7 @@ func V_t_startup_x(
 		}
 		// mapany
 		switch type_type.P_extends {
-		case C_extends_map, C_extends_struct:
+		case ":map", ":struct":
 			x_funcn_namen = "a-mapany-" +
 				type_type.P_name
 			switch type_lang {
@@ -4749,12 +6028,12 @@ func V_t_startup_x(
 		type_type.P_name
 	var funcaliasn string = "startup-" +
 		type_type.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		pkgnamen,
 		funcnamen,
 		funcaliasn,
 		T_type,
-		E_varlist,
+		E_varmap,
 		A_anylist_from_listany(
 			listany))
 	return output
@@ -4763,33 +6042,391 @@ func V_t_startup_x(
 // V_t_struct_x
 func V_t_struct_x(
 	type_type *Type_type) *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"type-t-struct",
-		"type-t-struct",
-		T_empty,
-		V_varlist_from_listvar(
+	var output *Type_type = E_type
+	switch type_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = T_empty
+		var value *Type_any = E_any
+		var varmap *Type_varmap = V_varmap_from_listvar(
 			[]*Type_var{
 				V_var_new_from_namen_type(
 					"type-type",
-					type_type)}),
+					type_type)})
+		output = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+			"vx/core",
+			"type-t-struct",
+			"type-t-struct",
+			return_type,
+			varmap,
+			value)
+	}
+	return output
+}
+
+// V_t_t_x
+func V_t_t_x(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_type {
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"t-type",
+		"t-type",
+		type_type,
+		E_varmap,
 		E_any)
 	return output
 }
 
-func V_t_typenamen_from_any() *Type_type {
+// V_t_type_from_any
+func V_t_type_from_any(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_type
 	var any_var *Type_var = V_var_new_from_namen_type(
 		"type-any",
 		T_any)
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			any_var})
+	var value *Type_any = A_anylist_run_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_var_propertyn(
+					any_var,
+					"type"))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"type<-any",
+		"type<-any",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_type_t_startup
+func V_t_type_t_startup(
+	type_scope *Type_scope) *Type_type {
+	var type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var pkgnamen_var = V_var_new_from_namen_type(
+		"pkgnamen",
+		T_stringn)
+	var namen_var = V_var_new_from_namen_type(
+		"namen",
+		T_stringn)
+	var aliasn_var = V_var_new_from_namen_type(
+		"aliasn",
+		T_stringn)
+	var extendsn_var = V_var_new_from_namen_type(
+		"extendsn",
+		T_stringn)
+	var empty_var = V_var_new_from_namen_type(
+		"empty-any",
+		T_any)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			type_var,
+			pkgnamen_var,
+			namen_var,
+			aliasn_var,
+			extendsn_var,
+			empty_var})
+	var pathn_var *Type_var = V_var_new_mutable_from_namen_type(
+		"pathn",
+		T_stringn)
+	var any_var *Type_var = V_var_new_mutable_from_namen_type(
+		"type-any",
+		T_any)
+	var t_any_from_type_backref *Type_type = V_t_any_from_type_backref(
+		type_scope)
+	var t_const_new_from_type *Type_type = V_t_const_new_from_type(
+		type_scope)
+	var t_mixin_new_from_const *Type_type = V_t_mixin_new_from_const(
+		type_scope)
+	var t_type_initialize *Type_type = V_t_initialize_x(
+		type_scope,
+		T_type)
+	var t_const_empty = V_t_const_new_empty(
+		type_scope)
+	var value *Type_any = A_anylist_run_from_listany(
+		[]*Type_any{
+			A_func_call_any(
+				t_type_initialize,
+				type_var.P_any),
+			A_var_declare(
+				pathn_var,
+				E_any),
+			A_switch_from_type_value_thenelselist(
+				E_type,
+				pkgnamen_var.P_any,
+				V_thenelselist_from_listthenelse(
+					[]*Type_thenelse{
+						V_case_from_if_then(
+							E_stringn.P_any,
+							A_var_set(
+								pathn_var,
+								namen_var.P_any)),
+						V_else(
+							A_var_set(
+								pathn_var,
+								A_plus_new_from_type_anylist(
+									T_stringn,
+									V_anylist_from_listany(
+										[]*Type_any{
+											pkgnamen_var.P_any,
+											A_stringn_new_from_stringn(
+												"/"),
+											namen_var.P_any}))))})),
+			A_var_set_propertyn(
+				type_var,
+				"path",
+				pathn_var.P_any),
+			A_var_set_propertyn(
+				type_var,
+				"pkgname",
+				pkgnamen_var.P_any),
+			A_var_set_propertyn(
+				type_var,
+				"name",
+				namen_var.P_any),
+			A_var_set_propertyn(
+				type_var,
+				"alias",
+				aliasn_var.P_any),
+			A_var_set_propertyn(
+				type_var,
+				"extends",
+				extendsn_var.P_any),
+			A_var_set_propertyn(
+				type_var,
+				"empty",
+				empty_var.P_any),
+			A_var_declare(
+				any_var,
+				A_func_call(
+					t_any_from_type_backref,
+					V_anylist_from_listany(
+						[]*Type_any{
+							type_var.P_any,
+							type_var.P_any}))),
+			A_var_set_propertyn(
+				any_var,
+				"mixin",
+				A_func_call_any(
+					t_mixin_new_from_const,
+					A_func_call_any(
+						t_const_new_from_type,
+						type_var.P_any))),
+			A_var_set_propertyn(
+				type_var,
+				"any",
+				any_var.P_any),
+			A_var_set_propertyn(
+				empty_var,
+				"mixin",
+				A_func_call_any(
+					t_mixin_new_from_const,
+					A_func_call_any(
+						t_const_empty,
+						type_var.P_any)))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"type-t-startup",
+		"type-t-startup",
+		E_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_typenamen_from_any
+func V_t_typenamen_from_any(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_stringn
+	var t_typenamen_from_type *Type_type = V_t_typenamen_from_type(
+		type_scope)
+	var t_type_from_any *Type_type = V_t_type_from_any(
+		type_scope)
+	var any_var *Type_var = V_var_new_from_namen_type(
+		"type-any",
+		T_any)
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			any_var})
+	var value *Type_any = A_anylist_run_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call_any(
+					t_typenamen_from_type,
+					A_func_call_any(
+						t_type_from_any,
+						any_var.P_any)))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"typenamen<-any",
 		"typenamen<-any",
-		T_any,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				any_var}),
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_typenamen_from_type
+func V_t_typenamen_from_type(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_stringn
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var output_var *Type_var = V_var_new_from_namen_type(
+		"output",
+		return_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			type_var})
+	var value *Type_any = A_anylist_run_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_var_propertyn(
+					type_var,
+					"alias"))})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"typenamen<-type",
+		"typenamen<-type",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_var_new_private_from_namen_type
+func V_t_var_new_private_from_namen_type(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_var
+	var t_create_var *Type_type = V_t_create_x(
+		type_scope,
+		T_var)
+	var t_string_cast_stringn *Type_type = V_t_x_cast_x(
+		type_scope,
+		T_string,
+		T_stringn)
+	var name_var *Type_var = V_var_new_from_namen_type(
+		"namen",
+		T_stringn)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			name_var,
+			type_var})
+	var value *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call_any(
+					t_create_var,
+					E_any)),
+			A_var_set_propertyn(
+				output_var,
+				"type",
+				type_var.P_any),
+			A_var_set_propertyn(
+				output_var,
+				"name",
+				A_func_call_any(
+					t_string_cast_stringn,
+					name_var.P_any)),
+			A_var_set_propertyn(
+				output_var,
+				"mutable",
+				C_false.P_any),
+			A_var_set_propertyn(
+				output_var,
+				"public",
+				C_false.P_any),
+		})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"var-new-private<-namen-type",
+		"var-new-private<-namen-type",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_var_new_public_from_namen_type
+func V_t_var_new_public_from_namen_type(
+	type_scope *Type_scope) *Type_type {
+	var return_type *Type_type = T_var
+	var t_create_var *Type_type = V_t_create_x(
+		type_scope,
+		T_var)
+	var t_string_cast_stringn *Type_type = V_t_x_cast_x(
+		type_scope,
+		T_string,
+		T_stringn)
+	var name_var *Type_var = V_var_new_from_namen_type(
+		"namen",
+		T_stringn)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			name_var,
+			type_var})
+	var value *Type_any = A_anylist_from_listany(
+		[]*Type_any{
+			A_var_declare(
+				output_var,
+				A_func_call_any(
+					t_create_var,
+					E_any)),
+			A_var_set_propertyn(
+				output_var,
+				"type",
+				type_var.P_any),
+			A_var_set_propertyn(
+				output_var,
+				"name",
+				A_func_call_any(
+					t_string_cast_stringn,
+					name_var.P_any)),
+			A_var_set_propertyn(
+				output_var,
+				"mutable",
+				C_false.P_any),
+			A_var_set_propertyn(
+				output_var,
+				"public",
+				C_true.P_any),
+		})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		"vx/core",
+		"var-new-public<-namen-type",
+		"var-new-public<-namen-type",
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -4801,20 +6438,906 @@ func V_t_varmap_from_listvar(
 		"",
 		"listvar",
 		"listvar",
-		C_extends_list,
+		":list",
 		T_var,
 		true)
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_from_namen_type(
+				"listvar",
+				t_listvar)})
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		"vx/core",
 		"varmap<-listvar",
 		"varmap<-listvar",
 		T_varlist,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				V_var_new_from_namen_type(
-					"listvar",
-					t_listvar)}),
+		varmap,
 		E_any)
+	return output
+}
+
+// V_t_x_cast_x
+func V_t_x_cast_x(
+	type_scope *Type_scope,
+	output_type *Type_type,
+	input_type *Type_type) *Type_type {
+	var output *Type_type = E_type
+	switch output_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var fulloutput_type *Type_type = V_type_full(
+			output_type)
+		var fullinput_type *Type_type = V_type_full(
+			input_type)
+		var return_type *Type_type = fulloutput_type
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var varnamen string = "value"
+		switch input_type {
+		case T_any:
+			varnamen = "type-any"
+			if output_type != T_any {
+				output_var.P_mutable = C_true
+			}
+		}
+		var value_var *Type_var = V_var_new_from_namen_type(
+			varnamen,
+			fullinput_type)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				value_var})
+		var value *Type_any = E_any
+		if output_type == T_any && input_type == T_any {
+			var type_var *Type_var = V_var_new_from_namen_type(
+				"type-type",
+				T_type)
+			var any_var *Type_var = V_var_new_from_namen_type(
+				"type-any",
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					type_var,
+					any_var})
+			var t_cast_from_generic *Type_type = V_t_x_from_generic(
+				type_scope,
+				T_cast_funcn)
+			var t_generic_from_type *Type_type = V_t_generic_from_type(
+				type_scope)
+			var generic_var *Type_var = V_var_new_from_namen_type(
+				"type-generic",
+				T_generic)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						generic_var,
+						A_func_call(
+							t_generic_from_type,
+							V_anylist_from_any(
+								type_var.P_any))),
+					A_var_declare(
+						output_var,
+						A_func_call(
+							t_cast_from_generic,
+							V_anylist_from_listany(
+								[]*Type_any{
+									generic_var.P_any,
+									type_var.P_any,
+									any_var.P_any})))})
+		} else if output_type == T_any {
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						A_var_propertyn(
+							value_var,
+							"any"))})
+		} else if input_type == T_any {
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						E_any),
+					A_var_set_operatorn(
+						output_var,
+						"backref",
+						A_cast_type(
+							input_type))})
+		} else if output_type == T_boolean && input_type == T_booleann {
+			output_var = V_var_new_mutable_from_namen_type(
+				"output",
+				return_type)
+			value_var = V_var_new_from_namen_type(
+				varnamen,
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						E_any),
+					A_if_from_if_then(
+						value_var.P_any,
+						A_var_set(
+							output_var,
+							C_true.P_any))})
+		} else if output_type == T_float && input_type == T_floatn {
+			output_var = V_var_new_mutable_from_namen_type(
+				"output",
+				return_type)
+			value_var = V_var_new_from_namen_type(
+				varnamen,
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			var t_create_x *Type_type = V_t_create_x(
+				type_scope,
+				output_type)
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						E_any),
+					A_if_from_if_then(
+						A_noteq(
+							value_var.P_any,
+							E_floatn.P_any),
+						A_anylist_run_from_listany(
+							[]*Type_any{
+								A_var_set(
+									output_var,
+									A_func_call_any(
+										t_create_x,
+										E_any)),
+								A_var_set_propertyn(
+									output_var,
+									"floatn",
+									value_var.P_any)}))})
+		} else if output_type == T_int && input_type == T_intn {
+			output_var = V_var_new_mutable_from_namen_type(
+				"output",
+				return_type)
+			value_var = V_var_new_from_namen_type(
+				varnamen,
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			var t_create_x *Type_type = V_t_create_x(
+				type_scope,
+				output_type)
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						E_any),
+					A_if_from_if_then(
+						A_noteq(
+							value_var.P_any,
+							E_intn.P_any),
+						A_anylist_run_from_listany(
+							[]*Type_any{
+								A_var_set(
+									output_var,
+									A_func_call_any(
+										t_create_x,
+										E_any)),
+								A_var_set_propertyn(
+									output_var,
+									"intn",
+									value_var.P_any)}))})
+		} else if output_type == T_string && input_type == T_stringn {
+			output_var = V_var_new_mutable_from_namen_type(
+				"output",
+				return_type)
+			value_var = V_var_new_from_namen_type(
+				varnamen,
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			var t_create_x *Type_type = V_t_create_x(
+				type_scope,
+				output_type)
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						E_any),
+					A_if_from_if_then(
+						A_noteq(
+							value_var.P_any,
+							E_stringn.P_any),
+						A_anylist_run_from_listany(
+							[]*Type_any{
+								A_var_set(
+									output_var,
+									A_func_call_any(
+										t_create_x,
+										E_any)),
+								A_var_set_propertyn(
+									output_var,
+									"stringn",
+									value_var.P_any)}))})
+		} else if output_type == T_stringn && input_type == T_string {
+			return_type = output_type
+			output_var = V_var_new_from_namen_type(
+				"output",
+				return_type)
+			value_var = V_var_new_from_namen_type(
+				varnamen,
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					value_var})
+			value = A_var_declare(
+				output_var,
+				A_var_propertyn(
+					value_var,
+					"stringn"))
+		}
+		if output_type == T_any {
+			if input_type == T_any {
+				output = V_type_new_from_type_funcprefixn_return_varmap_value(
+					input_type,
+					"cast",
+					return_type,
+					varmap,
+					value)
+			} else {
+				output = A_type_new_from_type_funcprefixn_return_varmap_value(
+					input_type,
+					"cast",
+					return_type,
+					varmap,
+					value)
+			}
+		} else if input_type == T_any {
+			output = V_type_new_from_type_funcprefixn_return_varmap_value(
+				output_type,
+				"cast",
+				return_type,
+				varmap,
+				value)
+		} else {
+			var pkgnamen string = output_type.P_pkgname
+			var typenamen string = output_type.P_name +
+				"-cast-" +
+				input_type.P_name
+			var typealiasn string = output_type.P_alias +
+				"-cast-" +
+				input_type.P_alias
+			output = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+				pkgnamen,
+				typenamen,
+				typealiasn,
+				return_type,
+				varmap,
+				value)
+		}
+	}
+	return output
+}
+
+// A_t_x_cast_x
+func A_t_x_cast_x(
+	type_scope *Type_scope,
+	output_type *Type_type,
+	input_type *Type_type) *Type_type {
+	var output *Type_type = E_type
+	switch input_type {
+	case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+	default:
+		var return_type *Type_type = T_any
+		var output_var *Type_var = V_var_new_from_namen_type(
+			"output",
+			return_type)
+		var varnamen string = "value"
+		switch input_type {
+		case T_any:
+			varnamen = "type-any"
+			if output_type != T_any {
+				output_var.P_mutable = C_true
+			}
+		}
+		var fullinput_type *Type_type = input_type
+		if output_type == T_any {
+			fullinput_type = V_type_full(
+				input_type)
+		}
+		var value_var *Type_var = V_var_new_from_namen_type(
+			varnamen,
+			fullinput_type)
+		var varmap *Type_varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				value_var})
+		var value *Type_any = E_any
+		if output_type == T_any && input_type == T_any {
+			var type_var *Type_var = V_var_new_from_namen_type(
+				"type-type",
+				T_type)
+			var any_var *Type_var = V_var_new_from_namen_type(
+				"type-any",
+				input_type)
+			varmap = V_varmap_from_listvar(
+				[]*Type_var{
+					type_var,
+					any_var})
+			var t_generic_x *Type_type = V_t_x_from_generic(
+				type_scope,
+				T_cast_funcn)
+			var t_generic_from_type *Type_type = V_t_generic_from_type(
+				type_scope)
+			var generic_var *Type_var = V_var_new_from_namen_type(
+				"type-generic",
+				T_generic)
+			value = A_anylist_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						generic_var,
+						A_func_call(
+							t_generic_from_type,
+							V_anylist_from_any(
+								type_var.P_any))),
+					A_var_declare(
+						output_var,
+						A_func_call(
+							t_generic_x,
+							V_anylist_from_listany(
+								[]*Type_any{
+									type_var.P_any,
+									any_var.P_any,
+									generic_var.P_any})))})
+		} else if output_type == T_any {
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						A_var_propertyn(
+							value_var,
+							"any"))})
+		} else if input_type == T_any {
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						output_var,
+						E_any),
+					A_var_set_operatorn(
+						output_var,
+						"backref",
+						A_cast_type(
+							input_type))})
+		} else if output_type == T_string && input_type == T_stringn {
+			var t_cast_string *Type_type = A_t_x_cast_x(
+				type_scope,
+				T_any,
+				T_string)
+			var t_string_cast_stringn *Type_type = V_t_x_cast_x(
+				type_scope,
+				T_string,
+				T_stringn)
+			var string_var *Type_var = V_var_new_from_namen_type(
+				"type-string",
+				T_string)
+			value = A_anylist_run_from_listany(
+				[]*Type_any{
+					A_var_declare(
+						string_var,
+						A_func_call_any(
+							t_string_cast_stringn,
+							value_var.P_any)),
+					A_var_declare(
+						output_var,
+						A_func_call_any(
+							t_cast_string,
+							string_var.P_any))})
+		} else if output_type == T_stringn && input_type == T_string {
+		}
+		if output_type == T_any {
+			output = A_type_new_from_type_funcprefixn_return_varmap_value(
+				input_type,
+				"cast",
+				return_type,
+				varmap,
+				value)
+		} else if input_type == T_any {
+			output = V_type_new_from_type_funcprefixn_return_varmap_value(
+				output_type,
+				"cast",
+				return_type,
+				varmap,
+				value)
+		} else {
+			var pkgnamen string = output_type.P_pkgname
+			var typenamen string = output_type.P_name +
+				"-cast-" +
+				input_type.P_name
+			var typealiasn string = output_type.P_alias +
+				"-cast-" +
+				input_type.P_alias
+			output = A_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+				pkgnamen,
+				typenamen,
+				typealiasn,
+				return_type,
+				varmap,
+				value)
+		}
+	}
+	return output
+}
+
+// V_t_x_from_generic
+func V_t_x_from_generic(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_type {
+	var return_type *Type_type = T_any
+	var prefixn string = ""
+	switch type_type {
+	case T_cast_funcn:
+		prefixn = "cast"
+	case T_copy_funcn:
+		prefixn = "copy"
+	case T_count_funcn:
+		prefixn = "count"
+		return_type = T_intn
+	case T_get_indexn_funcn:
+		prefixn = "get-indexn"
+	case T_get_keyn_funcn:
+		prefixn = "get-keyn"
+	case T_listany_funcn:
+		prefixn = "listany"
+		var t_listany *Type_type = V_t_listany()
+		return_type = t_listany
+	case T_listkeyn_funcn:
+		prefixn = "listkey"
+		var t_liststringn *Type_type = V_t_liststringn()
+		return_type = t_liststringn
+	case T_mapany_funcn:
+		prefixn = "mapany"
+		var t_mapany *Type_type = V_t_mapany()
+		return_type = t_mapany
+	case T_new_funcn:
+		prefixn = "new"
+	case T_set_indexn_funcn:
+		prefixn = "set-indexn"
+	case T_set_keyn_funcn:
+		prefixn = "set-keyn"
+	case T_set_anymap_funcn:
+		prefixn = "set-anymap"
+	case T_shutdown_funcn:
+		prefixn = "shutdown"
+		return_type = E_type
+	}
+	var any_var *Type_var = V_var_new_from_namen_type(
+		"type-any",
+		T_any)
+	var call_funcn_var *Type_var = V_var_new_nullable_from_namen_type(
+		"call-funcn",
+		type_type)
+	var t_call_funcn *Type_type = V_type_new_from_var(
+		call_funcn_var)
+	var anylist_var *Type_var = V_var_new_from_namen_type(
+		"type-anylist",
+		T_anylist)
+	var generic_var *Type_var = V_var_new_from_namen_type(
+		"type-generic",
+		T_generic)
+	var keyn_var *Type_var = V_var_new_from_namen_type(
+		"keyn",
+		T_stringn)
+	var indexn_var *Type_var = V_var_new_from_namen_type(
+		"indexn",
+		T_intn)
+	var item_var *Type_var = V_var_new_from_namen_type(
+		"item-any",
+		T_any)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var type_var *Type_var = V_var_new_from_namen_type(
+		"type-type",
+		T_type)
+	var varmap *Type_varmap = E_varmap
+	var value_anylist *Type_anylist = E_anylist
+	var else_any *Type_any = E_any
+	switch type_type {
+	case T_cast_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				type_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				type_var.P_any,
+				any_var.P_any})
+	case T_copy_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				anylist_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				anylist_var.P_any,
+				any_var.P_any})
+	case T_count_funcn:
+		var t_listany *Type_type = V_t_listany()
+		var t_listany_any *Type_type = A_t_listany_x(
+			type_scope,
+			T_any)
+		var t_listkey_any *Type_type = A_t_listkey_x(
+			type_scope,
+			T_any)
+		var t_liststringn *Type_type = V_t_liststringn()
+		var listany_var *Type_var = V_var_new_from_namen_type(
+			"listany",
+			t_listany)
+		var listkey_var *Type_var = V_var_new_from_namen_type(
+			"listkey",
+			t_liststringn)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				any_var.P_any})
+		else_any = A_anylist_run_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					type_var,
+					A_var_propertyn(
+						any_var,
+						"type")),
+				A_switch_from_value_thenelselist(
+					A_var_propertyn(
+						type_var,
+						"extends"),
+					V_thenelselist_from_listthenelse(
+						[]*Type_thenelse{
+							V_case_from_if_then(
+								A_string_cast_stringn(
+									":list"),
+								A_anylist_run_from_listany(
+									[]*Type_any{
+										A_var_declare(
+											listany_var,
+											A_func_call_any(
+												t_listany_any,
+												any_var.P_any)),
+										A_var_set(
+											output_var,
+											A_func_call_any(
+												T_length_1,
+												listany_var.P_any))})),
+							V_case_from_if_then(
+								A_anylist_run_from_listany(
+									[]*Type_any{
+										A_string_cast_stringn(
+											":map"),
+										A_string_cast_stringn(
+											":struct"),
+										A_string_cast_stringn(
+											":func")}),
+								A_anylist_run_from_listany(
+									[]*Type_any{
+										A_var_declare(
+											listkey_var,
+											A_func_call_any(
+												t_listkey_any,
+												any_var.P_any)),
+										A_var_set(
+											output_var,
+											A_func_call_any(
+												T_length_1,
+												listkey_var.P_any))}))}))})
+	case T_get_indexn_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				indexn_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				indexn_var.P_any,
+				any_var.P_any})
+	case T_get_keyn_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				keyn_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				keyn_var.P_any,
+				any_var.P_any})
+	case T_listany_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				any_var.P_any})
+	case T_listkeyn_funcn:
+		var t_listkey_varmap *Type_type = V_t_listkey_x(
+			type_scope,
+			T_varmap)
+		var varmap_var *Type_var = V_var_new_from_namen_type(
+			"type-varmap",
+			T_varmap)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				any_var.P_any})
+		else_any = A_anylist_run_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					type_var,
+					A_var_propertyn(
+						any_var,
+						"type")),
+				A_var_declare(
+					varmap_var,
+					A_var_propertyn(
+						type_var,
+						"propertymap")),
+				A_var_set(
+					output_var,
+					A_func_call_any(
+						t_listkey_varmap,
+						varmap_var.P_any))})
+	case T_mapany_funcn:
+		var t_get_keyn_from_generic *Type_type = V_t_x_from_generic(
+			type_scope,
+			T_get_keyn_funcn)
+		var t_liststringn *Type_type = V_t_liststringn()
+		var t_listkey_from_generic *Type_type = V_t_x_from_generic(
+			type_scope,
+			T_listkeyn_funcn)
+		var listkey_var *Type_var = V_var_new_from_namen_type(
+			"listkey",
+			t_liststringn)
+		var value_var *Type_var = V_var_new_from_namen_type(
+			"value-any",
+			T_any)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				any_var.P_any})
+		else_any = A_anylist_run_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					listkey_var,
+					A_func_call(
+						t_listkey_from_generic,
+						V_anylist_from_listany(
+							[]*Type_any{
+								any_var.P_any,
+								generic_var.P_any}))),
+				A_if_from_if_then(
+					A_gt(
+						A_func_call_any(
+							T_length_1,
+							listkey_var.P_any),
+						E_intn.P_any),
+					A_for_from_type_container_key_item_value(
+						E_type,
+						listkey_var,
+						E_var,
+						keyn_var,
+						A_if_from_if_then(
+							A_noteq(
+								keyn_var.P_any,
+								E_stringn.P_any),
+							A_anylist_run_from_listany(
+								[]*Type_any{
+									A_var_declare(
+										value_var,
+										A_func_call(
+											t_get_keyn_from_generic,
+											V_anylist_from_listany(
+												[]*Type_any{
+													keyn_var.P_any,
+													any_var.P_any,
+													generic_var.P_any}))),
+									A_if_from_if_then(
+										A_eqeq(
+											A_func_call_any(
+												T_is_empty,
+												value_var.P_any),
+											C_false.P_any),
+										A_var_set_property(
+											output_var,
+											keyn_var,
+											value_var.P_any))}))))})
+	case T_shutdown_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				any_var.P_any})
+	case T_new_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				type_var,
+				anylist_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				anylist_var.P_any})
+	case T_set_anymap_funcn:
+		var anymap_var *Type_var = V_var_new_from_namen_type(
+			"type-anymap",
+			T_anymap)
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				anymap_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				anymap_var.P_any,
+				any_var.P_any})
+	case T_set_indexn_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				indexn_var,
+				item_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				indexn_var.P_any,
+				item_var.P_any,
+				any_var.P_any})
+	case T_set_keyn_funcn:
+		varmap = V_varmap_from_listvar(
+			[]*Type_var{
+				keyn_var,
+				item_var,
+				any_var,
+				generic_var})
+		value_anylist = V_anylist_from_listany(
+			[]*Type_any{
+				keyn_var.P_any,
+				item_var.P_any,
+				any_var.P_any})
+	}
+	var value *Type_any = E_any
+	if return_type == E_type {
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					call_funcn_var,
+					A_var_propertyn(
+						generic_var,
+						prefixn+
+							"-funcn")),
+				A_if_from_if_then(
+					A_noteqeq(
+						call_funcn_var.P_any,
+						E_type.P_any),
+					A_func_call(
+						t_call_funcn,
+						value_anylist))})
+	} else {
+		value = A_anylist_from_listany(
+			[]*Type_any{
+				A_var_declare(
+					output_var,
+					E_any),
+				A_var_declare(
+					call_funcn_var,
+					A_var_propertyn(
+						generic_var,
+						prefixn+
+							"-funcn")),
+				A_if_from_if_then_else(
+					A_noteqeq(
+						call_funcn_var.P_any,
+						E_type.P_any),
+					A_anylist_run_from_listany(
+						[]*Type_any{
+							A_var_set(
+								output_var,
+								A_func_call(
+									t_call_funcn,
+									value_anylist))}),
+					else_any)})
+	}
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value(
+		"v",
+		"vx/core",
+		prefixn+
+			"<-generic",
+		prefixn+
+			"<-generic",
+		return_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_x_from_y
+func V_t_x_from_y(
+	type_scope *Type_scope,
+	x_type *Type_type,
+	y_type *Type_type) *Type_type {
+	var value_var *Type_var = V_var_new_from_namen_type(
+		"value",
+		y_type)
+	var value *Type_any = E_any
+	var listvar []*Type_var = []*Type_var{
+		value_var}
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		listvar)
+	var xnamen string = V_typenamen_from_type(
+		x_type)
+	var ynamen string = V_typenamen_from_type(
+		y_type)
+	var pkgnamen string = type_scope.P_package.P_path
+	var funcnamen string = xnamen +
+		"<-" +
+		ynamen
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		pkgnamen,
+		funcnamen,
+		funcnamen,
+		x_type,
+		varmap,
+		value)
+	return output
+}
+
+// V_t_x_from_ylist_indexn
+func V_t_x_from_ylist_indexn(
+	type_scope *Type_scope,
+	item_type *Type_type,
+	list_type *Type_type) *Type_type {
+	var listtypenamen string = V_typenamen_from_type(
+		list_type)
+	var itemtypenamen string = V_typenamen_from_type(
+		item_type)
+	var typenamen string = itemtypenamen +
+		"<-" +
+		listtypenamen +
+		"-indexn"
+	var value_var *Type_var = V_var_new_from_namen_type(
+		"value",
+		list_type)
+	var indexn_var *Type_var = V_var_new_from_namen_type(
+		"indexn",
+		T_intn)
+	var varmap *Type_varmap = V_varmap_from_listvar(
+		[]*Type_var{
+			value_var,
+			indexn_var})
+	var value *Type_any = E_any
+	var pkgnamen string = list_type.P_pkgname
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+		pkgnamen,
+		typenamen,
+		typenamen,
+		item_type,
+		varmap,
+		value)
 	return output
 }
 
@@ -4822,30 +7345,46 @@ func V_t_varmap_from_listvar(
 func V_t_xlist_from_listx(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
+	var return_type *Type_type = type_type
 	var p_name string = type_type.P_name
 	var p_container *Type_type = type_type.P_container
 	var t_listx *Type_type = V_t_listx(
 		p_container)
 	var listx_var *Type_var = V_var_new_from_namen_type(
 		"list"+
-			p_name,
+			p_container.P_alias,
 		t_listx)
 	var output_var *Type_var = V_var_new_mutable_from_namen_type(
 		"output",
-		type_type)
+		return_type)
 	var t_x_create *Type_type = V_t_create_x(
 		type_scope,
 		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			listx_var})
 	var value *Type_any = A_anylist_from_listany(
 		[]*Type_any{
 			A_var_declare(
 				output_var,
-				A_func_call(
-					t_x_create,
-					E_anylist))})
+				E_any),
+			A_if_from_if_then(
+				A_gt(
+					A_func_call_any(
+						T_length_1,
+						listx_var.P_any),
+					E_intn.P_any),
+				A_anylist_run_from_listany(
+					[]*Type_any{
+						A_var_set(
+							output_var,
+							A_func_call(
+								t_x_create,
+								E_anylist)),
+						A_var_set_propertyn(
+							output_var,
+							":container",
+							listx_var.P_any)}))})
 	var pkgnamen string = p_container.P_pkgname
 	var funcnamen string = p_name +
 		"<-list" +
@@ -4853,12 +7392,12 @@ func V_t_xlist_from_listx(
 	var funcaliasn string = type_type.P_alias +
 		"<-list" +
 		p_container.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		pkgnamen,
 		funcnamen,
 		funcaliasn,
-		type_type,
-		varlist,
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -4867,43 +7406,128 @@ func V_t_xlist_from_listx(
 func V_t_xmap_from_listx(
 	type_scope *Type_scope,
 	type_type *Type_type) *Type_type {
-	var p_name string = type_type.P_name
+	var return_type *Type_type = type_type
 	var p_container *Type_type = type_type.P_container
 	var t_listx *Type_type = V_t_listx(
 		p_container)
 	var listx_var *Type_var = V_var_new_from_namen_type(
 		"list"+
-			p_name,
+			p_container.P_alias,
 		t_listx)
-	var output_var *Type_var = V_var_new_mutable_from_namen_type(
-		"output",
-		type_type)
 	var t_x_create *Type_type = V_t_create_x(
 		type_scope,
 		type_type)
-	var varlist *Type_varlist = V_varlist_from_listvar(
+	var varmap *Type_varmap = V_varmap_from_listvar(
 		[]*Type_var{
 			listx_var})
+	var container_type *Type_type = type_type.P_container
+	var t_liststringn *Type_type = V_t_liststringn()
+	var t_mapvalue *Type_type = V_t_mapx(
+		container_type)
+	var t_stringn_cast_string *Type_type = V_t_x_cast_x(
+		type_scope,
+		T_stringn,
+		T_string)
+	var key_var *Type_var = V_var_new_from_namen_type(
+		"keyn",
+		T_stringn)
+	var listkey_var *Type_var = V_var_new_mutable_from_namen_type(
+		"listkey",
+		t_liststringn)
+	var mapvalue_var *Type_var = V_var_new_mutable_from_namen_type(
+		"mapvalue",
+		t_mapvalue)
+	var output_var *Type_var = V_var_new_mutable_from_namen_type(
+		"output",
+		return_type)
+	var value_var *Type_var = V_var_new_from_namen_type(
+		"value",
+		container_type)
+	var key_value *Type_any = E_any
+	var propertyn string = ""
+	switch type_type {
+	case T_constmap, T_typemap:
+		propertyn = "path"
+		key_value = A_var_propertyn(
+			value_var,
+			propertyn)
+	case T_varmap:
+		propertyn = "name"
+		key_value = A_func_call_any(
+			t_stringn_cast_string,
+			A_var_propertyn(
+				value_var,
+				propertyn))
+	}
 	var value *Type_any = A_anylist_from_listany(
 		[]*Type_any{
 			A_var_declare(
+				listkey_var,
+				E_any),
+			A_var_declare(
+				mapvalue_var,
+				E_any),
+			A_for_from_type_container_key_item_value(
+				E_type,
+				listx_var,
+				E_var,
+				value_var,
+				A_anylist_run_from_listany(
+					[]*Type_any{
+						A_var_declare(
+							key_var,
+							key_value),
+						A_if_from_if_then(
+							A_noteq(
+								key_var.P_any,
+								E_stringn.P_any),
+							A_anylist_run_from_listany(
+								[]*Type_any{
+									A_var_set_operatorn(
+										listkey_var,
+										"+=",
+										key_var.P_any),
+									A_var_set_property(
+										mapvalue_var,
+										key_var,
+										value_var.P_any)}))})),
+			A_var_declare(
 				output_var,
-				A_func_call(
-					t_x_create,
-					E_anylist))})
+				E_any),
+			A_if_from_if_then(
+				A_gt(
+					A_func_call_any(
+						T_length_1,
+						listkey_var.P_any),
+					E_intn.P_any),
+				A_anylist_run_from_listany(
+					[]*Type_any{
+						A_var_set(
+							output_var,
+							A_func_call(
+								t_x_create,
+								E_anylist)),
+						A_var_set_propertyn(
+							output_var,
+							":listkey",
+							listkey_var.P_any),
+						A_var_set_propertyn(
+							output_var,
+							":container",
+							mapvalue_var.P_any)}))})
 	var pkgnamen string = p_container.P_pkgname
-	var funcnamen string = p_name +
+	var funcnamen string = type_type.P_name +
 		"<-list" +
 		p_container.P_name
 	var funcaliasn string = type_type.P_alias +
 		"<-list" +
 		p_container.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
+	var output *Type_type = V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
 		pkgnamen,
 		funcnamen,
 		funcaliasn,
-		type_type,
-		varlist,
+		return_type,
+		varmap,
 		value)
 	return output
 }
@@ -4958,22 +7582,377 @@ func V_test_file_from_testnamen_mapactualn(
 	return output
 }
 
-// V_type_return_from_type
-func V_type_return_from_type(
+// V_type_from_any
+func V_type_from_any(
+	type_any *Type_any) *Type_type {
+	var output *Type_type = type_any.P_type
+	return output
+}
+
+// V_type_full
+func V_type_full(
 	type_type *Type_type) *Type_type {
-	var output = type_type
-	var type_func = V_func_from_type(
-		type_type)
-	if type_func != E_func {
-		output = type_func.P_return
+	var output *Type_type = type_type
+	switch type_type {
+	case T_booleann:
+		output = V_type_new_from_pkgnamen_namen_aliasn(
+			"vx/core",
+			"booleann",
+			"booleann")
+		output.P_propertymap = T_booleann.P_propertymap
+	case T_floatn:
+		output = V_type_new_from_pkgnamen_namen_aliasn(
+			"vx/core",
+			"floatn",
+			"floatn")
+		output.P_propertymap = T_floatn.P_propertymap
+	case T_intn:
+		output = V_type_new_from_pkgnamen_namen_aliasn(
+			"vx/core",
+			"intn",
+			"intn")
+		output.P_propertymap = T_intn.P_propertymap
+	case T_stringn:
+		output = V_type_new_from_pkgnamen_namen_aliasn(
+			"vx/core",
+			"stringn",
+			"stringn")
+		output.P_propertymap = T_stringn.P_propertymap
 	}
 	return output
+}
+
+// V_type_declare_new_from_type
+func V_type_declare_new_from_type(
+	type_type *Type_type) *Type_type_declare {
+	var output = V_type_declare_create()
+	output.P_type = type_type
+	return output
+}
+
+// A_type_declare_new_from_type
+func A_type_declare_new_from_type(
+	type_type *Type_type) *Type_any {
+	var type_type_declare *Type_type_declare = V_type_declare_new_from_type(
+		type_type)
+	var output *Type_any = type_type_declare.P_any
+	return output
+}
+
+// V_type_declare_new_from_type_part
+func V_type_declare_new_from_type_part(
+	type_type *Type_type,
+	part_enum *Type_enum) *Type_type_declare {
+	var output = V_type_declare_create()
+	output.P_type = type_type
+	output.P_part = part_enum
+	return output
+}
+
+// A_type_declare_new_from_type_part
+func A_type_declare_new_from_type_part(
+	type_type *Type_type,
+	part_enum *Type_enum) *Type_any {
+	var type_type_declare *Type_type_declare = V_type_declare_new_from_type_part(
+		type_type,
+		part_enum)
+	var output *Type_any = type_type_declare.P_any
+	return output
+}
+
+// V_type_new_from_pkgnamen_namen_aliasn
+func V_type_new_from_pkgnamen_namen_aliasn(
+	pkgnamen string,
+	namen string,
+	aliasn string) *Type_type {
+	var t_variable *Type_type = V_create_type()
+	var e_variable *Type_type = V_create_type()
+	V_initialize_type(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		pkgnamen,
+		namen,
+		aliasn,
+		"",
+		e_variable.P_any)
+	var output *Type_type = t_variable
+	return output
+}
+
+func V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
+	pkgnamen string,
+	namen string,
+	aliasn string,
+	extendsn string,
+	type_type *Type_type,
+	isnativen bool) *Type_type {
+	var t_variable *Type_type = V_create_type()
+	var e_variable *Type_type = V_create_type()
+	V_initialize_type(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		pkgnamen,
+		namen,
+		aliasn,
+		extendsn,
+		e_variable.P_any)
+	if type_type != E_type {
+		t_variable.P_container = type_type
+		t_variable.P_allowtypes = V_typelist_from_listtype(
+			[]*Type_type{
+				type_type})
+	}
+	t_variable.P_isnative = isnativen
+	var output *Type_type = t_variable
+	return output
+}
+
+func V_type_new_func_from_pkgnamen_namen_aliasn(
+	pkgnamen string,
+	namen string,
+	aliasn string) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn(
+		"v",
+		pkgnamen,
+		namen,
+		aliasn)
+	return output
+}
+
+func A_type_new_func_from_pkgnamen_namen_aliasn(
+	pkgnamen string,
+	namen string,
+	aliasn string) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn(
+		"a",
+		pkgnamen,
+		namen,
+		aliasn)
+	return output
+}
+
+// V_type_new_from_prefixn_pkgnamen_namen_aliasn
+func V_type_new_from_prefixn_pkgnamen_namen_aliasn(
+	prefixn string,
+	pkgnamen string,
+	namen string,
+	aliasn string) *Type_type {
+	var t_variable *Type_type = V_create_type()
+	var e_variable *Type_type = V_create_type()
+	V_initialize_type(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		pkgnamen,
+		namen,
+		aliasn,
+		":func",
+		e_variable.P_any)
+	t_variable.P_prefix = prefixn
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value
+func V_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+	pkgnamen string,
+	namen string,
+	aliasn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_any *Type_any) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value(
+		"v",
+		pkgnamen,
+		namen,
+		aliasn,
+		return_type,
+		type_varmap,
+		value_any)
+	return output
+}
+
+// A_type_new_from_pkgnamen_namen_aliasn_return_varmap_value
+func A_type_new_from_pkgnamen_namen_aliasn_return_varmap_value(
+	pkgnamen string,
+	namen string,
+	aliasn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_any *Type_any) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value(
+		"a",
+		pkgnamen,
+		namen,
+		aliasn,
+		return_type,
+		type_varmap,
+		value_any)
+	return output
+}
+
+// V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value
+func V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value(
+	prefixn string,
+	pkgnamen string,
+	namen string,
+	aliasn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_any *Type_any) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn(
+		prefixn,
+		pkgnamen,
+		namen,
+		aliasn)
+	output.P_return_type = return_type
+	output.P_propertymap = type_varmap
+	output.P_value = value_any
+	return output
+}
+
+// V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value_funcn
+func V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value_funcn(
+	prefixn string,
+	pkgnamen string,
+	namen string,
+	aliasn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_funcn Type_value_funcn) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn(
+		prefixn,
+		pkgnamen,
+		namen,
+		aliasn)
+	output.P_return_type = return_type
+	output.P_propertymap = type_varmap
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_value_funcn = value_funcn
+	output.type_generic = type_generic
+	return output
+}
+
+// V_type_new_from_prefixn_type_funcprefixn_return_varmap_value
+func V_type_new_from_prefixn_type_funcprefixn_return_varmap_value(
+	prefixn string,
+	type_type *Type_type,
+	funcprefixn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_any *Type_any) *Type_type {
+	var workn string = ""
+	if funcprefixn != "" {
+		workn = funcprefixn + "-"
+	}
+	var pkgnamen string = type_type.P_pkgname
+	var namen string = workn + type_type.P_name
+	var aliasn string = workn + type_type.P_alias
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value(
+		prefixn,
+		pkgnamen,
+		namen,
+		aliasn,
+		return_type,
+		type_varmap,
+		value_any)
+	return output
+}
+
+// V_type_new_from_type_funcprefixn_return_varmap_value
+func V_type_new_from_type_funcprefixn_return_varmap_value(
+	type_type *Type_type,
+	funcprefixn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_any *Type_any) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_type_funcprefixn_return_varmap_value(
+		"",
+		type_type,
+		funcprefixn,
+		return_type,
+		type_varmap,
+		value_any)
+	return output
+}
+
+// A_type_new_from_type_funcprefixn_return_varmap_value
+func A_type_new_from_type_funcprefixn_return_varmap_value(
+	type_type *Type_type,
+	funcprefixn string,
+	return_type *Type_type,
+	type_varmap *Type_varmap,
+	value_any *Type_any) *Type_type {
+	var output *Type_type = V_type_new_from_prefixn_type_funcprefixn_return_varmap_value(
+		"a",
+		type_type,
+		funcprefixn,
+		return_type,
+		type_varmap,
+		value_any)
+	return output
+}
+
+// V_type_new_from_var
+func V_type_new_from_var(
+	type_var *Type_var) *Type_type {
+	var var_type *Type_type = type_var.P_type
+	var varnamen string = V_stringn_cast_string(
+		type_var.P_name)
+	var output *Type_type = V_type_new_from_prefixn_pkgnamen_namen_aliasn_return_varmap_value(
+		"",
+		"",
+		varnamen,
+		varnamen,
+		var_type.P_return_type,
+		var_type.P_propertymap,
+		E_any)
+	return output
+}
+
+// V_type_t_startup
+func V_type_t_startup(
+	type_type *Type_type,
+	pkgnamen string,
+	namen string,
+	aliasn string,
+	extendsn string,
+	empty_any *Type_any) {
+	V_initialize_type(
+		type_type)
+	var pathn string = ""
+	switch pkgnamen {
+	case "":
+		pathn = namen
+	default:
+		pathn = pkgnamen +
+			"/" +
+			namen
+	}
+	type_type.P_path = pathn
+	type_type.P_pkgname = pkgnamen
+	type_type.P_name = namen
+	type_type.P_alias = aliasn
+	type_type.P_extends = extendsn
+	type_type.P_empty = empty_any
+	var type_any *Type_any = V_any_from_type_backref(
+		type_type,
+		type_type)
+	type_any.P_mixin = V_mixin_new_from_const(
+		V_const_new_from_type(
+			type_type))
+	type_type.P_any = type_any
+	empty_any.P_mixin = V_mixin_new_from_const(
+		V_const_new_empty(
+			type_type))
 }
 
 // V_typenamen_from_any
 func V_typenamen_from_any(
 	type_any *Type_any) string {
-	var output = V_typenamen_from_type(
+	var output string = V_typenamen_from_type(
 		V_type_from_any(
 			type_any))
 	return output
@@ -4997,18 +7976,18 @@ func V_var_from_type_propertyn(
 			"any",
 			T_any)
 	case ":container":
-		var p_extends *Type_string = type_type.P_extends
+		var p_extends string = type_type.P_extends
 		var container_type *Type_type = type_type.P_container
 		var containeraliasn string = container_type.P_alias
 		switch p_extends {
-		case C_extends_list:
+		case ":list":
 			var listcontainer_type *Type_type = V_t_listx(
 				container_type)
 			output = V_var_new_public_from_namen_type(
 				"list"+
 					containeraliasn,
 				listcontainer_type)
-		case C_extends_map:
+		case ":map":
 			var listcontainer_type *Type_type = V_t_mapx(
 				container_type)
 			output = V_var_new_public_from_namen_type(
@@ -5017,8 +7996,7 @@ func V_var_from_type_propertyn(
 				listcontainer_type)
 		}
 	case ":listkey":
-		var liststring_type *Type_type = V_t_listx(
-			T_stringn)
+		var liststring_type *Type_type = V_t_liststringn()
 		output = V_var_new_public_from_namen_type(
 			"listkey",
 			liststring_type)
@@ -5031,11 +8009,47 @@ func V_var_from_type_propertyn(
 	return output
 }
 
+// V_varlist_from_varmap
+func V_varlist_from_varmap(
+	value *Type_varmap) *Type_varlist {
+	var listvalue []*Type_var = []*Type_var{}
+	for _, keyn := range value.P_listkey {
+		var value *Type_var = V_get_keyn_varmap(
+			keyn,
+			value)
+		listvalue = append(listvalue, value)
+	}
+	var output *Type_varlist = V_varlist_from_listvar(
+		listvalue)
+	return output
+}
+
+// V_varmap_from_listvar
+func V_varmap_from_listvar(
+	listvar []*Type_var) *Type_varmap {
+	var listkey []string = []string{}
+	var mapvalue map[string]*Type_var = map[string]*Type_var{}
+	for _, value := range listvar {
+		var keyn string = V_stringn_cast_string(
+			value.P_name)
+		if keyn != "" {
+			listkey = append(listkey, keyn)
+			mapvalue[keyn] = value
+		}
+	}
+	var output *Type_varmap = E_varmap
+	if len(listkey) > 0 {
+		output = V_create_varmap()
+		output.P_listkey = listkey
+		output.P_mapvar = mapvalue
+	}
+	return output
+}
+
 type Type_cast_funcn func(type_type *Type_type, type_any *Type_any) *Type_any
 type Type_code_funcn func(type_scope *Type_scope, indent int, path string, type_any *Type_any) string
 type Type_copy_funcn func(type_anylist *Type_anylist, type_any *Type_any) *Type_any
 type Type_count_funcn func(type_any *Type_any) int
-type Type_func_funcn func(type_type *Type_type) *Type_func
 type Type_get_keyn_funcn func(keyn string, type_any *Type_any) *Type_any
 type Type_get_indexn_funcn func(indexn int, type_any *Type_any) *Type_any
 type Type_listany_funcn func(type_any *Type_any) []*Type_any
@@ -5047,6 +8061,7 @@ type Type_set_anymap_funcn func(type_anymap *Type_anymap, type_any *Type_any) *T
 type Type_set_keyn_funcn func(keyn string, value *Type_any, type_any *Type_any) *Type_any
 type Type_set_indexn_funcn func(indexn int, value *Type_any, type_any *Type_any) *Type_any
 type Type_shutdown_funcn func(type_any *Type_any)
+type Type_value_funcn func(type_scope *Type_scope, type_type *Type_type) *Type_any
 
 // (type generic)
 type Type_generic struct {
@@ -5055,7 +8070,6 @@ type Type_generic struct {
 	P_code_funcn       Type_code_funcn
 	P_copy_funcn       Type_copy_funcn
 	P_count_funcn      Type_count_funcn
-	P_func_funcn       Type_func_funcn
 	P_get_keyn_funcn   Type_get_keyn_funcn
 	P_get_indexn_funcn Type_get_indexn_funcn
 	P_listany_funcn    Type_listany_funcn
@@ -5067,6 +8081,7 @@ type Type_generic struct {
 	P_set_keyn_funcn   Type_set_keyn_funcn
 	P_set_indexn_funcn Type_set_indexn_funcn
 	P_shutdown_funcn   Type_shutdown_funcn
+	P_value_funcn      Type_value_funcn
 }
 
 // V_constructor_generic
@@ -5093,7 +8108,6 @@ func V_initialize_generic(
 	value.P_code_funcn = nil
 	value.P_copy_funcn = nil
 	value.P_count_funcn = nil
-	value.P_func_funcn = nil
 	value.P_get_keyn_funcn = nil
 	value.P_get_indexn_funcn = nil
 	value.P_listany_funcn = nil
@@ -5105,6 +8119,7 @@ func V_initialize_generic(
 	value.P_set_keyn_funcn = nil
 	value.P_set_indexn_funcn = nil
 	value.P_shutdown_funcn = nil
+	value.P_value_funcn = nil
 }
 
 // V_release_generic
@@ -5125,7 +8140,6 @@ func V_shutdown_generic(
 	value.P_code_funcn = nil
 	value.P_copy_funcn = nil
 	value.P_count_funcn = nil
-	value.P_func_funcn = nil
 	value.P_get_keyn_funcn = nil
 	value.P_get_indexn_funcn = nil
 	value.P_listany_funcn = nil
@@ -5137,9 +8151,10 @@ func V_shutdown_generic(
 	value.P_set_keyn_funcn = nil
 	value.P_set_indexn_funcn = nil
 	value.P_shutdown_funcn = nil
+	value.P_value_funcn = nil
 	V_shutdown_any(
 		value.P_any)
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_generic
@@ -5153,7 +8168,7 @@ func V_startup_generic() *Type_type {
 		"vx/core",
 		"generic",
 		"generic",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -5169,9 +8184,6 @@ func V_startup_generic() *Type_type {
 			V_var_new_public_from_namen_type(
 				"count-funcn",
 				T_count_funcn),
-			V_var_new_public_from_namen_type(
-				"func-funcn",
-				T_func_funcn),
 			V_var_new_public_from_namen_type(
 				"get-keyn-funcn",
 				T_get_keyn_funcn),
@@ -5204,7 +8216,10 @@ func V_startup_generic() *Type_type {
 				T_set_indexn_funcn),
 			V_var_new_public_from_namen_type(
 				"shutdown-funcn",
-				T_shutdown_funcn)})
+				T_shutdown_funcn),
+			V_var_new_public_from_namen_type(
+				"value-funcn",
+				T_value_funcn)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -5290,58 +8305,6 @@ func F_generic(
 	return output
 }
 
-// V_count_generic
-func V_count_generic(
-	type_generic *Type_generic,
-	type_any *Type_any) int {
-	var output int = 0
-	var call_funcn Type_count_funcn = type_generic.P_count_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			type_any)
-	} else {
-		var type_type *Type_type = type_any.P_type
-		switch type_type.P_extends {
-		case C_extends_list:
-			var listany []*Type_any = A_listany_any(
-				type_any)
-			output = len(listany)
-		case C_extends_map, C_extends_struct, C_extends_func:
-			var listkey []string = A_listkey_any(
-				type_any)
-			output = len(listkey)
-		}
-	}
-	return output
-}
-
-// V_copy_from_generic
-func V_copy_from_generic(
-	type_any *Type_any,
-	type_anylist *Type_anylist,
-	type_generic *Type_generic) *Type_any {
-	var output *Type_any = E_any
-	var call_funcn Type_copy_funcn = type_generic.P_copy_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			type_anylist,
-			type_any)
-	}
-	return output
-}
-
-func V_func_generic(
-	type_generic *Type_generic,
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
-	var call_funcn Type_func_funcn = type_generic.P_func_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			type_type)
-	}
-	return output
-}
-
 // V_generic_from_any
 func V_generic_from_any(
 	type_any *Type_any) *Type_generic {
@@ -5378,117 +8341,11 @@ func V_code_generic(
 	return output
 }
 
-// V_get_keyn_generic
-func V_get_keyn_generic(
-	keyn string,
-	type_any *Type_any,
-	type_generic *Type_generic) *Type_any {
-	var output *Type_any = E_any
-	var call_funcn Type_get_keyn_funcn = type_generic.P_get_keyn_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			keyn,
-			type_any)
-	} else {
-		var mapany map[string]*Type_any = V_mapany_generic(
-			type_any,
-			type_generic)
-		output = V_get_keyn_orelse(
-			mapany,
-			keyn,
-			E_any)
-	}
-	return output
-}
-
-// V_get_indexn_generic
-func V_get_indexn_generic(
-	indexn int,
-	type_any *Type_any,
-	type_generic *Type_generic) *Type_any {
-	var output *Type_any = E_any
-	var call_funcn Type_get_indexn_funcn = type_generic.P_get_indexn_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			indexn,
-			type_any)
-	} else {
-		var listany []*Type_any = V_listany_generic(
-			type_any,
-			type_generic)
-		if indexn > 0 || indexn <= len(listany) {
-			var value *Type_any = listany[indexn]
-			output = value
-		}
-	}
-	return output
-}
-
-// V_listany_generic
-func V_listany_generic(
-	type_any *Type_any,
-	type_generic *Type_generic) []*Type_any {
-	var output []*Type_any = []*Type_any{}
-	var call_funcn Type_listany_funcn = type_generic.P_listany_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			type_any)
-	}
-	return output
-}
-
-// V_listkey_generic
-func V_listkey_generic(
-	type_any *Type_any,
-	type_generic *Type_generic) []string {
-	var output []string = []string{}
-	var call_funcn Type_listkey_funcn = type_generic.P_listkey_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			type_any)
-	} else {
-		var type_type *Type_type = type_any.P_type
-		var type_varmap *Type_varmap = type_type.P_propertymap
-		output = V_listkey_varmap(
-			type_varmap)
-	}
-	return output
-}
-
-// V_mapany_generic
-func V_mapany_generic(
-	type_any *Type_any,
-	type_generic *Type_generic) map[string]*Type_any {
-	var output map[string]*Type_any = map[string]*Type_any{}
-	var call_funcn Type_mapany_funcn = type_generic.P_mapany_funcn
-	if call_funcn != nil {
-		output = call_funcn(
-			type_any)
-	} else {
-		var listkey []string = V_listkey_generic(
-			type_any,
-			type_generic)
-		if len(listkey) > 0 {
-			for _, keyn := range listkey {
-				if keyn != "" {
-					var value_any *Type_any = V_get_keyn_generic(
-						keyn,
-						type_any,
-						type_generic)
-					if V_is_empty(value_any) == C_false {
-						output[keyn] = value_any
-					}
-				}
-			}
-		}
-	}
-	return output
-}
-
+// V_new_from_generic
 func V_new_from_generic(
-	type_generic *Type_generic,
 	type_type *Type_type,
-	type_anylist *Type_anylist) *Type_any {
+	type_anylist *Type_anylist,
+	type_generic *Type_generic) *Type_any {
 	var output *Type_any = E_any
 	var call_funcn Type_new_funcn = type_generic.P_new_funcn
 	if call_funcn != nil {
@@ -5498,9 +8355,10 @@ func V_new_from_generic(
 	return output
 }
 
-func V_run_generic(
-	type_generic *Type_generic,
-	type_anylist *Type_anylist) *Type_any {
+// V_run_from_generic
+func V_run_from_generic(
+	type_anylist *Type_anylist,
+	type_generic *Type_generic) *Type_any {
 	var output *Type_any = E_any
 	var call_funcn Type_run_funcn = type_generic.P_run_funcn
 	if call_funcn != nil {
@@ -5510,11 +8368,11 @@ func V_run_generic(
 	return output
 }
 
-// V_set_anymap_generic
-func V_set_anymap_generic(
-	type_generic *Type_generic,
+// V_set_anymap_from_generic
+func V_set_anymap_from_generic(
+	type_anymap *Type_anymap,
 	type_any *Type_any,
-	type_anymap *Type_anymap) *Type_any {
+	type_generic *Type_generic) *Type_any {
 	var output *Type_any = E_any
 	var call_funcn Type_set_anymap_funcn = type_generic.P_set_anymap_funcn
 	if call_funcn != nil {
@@ -5525,12 +8383,12 @@ func V_set_anymap_generic(
 	return output
 }
 
-// V_set_indexn_generic
-func V_set_indexn_generic(
-	type_generic *Type_generic,
+// V_set_indexn_from_generic
+func V_set_indexn_from_generic(
 	indexn int,
 	item_any *Type_any,
-	type_any *Type_any) *Type_any {
+	type_any *Type_any,
+	type_generic *Type_generic) *Type_any {
 	var output *Type_any = E_any
 	var call_funcn Type_set_indexn_funcn = type_generic.P_set_indexn_funcn
 	if call_funcn != nil {
@@ -5542,12 +8400,12 @@ func V_set_indexn_generic(
 	return output
 }
 
-// V_set_keyn_generic
-func V_set_keyn_generic(
-	type_generic *Type_generic,
+// V_set_keyn_from_generic
+func V_set_keyn_from_generic(
 	keyn string,
 	item_any *Type_any,
-	type_any *Type_any) *Type_any {
+	type_any *Type_any,
+	type_generic *Type_generic) *Type_any {
 	var output *Type_any = E_any
 	var call_funcn Type_set_keyn_funcn = type_generic.P_set_keyn_funcn
 	if call_funcn != nil {
@@ -5559,10 +8417,10 @@ func V_set_keyn_generic(
 	return output
 }
 
-// A_shutdown_generic
-func A_shutdown_generic(
-	type_generic *Type_generic,
-	type_any *Type_any) {
+// V_shutdown_from_generic
+func V_shutdown_from_generic(
+	type_any *Type_any,
+	type_generic *Type_generic) {
 	var call_funcn Type_shutdown_funcn = type_generic.P_shutdown_funcn
 	if call_funcn != nil {
 		call_funcn(
@@ -5570,15 +8428,41 @@ func A_shutdown_generic(
 	}
 }
 
+// V_value_from_generic
+func V_value_from_generic(
+	type_scope *Type_scope,
+	type_type *Type_type,
+	type_generic *Type_generic) *Type_any {
+	var output *Type_any = E_any
+	var call_funcn Type_value_funcn = type_generic.P_value_funcn
+	if call_funcn != nil {
+		output = call_funcn(
+			type_scope,
+			type_type)
+	}
+	return output
+}
+
+// V_value_from_type
+func V_value_from_type(
+	type_scope *Type_scope,
+	type_type *Type_type) *Type_any {
+	var output *Type_any = type_type.P_value
+	if output == E_any {
+		output = V_value_from_generic(
+			type_scope,
+			type_type,
+			type_type.type_generic)
+	}
+	return output
+}
+
 // (type any)
 type Type_any struct {
-	backref    any
-	refcount   int
-	P_type     *Type_type
-	P_const    *Type_const
-	P_msgblock *Type_msgblock
-	P_delta    *Type_delta
-	P_isrun    bool
+	backref  any
+	refcount int
+	P_mixin  *Type_mixin
+	P_type   *Type_type
 }
 
 // V_constructor_any
@@ -5599,11 +8483,9 @@ func V_create_any() *Type_any {
 func V_initialize_any(
 	value *Type_any) {
 	value.backref = value
+	value.refcount = 0
+	value.P_mixin = E_mixin
 	value.P_type = T_any
-	value.P_const = E_const
-	value.P_msgblock = E_msgblock
-	value.P_delta = E_delta
-	value.P_isrun = false
 }
 
 // V_release_any
@@ -5624,6 +8506,20 @@ func V_release_any(
 	return output
 }
 
+// V_replace_any
+func V_replace_any(
+	old_value *Type_any,
+	new_value *Type_any) *Type_any {
+	var output *Type_any = new_value
+	if new_value != old_value {
+		V_release_any(
+			old_value)
+		V_reserve_any(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_any
 func V_reserve_any(
 	type_any *Type_any) *Type_any {
@@ -5636,20 +8532,14 @@ func V_reserve_any(
 func V_shutdown_any(
 	value *Type_any) {
 	value.backref = nil
-	var type_msgblock *Type_msgblock = value.P_msgblock
-	if type_msgblock != E_msgblock {
-		value.P_msgblock = E_msgblock
-		V_release_any(
-			type_msgblock.P_any)
-	}
-	var type_const *Type_const = value.P_const
-	if type_const != E_const {
-		value.P_const = E_const
-		V_release_any(
-			type_const.P_any)
+	value.refcount = 0
+	var type_mixin *Type_mixin = value.P_mixin
+	if type_mixin != E_mixin {
+		value.P_mixin = V_release_mixin(
+			type_mixin)
 	}
 	value.P_type = E_type
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_any
@@ -5663,7 +8553,7 @@ func V_startup_any() *Type_type {
 		"vx/core",
 		"any",
 		"any",
-		E_string,
+		"",
 		e_variable)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -5674,34 +8564,12 @@ func V_startup_any() *Type_type {
 				"refcount",
 				T_intn),
 			V_var_new_public_from_namen_type(
+				"mixin",
+				T_mixin),
+			V_var_new_public_from_namen_type(
 				"type",
-				T_type),
-			V_var_new_public_from_namen_type(
-				"const",
-				T_const),
-			V_var_new_public_from_namen_type(
-				"msgblock",
-				T_msgblock),
-			V_var_new_public_from_namen_type(
-				"delta",
-				T_delta),
-			V_var_new_public_from_namen_type(
-				"isrun",
-				T_booleann)})
+				T_type)})
 	var output *Type_type = t_variable
-	return output
-}
-
-// A_cast_any
-func A_cast_any(
-	type_type *Type_type,
-	type_any *Type_any) *Type_any {
-	var type_generic *Type_generic = V_generic_from_type(
-		type_type)
-	var output *Type_any = V_cast_from_generic(
-		type_generic,
-		type_type,
-		type_any)
 	return output
 }
 
@@ -5712,8 +8580,8 @@ func A_copy_any(
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
 	var output *Type_any = V_copy_from_generic(
-		type_any,
 		type_anylist,
+		type_any,
 		type_generic)
 	return output
 }
@@ -5733,9 +8601,9 @@ func A_count_any(
 	type_any *Type_any) int {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output int = V_count_generic(
-		type_generic,
-		type_any)
+	var output int = V_count_from_generic(
+		type_any,
+		type_generic)
 	return output
 }
 
@@ -5745,7 +8613,7 @@ func A_get_keyn_any(
 	type_any *Type_any) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_get_keyn_generic(
+	var output *Type_any = V_get_keyn_from_generic(
 		keyn,
 		type_any,
 		type_generic)
@@ -5758,7 +8626,7 @@ func A_get_indexn_any(
 	type_any *Type_any) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_get_indexn_generic(
+	var output *Type_any = V_get_indexn_from_generic(
 		indexn,
 		type_any,
 		type_generic)
@@ -5770,7 +8638,7 @@ func A_listany_any(
 	type_any *Type_any) []*Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output []*Type_any = V_listany_generic(
+	var output []*Type_any = V_listany_from_generic(
 		type_any,
 		type_generic)
 	return output
@@ -5781,7 +8649,7 @@ func A_listkey_any(
 	type_any *Type_any) []string {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output []string = V_listkey_generic(
+	var output []string = V_listkey_from_generic(
 		type_any,
 		type_generic)
 	return output
@@ -5792,7 +8660,7 @@ func A_mapany_any(
 	type_any *Type_any) map[string]*Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output map[string]*Type_any = V_mapany_generic(
+	var output map[string]*Type_any = V_mapany_from_generic(
 		type_any,
 		type_generic)
 	return output
@@ -5805,9 +8673,9 @@ func A_new_any(
 	var type_generic *Type_generic = V_generic_from_type(
 		type_type)
 	var output *Type_any = V_new_from_generic(
-		type_generic,
 		type_type,
-		type_anylist)
+		type_anylist,
+		type_generic)
 	return output
 }
 
@@ -5817,9 +8685,9 @@ func A_run_any(
 	type_anylist *Type_anylist) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_run_generic(
-		type_generic,
-		type_anylist)
+	var output *Type_any = V_run_from_generic(
+		type_anylist,
+		type_generic)
 	return output
 }
 
@@ -5829,10 +8697,10 @@ func A_set_anymap_any(
 	type_anymap *Type_anymap) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_set_anymap_generic(
-		type_generic,
+	var output *Type_any = V_set_anymap_from_generic(
+		type_anymap,
 		type_any,
-		type_anymap)
+		type_generic)
 	return output
 }
 
@@ -5843,11 +8711,11 @@ func A_set_indexn_any(
 	type_any *Type_any) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_set_indexn_generic(
-		type_generic,
+	var output *Type_any = V_set_indexn_from_generic(
 		indexn,
 		item_any,
-		type_any)
+		type_any,
+		type_generic)
 	return output
 }
 
@@ -5858,11 +8726,11 @@ func A_set_keyn_any(
 	type_any *Type_any) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_set_keyn_generic(
-		type_generic,
+	var output *Type_any = V_set_keyn_from_generic(
 		keyn,
 		item_any,
-		type_any)
+		type_any,
+		type_generic)
 	return output
 }
 
@@ -5871,9 +8739,9 @@ func A_shutdown_any(
 	type_any *Type_any) {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	A_shutdown_generic(
-		type_generic,
-		type_any)
+	V_shutdown_from_generic(
+		type_any,
+		type_generic)
 }
 
 // V_code_any
@@ -5938,15 +8806,16 @@ func V_constructor_anylist() *Type_anylist {
 	return output
 }
 
-// V_anylist_create
-func V_anylist_create() *Type_anylist {
-	var output = V_constructor_anylist()
-	V_anylist_initialize(output)
+// V_create_anylist
+func V_create_anylist() *Type_anylist {
+	var output *Type_anylist = V_constructor_anylist()
+	V_initialize_anylist(
+		output)
 	return output
 }
 
-// V_anylist_initialize
-func V_anylist_initialize(
+// V_initialize_anylist
+func V_initialize_anylist(
 	value *Type_anylist) {
 	value.P_any = V_any_from_type_backref(
 		T_anylist,
@@ -5958,14 +8827,14 @@ func V_anylist_initialize(
 func V_startup_anylist() *Type_type {
 	var t_variable *Type_type = T_anylist
 	var e_variable = E_anylist
-	V_anylist_initialize(
+	V_initialize_anylist(
 		e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"anylist",
 		"anylist",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
 	t_variable.P_container = T_any
 	t_variable.P_allowtypes = V_typelist_from_listtype(
@@ -6004,6 +8873,7 @@ func A_get_indexn_anylist(
 	return output
 }
 
+// A_code_anylist
 func A_code_anylist(
 	type_scope *Type_scope,
 	indent int,
@@ -6012,7 +8882,8 @@ func A_code_anylist(
 	var type_anylist = V_cast_anylist(
 		type_any)
 	var listprop []string
-	var isrun = type_anylist.P_any.P_isrun
+	var isrun bool = V_isrun_from_any(
+		type_anylist.P_any)
 	var subindent = indent
 	var lineindent = ""
 	var join = ""
@@ -6092,7 +8963,12 @@ func V_anylist_run_from_listany(
 	listany []*Type_any) *Type_anylist {
 	var output *Type_anylist = V_anylist_from_listany(
 		listany)
-	output.P_any.P_isrun = true
+	if output == E_anylist {
+		output = V_create_anylist()
+	}
+	V_set_isrun_any(
+		true,
+		output.P_any)
 	return output
 }
 
@@ -6100,25 +8976,43 @@ func V_anylist_from_any(
 	type_any *Type_any) *Type_anylist {
 	var output *Type_anylist = E_anylist
 	if type_any != E_any {
-		output = V_anylist_create()
+		output = V_create_anylist()
 		output.P_listany = []*Type_any{
 			type_any}
 	}
 	return output
 }
 
+// V_anylist_from_listany
 func V_anylist_from_listany(
 	listany []*Type_any) *Type_anylist {
-	var output = V_anylist_create()
-	output.P_listany = listany
+	var output *Type_anylist = E_anylist
+	if len(listany) > 0 {
+		var new_listany []*Type_any = []*Type_any{}
+		for _, item_any := range listany {
+			if item_any != E_any {
+				new_listany = append(new_listany, item_any)
+			}
+		}
+		if len(new_listany) > 0 {
+			output = V_create_anylist()
+			output.P_listany = new_listany
+		}
+	}
 	return output
 }
 
+// V_anylist_run_from_any
 func V_anylist_run_from_any(
 	type_any *Type_any) *Type_anylist {
 	var output *Type_anylist = V_anylist_from_any(
 		type_any)
-	output.P_any.P_isrun = true
+	if output == E_anylist {
+		output = V_create_anylist()
+	}
+	V_set_isrun_any(
+		true,
+		output.P_any)
 	return output
 }
 
@@ -6173,7 +9067,7 @@ func V_startup_anymap() *Type_type {
 		"vx/core",
 		"anymap",
 		"anymap",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	t_variable.P_container = T_any
 	var type_generic *Type_generic = V_create_generic()
@@ -6268,7 +9162,7 @@ func V_anylist_from_anymap(
 		}
 	}
 	if len(listany) > 0 {
-		output = V_anylist_create()
+		output = V_create_anylist()
 		output.P_listany = listany
 	}
 	return output
@@ -6353,6 +9247,20 @@ func V_release_boolean(
 	return output
 }
 
+// V_replace_boolean
+func V_replace_boolean(
+	old_value *Type_boolean,
+	new_value *Type_boolean) *Type_boolean {
+	var output *Type_boolean = new_value
+	if new_value != old_value {
+		V_release_boolean(
+			old_value)
+		V_reserve_boolean(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_boolean
 func V_reserve_boolean(
 	value *Type_boolean) *Type_boolean {
@@ -6368,7 +9276,7 @@ func V_shutdown_boolean(
 	value.P_booleann = false
 	V_shutdown_any(
 		value.P_any)
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_boolean
@@ -6382,7 +9290,7 @@ func V_startup_boolean() *Type_type {
 		"vx/core",
 		"boolean",
 		"boolean",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -6483,32 +9391,6 @@ func A_code_boolean(
 	return output
 }
 
-func V_boolean_cast_booleann(
-	booleann bool) *Type_boolean {
-	var output *Type_boolean = C_false
-	if booleann {
-		output = C_true
-	}
-	return output
-}
-
-func A_boolean_cast_booleann(
-	booleann bool) *Type_any {
-	var output *Type_any = A_cast_boolean(
-		V_boolean_cast_booleann(
-			booleann))
-	return output
-}
-
-func V_booleann_from_boolean(
-	type_boolean *Type_boolean) bool {
-	var output bool = false
-	if type_boolean == C_true {
-		output = true
-	}
-	return output
-}
-
 // Type_booleann
 type Type_booleann struct {
 	P_any      *Type_any
@@ -6549,7 +9431,7 @@ func V_startup_booleann() *Type_type {
 		"vx/core",
 		"booleann",
 		"booleann",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -6621,6 +9503,14 @@ func V_constructor_const() *Type_const {
 	return output
 }
 
+// V_create_const
+func V_create_const() *Type_const {
+	var output *Type_const = V_constructor_const()
+	V_initialize_const(
+		output)
+	return output
+}
+
 // V_initialize_const
 func V_initialize_const(
 	value *Type_const) {
@@ -6636,18 +9526,44 @@ func V_initialize_const(
 	value.P_type = E_type
 }
 
-// V_create_const
-func V_create_const() *Type_const {
-	var output *Type_const = V_constructor_const()
-	V_initialize_const(
-		output)
+// V_release_const
+func V_release_const(
+	value *Type_const) *Type_const {
+	if value != E_const {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_const = E_const
+	return output
+}
+
+// V_replace_const
+func V_replace_const(
+	old_value *Type_const,
+	new_value *Type_const) *Type_const {
+	var output *Type_const = new_value
+	if new_value != old_value {
+		V_release_const(
+			old_value)
+		V_reserve_const(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_const
+func V_reserve_const(
+	value *Type_const) *Type_const {
+	V_reserve_any(
+		value.P_any)
+	var output *Type_const = value
 	return output
 }
 
 // V_startup_const
 func V_startup_const() *Type_type {
 	var t_variable *Type_type = T_const
-	var e_variable = E_const
+	var e_variable *Type_const = E_const
 	V_initialize_const(
 		e_variable)
 	V_type_t_startup(
@@ -6655,7 +9571,7 @@ func V_startup_const() *Type_type {
 		"vx/core",
 		"const",
 		"const",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -6710,19 +9626,6 @@ func A_cast_const(
 	return output
 }
 
-// V_const_from_type
-func V_const_from_type(
-	type_type *Type_type) *Type_const {
-	var output *Type_const = V_create_const()
-	output.P_path = type_type.P_path
-	output.P_pkgname = type_type.P_pkgname
-	output.P_name = type_type.P_name
-	output.P_alias = type_type.P_alias
-	output.P_type = type_type
-	output.P_istype = true
-	return output
-}
-
 // V_get_keyn_const
 func V_get_keyn_const(
 	keyn string,
@@ -6738,6 +9641,9 @@ func V_get_keyn_const(
 	case "name":
 		output = A_string_cast_stringn(
 			value.P_name)
+	case "alias":
+		output = A_string_cast_stringn(
+			value.P_alias)
 	case "isempty":
 		output = A_boolean_cast_booleann(
 			value.P_isempty)
@@ -6763,11 +9669,24 @@ func A_get_keyn_const(
 	return output
 }
 
+// V_const_new_from_type
+func V_const_new_from_type(
+	type_type *Type_type) *Type_const {
+	var output *Type_const = V_create_const()
+	output.P_path = type_type.P_path
+	output.P_pkgname = type_type.P_pkgname
+	output.P_name = type_type.P_name
+	output.P_alias = type_type.P_alias
+	output.P_type = type_type
+	output.P_istype = true
+	return output
+}
+
 // (func const-declare)
 type Type_const_declare struct {
-	P_any   *Type_any
-	P_const *Type_const
-	P_part  *Type_enum
+	P_any        *Type_any
+	P_type_const *Type_const
+	P_part_enum  *Type_enum
 }
 
 // V_constructor_const_declare
@@ -6790,8 +9709,8 @@ func V_const_declare_initialize(
 	value.P_any = V_any_from_type_backref(
 		T_const_declare,
 		value)
-	value.P_const = E_const
-	value.P_part = E_enum
+	value.P_type_const = E_const
+	value.P_part_enum = E_enum
 }
 
 // V_startup_const_declare
@@ -6805,15 +9724,15 @@ func V_startup_const_declare() *Type_type {
 		"vx/core",
 		"const-declare",
 		"const-declare",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
 			V_var_new_public_from_namen_type(
-				"const",
+				"type-const",
 				T_const),
 			V_var_new_public_from_namen_type(
-				"part",
+				"part-enum",
 				T_const)})
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = V_code_const_declare
@@ -6839,6 +9758,7 @@ func V_const_declare_cast(
 	return output
 }
 
+// V_code_const_declare
 func V_code_const_declare(
 	type_scope *Type_scope,
 	indent int,
@@ -6847,12 +9767,12 @@ func V_code_const_declare(
 	var type_lang *Type_lang = type_scope.P_lang
 	var type_const_declare *Type_const_declare = V_const_declare_cast(
 		type_any)
-	var p_const *Type_const = type_const_declare.P_const
-	var p_part *Type_enum = type_const_declare.P_part
+	var p_const *Type_const = type_const_declare.P_type_const
+	var p_part *Type_enum = type_const_declare.P_part_enum
 	var type_type *Type_type = p_const.P_type
 	var constnamen string = V_code_namen(
 		type_scope,
-		p_const.P_name)
+		p_const.P_alias)
 	var subindent int = 0
 	switch type_lang {
 	case C_lang_go:
@@ -6866,7 +9786,7 @@ func V_code_const_declare(
 	var output string = ""
 	switch p_part {
 	case C_enum_const_startup:
-		var t_x_startup *Type_type = V_t_const_x_startup(
+		var t_x_startup *Type_type = V_t_const_startup_x(
 			type_scope,
 			p_const)
 		var type_func_declare *Type_func_declare = V_func_declare(
@@ -6894,14 +9814,6 @@ func V_code_const_declare(
 			subindent,
 			path,
 			var_declare_any)
-		/*
-			switch type_lang {
-			case C_lang_go:
-				output = "var C_" + constnamen + " " + typetypenamen + " = " + code_constructor
-			case C_lang_swift:
-				output = lineindent + "public static let c_" + constnamen + " : " + typetypenamen + " = " + code_constructor
-			}
-		*/
 	}
 	return output
 }
@@ -6910,8 +9822,8 @@ func V_const_declare_new_from_const_part(
 	type_const *Type_const,
 	part_enum *Type_enum) *Type_const_declare {
 	var output *Type_const_declare = V_const_declare_create()
-	output.P_const = type_const
-	output.P_part = part_enum
+	output.P_type_const = type_const
+	output.P_part_enum = part_enum
 	return output
 }
 
@@ -6966,7 +9878,7 @@ func V_startup_constlist() *Type_type {
 		"vx/core",
 		"constlist",
 		"constlist",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_get_indexn_funcn = A_get_indexn_constlist
@@ -7129,7 +10041,7 @@ func V_startup_constmap() *Type_type {
 		"vx/core",
 		"constmap",
 		"constmap",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	t_variable.P_container = T_const
 	t_variable.P_allowtypes = V_typelist_from_listtype(
@@ -7138,6 +10050,7 @@ func V_startup_constmap() *Type_type {
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_get_keyn_funcn = A_get_keyn_constmap
 	type_generic.P_listkey_funcn = A_listkey_constmap
+	type_generic.P_set_keyn_funcn = A_set_keyn_constmap
 	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
@@ -7145,12 +10058,6 @@ func V_startup_constmap() *Type_type {
 
 // V_cast_constmap
 func V_cast_constmap(
-	value *Type_constmap) *Type_any {
-	return value.P_any
-}
-
-// V_constmap_cast
-func V_constmap_cast(
 	type_any *Type_any) *Type_constmap {
 	var output *Type_constmap = E_constmap
 	var value, ok = type_any.backref.(*Type_constmap)
@@ -7158,6 +10065,12 @@ func V_constmap_cast(
 		output = value
 	}
 	return output
+}
+
+// A_cast_constmap
+func A_cast_constmap(
+	value *Type_constmap) *Type_any {
+	return value.P_any
 }
 
 // V_get_keyn_constmap
@@ -7176,7 +10089,7 @@ func V_get_keyn_constmap(
 func A_get_keyn_constmap(
 	keyn string,
 	type_any *Type_any) *Type_any {
-	var value *Type_constmap = V_constmap_cast(
+	var value *Type_constmap = V_cast_constmap(
 		type_any)
 	var type_const *Type_const = V_get_keyn_constmap(
 		keyn,
@@ -7192,28 +10105,85 @@ func A_get_keyn_constmap(
 // A_listkey_constmap
 func A_listkey_constmap(
 	type_any *Type_any) []string {
-	var type_constmap *Type_constmap = V_constmap_cast(
+	var type_constmap *Type_constmap = V_cast_constmap(
 		type_any)
 	var output []string = type_constmap.P_listkey
 	return output
 }
 
-// V_constmap_from_listconst
-func V_constmap_from_listconst(
-	listconst []*Type_const) *Type_constmap {
-	var listkey []string = []string{}
-	var mapvalue map[string]*Type_const = map[string]*Type_const{}
-	for _, value := range listconst {
-		var keyn string = value.P_path
-		listkey = append(listkey, keyn)
-		mapvalue[keyn] = value
+// V_set_keyn_value_constmap
+func V_set_keyn_value_constmap(
+	keyn string,
+	item_value *Type_const,
+	value *Type_constmap) *Type_constmap {
+	var output *Type_constmap = value
+	var orig_value *Type_const = V_get_keyn_constmap(
+		keyn,
+		value)
+	if item_value != orig_value {
+		var listkeyn []string = value.P_listkey
+		var mapvalue map[string]*Type_const = value.P_mapconst
+		item_value = V_replace_const(
+			orig_value,
+			item_value)
+		if item_value == E_const {
+			value.P_listkey = V_liststringn_from_liststringn_subtractn(
+				listkeyn,
+				keyn)
+		} else {
+			value.P_listkey = V_liststringn_from_liststringn_addn(
+				listkeyn,
+				keyn)
+			mapvalue[keyn] = item_value
+		}
 	}
-	var output *Type_constmap = E_constmap
-	if len(listkey) > 0 {
-		output = V_create_constmap()
-		output.P_listkey = listkey
-		output.P_mapconst = mapvalue
+	return output
+}
+
+// V_set_keyn_constmap
+func V_set_keyn_constmap(
+	keyn string,
+	item_any *Type_any,
+	value *Type_constmap) *Type_constmap {
+	var item_value *Type_const = V_cast_const(
+		item_any)
+	var output *Type_constmap = V_set_keyn_value_constmap(
+		keyn,
+		item_value,
+		value)
+	return output
+}
+
+// A_set_keyn_constmap
+func A_set_keyn_constmap(
+	keyn string,
+	item_any *Type_any,
+	type_any *Type_any) *Type_any {
+	var value *Type_constmap = V_cast_constmap(
+		type_any)
+	var chg_value *Type_constmap = V_set_keyn_constmap(
+		keyn,
+		item_any,
+		value)
+	var output *Type_any = chg_value.P_any
+	return output
+}
+
+// V_set_valuemap_constmap
+func V_set_valuemap_constmap(
+	valuemap *Type_constmap,
+	value *Type_constmap) *Type_constmap {
+	var listkeyn []string = valuemap.P_listkey
+	for _, keyn := range listkeyn {
+		var item_value *Type_const = V_get_keyn_constmap(
+			keyn,
+			valuemap)
+		V_set_keyn_value_constmap(
+			keyn,
+			item_value,
+			value)
 	}
+	var output *Type_constmap = value
 	return output
 }
 
@@ -7247,7 +10217,7 @@ func V_startup_copy() *Type_type {
 		"vx/core",
 		"copy",
 		"copy",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -7264,6 +10234,14 @@ func V_constructor_delta() *Type_delta {
 	return output
 }
 
+// V_create_delta
+func V_create_delta() *Type_delta {
+	var output *Type_delta = V_constructor_delta()
+	V_initialize_delta(
+		E_delta)
+	return output
+}
+
 // V_initialize_delta
 func V_initialize_delta(
 	value *Type_delta) {
@@ -7272,11 +10250,14 @@ func V_initialize_delta(
 		value)
 }
 
-// V_create_delta
-func V_create_delta() *Type_delta {
-	var output *Type_delta = V_constructor_delta()
-	V_initialize_delta(
-		E_delta)
+// V_release_delta
+func V_release_delta(
+	value *Type_delta) *Type_delta {
+	if value != E_delta {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_delta = E_delta
 	return output
 }
 
@@ -7291,7 +10272,7 @@ func V_startup_delta() *Type_type {
 		"vx/core",
 		"delta",
 		"delta",
-		E_string,
+		"",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -7302,13 +10283,6 @@ type Type_enum struct {
 	P_any *Type_any
 }
 
-// V_cast_enum
-func V_cast_enum(
-	type_enum *Type_enum) *Type_any {
-	var output *Type_any = type_enum.P_any
-	return output
-}
-
 // V_constructor_enum
 func V_constructor_enum() *Type_enum {
 	var output = new(Type_enum)
@@ -7317,8 +10291,9 @@ func V_constructor_enum() *Type_enum {
 
 // V_create_enum
 func V_create_enum() *Type_enum {
-	var output = V_constructor_enum()
-	V_initialize_enum(output)
+	var output *Type_enum = V_constructor_enum()
+	V_initialize_enum(
+		output)
 	return output
 }
 
@@ -7333,7 +10308,7 @@ func V_initialize_enum(
 // V_startup_enum
 func V_startup_enum() *Type_type {
 	var t_variable *Type_type = T_enum
-	var e_variable = E_enum
+	var e_variable *Type_enum = E_enum
 	V_initialize_enum(
 		e_variable)
 	V_type_t_startup(
@@ -7341,9 +10316,16 @@ func V_startup_enum() *Type_type {
 		"vx/core",
 		"enum",
 		"enum",
-		E_string,
+		"",
 		e_variable.P_any)
 	var output *Type_type = t_variable
+	return output
+}
+
+// A_cast_enum
+func A_cast_enum(
+	type_enum *Type_enum) *Type_any {
+	var output *Type_any = type_enum.P_any
 	return output
 }
 
@@ -7389,18 +10371,18 @@ func V_startup_plus() *Type_type {
 		"vx/core",
 		"+",
 		"plus",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
-	var type_generic *Type_generic = V_create_generic()
-	type_generic.P_code_funcn = A_code_plus
-	type_generic.P_get_keyn_funcn = A_get_keyn_plus
-	type_generic.P_func_funcn = A_func_plus
-	t_variable.type_generic = type_generic
+	t_variable.P_return_type = T_any
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
 			V_var_new_public_from_namen_type(
-				"anylist",
-				T_any)})
+				"type-anylist",
+				T_anylist)})
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_code_funcn = A_code_plus
+	type_generic.P_get_keyn_funcn = A_get_keyn_plus
+	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
 }
@@ -7420,21 +10402,6 @@ func V_cast_plus(
 func A_cast_plus(
 	value *Type_plus) *Type_any {
 	return value.P_any
-}
-
-// A_func_plus
-func A_func_plus(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = V_func_new_from_type_return_varlist_value(
-		type_type,
-		T_any,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				V_var_new_from_namen_type(
-					"type-anylist",
-					T_anylist)}),
-		E_any)
-	return output
 }
 
 // V_get_keyn_plus
@@ -7619,7 +10586,7 @@ func V_startup_minus() *Type_type {
 		"vx/core",
 		"-",
 		"minus",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_minus
@@ -7758,6 +10725,171 @@ func F_minus(
 	return output
 }
 
+// (func =)
+type Type_eq struct {
+	P_any  *Type_any
+	P_val1 *Type_any
+	P_val2 *Type_any
+}
+
+// V_constructor_eq
+func V_constructor_eq() *Type_eq {
+	var output = new(Type_eq)
+	return output
+}
+
+// V_create_eq
+func V_create_eq() *Type_eq {
+	var output *Type_eq = V_constructor_eq()
+	V_initialize_eq(
+		output)
+	return output
+}
+
+// V_initialize_eq
+func V_initialize_eq(
+	value *Type_eq) {
+	value.P_any = V_any_from_type_backref(
+		T_eq,
+		value)
+	value.P_val1 = E_any
+	value.P_val2 = E_any
+}
+
+// V_startup_eq
+func V_startup_eq() *Type_type {
+	var t_variable *Type_type = T_eq
+	var e_variable *Type_eq = E_eq
+	V_initialize_eq(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"=",
+		"eq",
+		":func",
+		e_variable.P_any)
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_get_keyn_funcn = A_get_keyn_eq
+	type_generic.P_code_funcn = A_code_eq
+	t_variable.type_generic = type_generic
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"val1",
+				T_any),
+			V_var_new_public_from_namen_type(
+				"val2",
+				T_any)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_eq
+func V_cast_eq(
+	type_any *Type_any) *Type_eq {
+	var output *Type_eq = E_eq
+	var value, ok = type_any.backref.(*Type_eq)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_eq
+func A_cast_eq(
+	value *Type_eq) *Type_any {
+	return value.P_any
+}
+
+// V_get_keyn_eq
+func V_get_keyn_eq(
+	keyn string,
+	value *Type_eq) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "val1":
+		var p_val1 *Type_any = value.P_val1
+		if p_val1 != E_any {
+			output = p_val1
+		}
+	case "val2":
+		var p_val2 *Type_any = value.P_val2
+		if p_val2 != E_any {
+			output = p_val2
+		}
+	}
+	return output
+}
+
+// A_get_keyn_eq
+func A_get_keyn_eq(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_eq = V_cast_eq(
+		type_any)
+	var output *Type_any = V_get_keyn_eq(
+		keyn,
+		value)
+	return output
+}
+
+// A_code_eq
+func A_code_eq(
+	type_scope *Type_scope,
+	indent int,
+	path string,
+	type_any *Type_any) string {
+	var subpath = path + "/v_code_eq"
+	var type_lang *Type_lang = type_scope.P_lang
+	var type_eq *Type_eq = V_cast_eq(
+		type_any)
+	var val1 *Type_any = type_eq.P_val1
+	var val2 *Type_any = type_eq.P_val2
+	var val1n string = V_code_any(
+		type_scope,
+		indent,
+		subpath,
+		val1)
+	var val1_type *Type_type = val1.P_type
+	var val2n string = ""
+	switch val1_type {
+	case T_var:
+		var val1_var *Type_var = V_cast_var(
+			val1)
+		val2n = V_code_var_value(
+			type_scope,
+			indent,
+			path,
+			val1_var,
+			val2)
+	default:
+		val2n = V_code_any(
+			type_scope,
+			indent,
+			subpath,
+			val2)
+	}
+	var output = ""
+	switch type_lang {
+	default:
+		output = val1n + " = " + val2n
+	}
+	return output
+}
+
+// A_eq
+func A_eq(
+	val1_any *Type_any,
+	val2_any *Type_any) *Type_any {
+	var type_eq *Type_eq = V_create_eq()
+	type_eq.P_val1 = val1_any
+	type_eq.P_val2 = val2_any
+	var output *Type_any = A_cast_eq(
+		type_eq)
+	return output
+}
+
 // (func ==)
 type Type_eqeq struct {
 	P_any  *Type_any
@@ -7800,11 +10932,10 @@ func V_startup_eqeq() *Type_type {
 		"vx/core",
 		"==",
 		"eqeq",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_get_keyn_funcn = A_get_keyn_eqeq
-	type_generic.P_func_funcn = A_func_eqeq
 	type_generic.P_code_funcn = A_code_eqeq
 	t_variable.type_generic = type_generic
 	t_variable.P_propertymap = V_varmap_from_listvar(
@@ -7912,13 +11043,6 @@ func A_code_eqeq(
 	return output
 }
 
-// A_func_eqeq
-func A_func_eqeq(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
-	return output
-}
-
 // A_eqeq
 func A_eqeq(
 	val1_any *Type_any,
@@ -7928,6 +11052,171 @@ func A_eqeq(
 	type_eqeq.P_val2 = val2_any
 	var output *Type_any = A_cast_eqeq(
 		type_eqeq)
+	return output
+}
+
+// (func !=)
+type Type_noteq struct {
+	P_any  *Type_any
+	P_val1 *Type_any
+	P_val2 *Type_any
+}
+
+// V_constructor_noteq
+func V_constructor_noteq() *Type_noteq {
+	var output = new(Type_noteq)
+	return output
+}
+
+// V_create_noteq
+func V_create_noteq() *Type_noteq {
+	var output *Type_noteq = V_constructor_noteq()
+	V_initialize_noteq(
+		output)
+	return output
+}
+
+// V_initialize_noteq
+func V_initialize_noteq(
+	value *Type_noteq) {
+	value.P_any = V_any_from_type_backref(
+		T_noteq,
+		value)
+	value.P_val1 = E_any
+	value.P_val2 = E_any
+}
+
+// V_startup_noteq
+func V_startup_noteq() *Type_type {
+	var t_variable *Type_type = T_noteq
+	var e_variable *Type_noteq = E_noteq
+	V_initialize_noteq(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"!=",
+		"noteq",
+		":func",
+		e_variable.P_any)
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_get_keyn_funcn = A_get_keyn_noteq
+	type_generic.P_code_funcn = A_code_noteq
+	t_variable.type_generic = type_generic
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"val1",
+				T_any),
+			V_var_new_public_from_namen_type(
+				"val2",
+				T_any)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_noteq
+func V_cast_noteq(
+	type_any *Type_any) *Type_noteq {
+	var output *Type_noteq = E_noteq
+	var value, ok = type_any.backref.(*Type_noteq)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_noteq
+func A_cast_noteq(
+	value *Type_noteq) *Type_any {
+	return value.P_any
+}
+
+// V_get_keyn_noteq
+func V_get_keyn_noteq(
+	keyn string,
+	value *Type_noteq) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "val1":
+		var p_val1 *Type_any = value.P_val1
+		if p_val1 != E_any {
+			output = p_val1
+		}
+	case "val2":
+		var p_val2 *Type_any = value.P_val2
+		if p_val2 != E_any {
+			output = p_val2
+		}
+	}
+	return output
+}
+
+// A_get_keyn_noteq
+func A_get_keyn_noteq(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_noteq = V_cast_noteq(
+		type_any)
+	var output *Type_any = V_get_keyn_noteq(
+		keyn,
+		value)
+	return output
+}
+
+// A_code_noteq
+func A_code_noteq(
+	type_scope *Type_scope,
+	indent int,
+	path string,
+	type_any *Type_any) string {
+	var subpath = path + "/code-noteq"
+	var type_lang *Type_lang = type_scope.P_lang
+	var type_noteq *Type_noteq = V_cast_noteq(
+		type_any)
+	var val1_any *Type_any = type_noteq.P_val1
+	var val2_any *Type_any = type_noteq.P_val2
+	var val1_stringn string = V_code_any(
+		type_scope,
+		indent,
+		subpath,
+		val1_any)
+	var val2_stringn string = ""
+	var val1_type *Type_type = val1_any.P_type
+	switch val1_type {
+	case T_var:
+		var val1_var *Type_var = V_cast_var(
+			val1_any)
+		val2_stringn = V_code_var_value(
+			type_scope,
+			indent,
+			subpath,
+			val1_var,
+			val2_any)
+	default:
+		val2_stringn = V_code_any(
+			type_scope,
+			indent,
+			subpath,
+			val2_any)
+	}
+	var output = ""
+	switch type_lang {
+	default:
+		output = val1_stringn + " != " + val2_stringn
+	}
+	return output
+}
+
+// A_noteq
+func A_noteq(
+	val1_any *Type_any,
+	val2_any *Type_any) *Type_any {
+	var type_noteq *Type_noteq = V_create_noteq()
+	type_noteq.P_val1 = val1_any
+	type_noteq.P_val2 = val2_any
+	var output *Type_any = A_cast_noteq(
+		type_noteq)
 	return output
 }
 
@@ -7965,20 +11254,16 @@ func V_initialize_noteqeq(
 // V_startup_noteqeq
 func V_startup_noteqeq() *Type_type {
 	var t_variable *Type_type = T_noteqeq
-	var e_variable = E_noteqeq
-	V_initialize_noteqeq(e_variable)
+	var e_variable *Type_noteqeq = E_noteqeq
+	V_initialize_noteqeq(
+		e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"!==",
 		"noteqeq",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
-	var type_generic *Type_generic = V_create_generic()
-	type_generic.P_get_keyn_funcn = A_get_keyn_noteqeq
-	type_generic.P_func_funcn = A_func_noteqeq
-	type_generic.P_code_funcn = A_code_noteqeq
-	t_variable.type_generic = type_generic
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
 			V_var_new_public_from_namen_type(
@@ -7987,6 +11272,10 @@ func V_startup_noteqeq() *Type_type {
 			V_var_new_public_from_namen_type(
 				"val2",
 				T_any)})
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_get_keyn_funcn = A_get_keyn_noteqeq
+	type_generic.P_code_funcn = A_code_noteqeq
+	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
 }
@@ -8050,32 +11339,33 @@ func A_code_noteqeq(
 	var type_lang *Type_lang = type_scope.P_lang
 	var type_noteqeq *Type_noteqeq = V_cast_noteqeq(
 		type_any)
-	var p_val1 *Type_any = type_noteqeq.P_val1
-	var p_val2 *Type_any = type_noteqeq.P_val2
+	var val1 *Type_any = type_noteqeq.P_val1
+	var val2 *Type_any = type_noteqeq.P_val2
 	var p_val1n string = V_code_any(
 		type_scope,
 		indent,
 		subpath,
-		p_val1)
-	var p_val2n string = V_code_any(
-		type_scope,
-		indent,
-		subpath,
-		p_val2)
+		val1)
+	var val1_type *Type_type = val1.P_type
+	var val2n string = ""
+	switch val1_type {
+	case T_var:
+		var val1_var *Type_var = V_cast_var(
+			val1)
+		val2n = V_code_var_value(
+			type_scope,
+			indent,
+			path,
+			val1_var,
+			val2)
+	}
 	var output = ""
 	switch type_lang {
 	case C_lang_swift:
-		output = p_val1n + " !== " + p_val2n
+		output = p_val1n + " !== " + val2n
 	default:
-		output = p_val1n + " != " + p_val2n
+		output = p_val1n + " != " + val2n
 	}
-	return output
-}
-
-// A_func_noteqeq
-func A_func_noteqeq(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
 	return output
 }
 
@@ -8133,12 +11423,11 @@ func V_startup_lt() *Type_type {
 		"vx/core",
 		"<",
 		"lt",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_lt
 	type_generic.P_get_keyn_funcn = A_get_keyn_lt
-	type_generic.P_func_funcn = A_func_lt
 	t_variable.type_generic = type_generic
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -8198,13 +11487,6 @@ func A_get_keyn_lt(
 	var output *Type_any = V_get_keyn_lt(
 		keyn,
 		value)
-	return output
-}
-
-// A_func_lt
-func A_func_lt(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
 	return output
 }
 
@@ -8300,7 +11582,7 @@ func V_startup_le() *Type_type {
 		"vx/core",
 		"<=",
 		"lteq",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_le
@@ -8459,11 +11741,10 @@ func V_startup_gt() *Type_type {
 		"vx/core",
 		">",
 		"gt",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_gt
-	type_generic.P_func_funcn = A_func_gt
 	type_generic.P_get_keyn_funcn = A_get_keyn_gt
 	t_variable.type_generic = type_generic
 	t_variable.P_propertymap = V_varmap_from_listvar(
@@ -8524,13 +11805,6 @@ func A_get_keyn_gt(
 	var output *Type_any = V_get_keyn_gt(
 		keyn,
 		value)
-	return output
-}
-
-// A_func_gt
-func A_func_gt(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
 	return output
 }
 
@@ -8676,7 +11950,7 @@ func V_startup_float() *Type_type {
 		"vx/core",
 		"float",
 		"float",
-		E_string,
+		"",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = V_code_from_any_float
@@ -8726,7 +12000,7 @@ func V_startup_floatn() *Type_type {
 		"vx/core",
 		"floatn",
 		"floatn",
-		E_string,
+		"",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -8790,7 +12064,7 @@ func V_startup_fn() *Type_type {
 		"vx/core",
 		"fn",
 		"fn",
-		E_string,
+		"",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -8844,7 +12118,7 @@ func V_startup_for() *Type_type {
 		"vx/core",
 		"for",
 		"for",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -8865,7 +12139,6 @@ func V_startup_for() *Type_type {
 				T_type)})
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_for
-	type_generic.P_func_funcn = A_func_for
 	type_generic.P_get_keyn_funcn = A_get_keyn_for
 	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
@@ -8954,16 +12227,19 @@ func A_code_for(
 	var containern string = V_code_name(
 		type_scope,
 		p_container.P_name)
+	var valuen string = ""
+	if p_value != E_any {
+		valuen = V_code_any(
+			type_scope,
+			indent1,
+			subpath,
+			p_value)
+	}
 	switch type_lang {
 	case C_lang_go:
 		if keyn == "" {
 			keyn = "_"
 		}
-		var valuen string = V_code_any(
-			type_scope,
-			indent1,
-			subpath,
-			p_value)
 		output = lineindent +
 			"for " +
 			keyn +
@@ -8976,11 +12252,6 @@ func A_code_for(
 			lineindent +
 			"}"
 	case C_lang_swift:
-		var valuen string = V_code_any(
-			type_scope,
-			indent1,
-			subpath,
-			p_value)
 		if keyn != "" {
 			itemn = "(" +
 				keyn +
@@ -9000,13 +12271,6 @@ func A_code_for(
 			lineindent +
 			"}"
 	}
-	return output
-}
-
-// A_func_for
-func A_func_for(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
 	return output
 }
 
@@ -9043,6 +12307,7 @@ func A_for_from_type_container_key_item_value(
 	return output
 }
 
+/*
 // (type func)
 type Type_func struct {
 	P_any          *Type_any
@@ -9149,7 +12414,7 @@ func V_func_from_type(
 	if output == E_func {
 		var type_generic *Type_generic = V_generic_from_type(
 			type_type)
-		output = V_func_generic(
+		output = V_func_from_generic(
 			type_generic,
 			type_type)
 	}
@@ -9207,7 +12472,7 @@ func V_startup_func() *Type_type {
 		"vx/core",
 		"func",
 		"func",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_func
@@ -9236,6 +12501,7 @@ func V_startup_func() *Type_type {
 	var output *Type_type = t_variable
 	return output
 }
+*/
 
 // (type func_call)
 type Type_func_call struct {
@@ -9283,7 +12549,7 @@ func V_startup_func_call() *Type_type {
 		"vx/core",
 		"func-call",
 		"func-call",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -9332,6 +12598,7 @@ func V_code_func_call(
 	path string,
 	type_func_call *Type_func_call) string {
 	var subpath string = path + "/code<-func-call"
+	var type_type *Type_type = type_func_call.P_type
 	var type_lang *Type_lang = type_scope.P_lang
 	var lineindent string = V_code_lineindent(
 		type_scope,
@@ -9342,7 +12609,6 @@ func V_code_func_call(
 	var lineindent2 string = V_code_lineindent(
 		type_scope,
 		indent+2)
-	var type_type *Type_type = type_func_call.P_type
 	var type_generic *Type_generic = V_generic_from_type(
 		type_type)
 	var output string = V_code_generic(
@@ -9367,7 +12633,9 @@ func V_code_func_call(
 			prefixn = V_stringn_cast_string(
 				prefix)
 		} else if prefixn == "" {
-			prefixn = "v"
+			if type_type.P_pkgname != "" {
+				prefixn = "v"
+			}
 		}
 		if prefixn != "" {
 			prefixn += "_"
@@ -9381,19 +12649,19 @@ func V_code_func_call(
 			prefixn = V_stringn_uppercase(
 				prefixn)
 		}
-		var type_func *Type_func = V_func_from_type(
-			type_type)
 		var funcnamen = pkgnamen +
 			prefixn +
 			V_code_type_name(
 				type_scope,
 				type_type)
-		var type_varlist *Type_varlist = type_func.P_arglist
+		var type_varmap *Type_varmap = type_type.P_propertymap
+		var type_varlist *Type_varlist = V_varlist_from_varmap(
+			type_varmap)
 		var listvar []*Type_var = type_varlist.P_listvar
 		if len(listvar) == 1 {
 			var first_var *Type_var = listvar[0]
 			var first_type *Type_type = first_var.P_type
-			if first_type.P_isnative && first_type.P_extends == C_extends_list {
+			if first_type.P_isnative && first_type.P_extends == ":list" {
 				type_anylist = V_anylist_from_listany(
 					[]*Type_any{
 						A_cast_anylist(
@@ -9412,7 +12680,7 @@ func V_code_func_call(
 					value = listany[var_i]
 				}
 				var valuen string = ""
-				if var_type.P_isnative && var_type.P_extends == C_extends_list {
+				if var_type.P_isnative && var_type.P_extends == ":list" {
 					var native_type *Type_type = E_type
 					var value_type *Type_type = value.P_type
 					if value_type == T_anylist {
@@ -9445,17 +12713,6 @@ func V_code_func_call(
 									subpropn,
 									"\n") {
 									subpropn = lineindent2 + subpropn
-									/*
-										} else {
-										switch var_type.P_container {
-										case T_stringn:
-											switch sub_type {
-											case T_string:
-												subpropn = lineindent2 +
-													subpropn
-											}
-										}
-									*/
 								}
 							}
 							listsubprop = append(listsubprop, subpropn)
@@ -9498,10 +12755,11 @@ func V_code_func_call(
 						}
 					}
 				} else {
-					valuen = V_code_any(
+					valuen = V_code_var_value(
 						type_scope,
 						indent+1,
 						subpath,
+						type_var,
 						value)
 					if V_booleann_from_stringn_startsn(
 						valuen,
@@ -9724,14 +12982,16 @@ func V_code_func_declare(
 		prefixn = V_stringn_uppercase(
 			prefixn)
 	}
-	var type_func = V_func_from_type(
-		type_type)
-	var funcnamen = prefixn + V_code_type_name(
+	var funcnamen string = prefixn + V_code_type_name(
 		type_scope,
 		type_type)
-	var return_type = type_func.P_return
-	var type_varlist = type_func.P_arglist
-	var value_any = type_func.P_value
+	var return_type *Type_type = type_type.P_return_type
+	var type_varmap *Type_varmap = type_type.P_propertymap
+	var type_varlist *Type_varlist = V_varlist_from_varmap(
+		type_varmap)
+	var value_any = V_value_from_type(
+		type_scope,
+		type_type)
 	if value_any == E_any && return_type != E_type {
 		var output_var *Type_var = V_var_new_from_namen_type(
 			"output",
@@ -9966,7 +13226,7 @@ func V_startup_func_declare() *Type_type {
 		"vx/core",
 		"func-declare",
 		"func-declare",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -10015,6 +13275,50 @@ func V_initialize_global(
 	value.P_project = E_project
 }
 
+// V_release_global
+func V_release_global(
+	value *Type_global) *Type_global {
+	if value != E_global {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_global = E_global
+	return output
+}
+
+// V_replace_global
+func V_replace_global(
+	old_value *Type_global,
+	new_value *Type_global) *Type_global {
+	var output *Type_global = new_value
+	if new_value != old_value {
+		V_release_global(
+			old_value)
+		V_reserve_global(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_global
+func V_reserve_global(
+	value *Type_global) *Type_global {
+	V_reserve_any(
+		value.P_any)
+	var output *Type_global = value
+	return output
+}
+
+// V_shutdown_global
+func V_shutdown_global(
+	value *Type_global) {
+	value.P_refcount = 0
+	value.P_project = V_release_project(
+		value.P_project)
+	V_shutdown_any(
+		value.P_any)
+}
+
 // V_startup_global
 func V_startup_global() *Type_type {
 	var t_variable *Type_type = T_global
@@ -10026,7 +13330,7 @@ func V_startup_global() *Type_type {
 		"vx/core",
 		"global",
 		"global",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -10036,121 +13340,141 @@ func V_startup_global() *Type_type {
 			V_var_new_public_from_namen_type(
 				"project",
 				T_project)})
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_copy_funcn = A_copy_global
+	type_generic.P_new_funcn = A_new_global
+	type_generic.P_get_keyn_funcn = A_get_keyn_global
+	type_generic.P_mapany_funcn = A_mapany_global
+	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
 }
 
-// V_global_register_from_package
-func V_global_register_from_package(
-	type_scope *Type_scope,
-	type_package *Type_package) *Type_func_call {
-	var t_global_register *Type_type = V_t_global_register_from_pathn_listtype_listconst(
-		type_scope)
-	var pathn string = type_package.P_path
-	var p_path_string *Type_string = V_string_cast_stringn(
-		pathn)
-	var type_typemap *Type_typemap = type_package.P_typemap
-	var type_typelist *Type_typelist = V_typelist_from_typemap(
-		type_typemap)
-	var type_constmap *Type_constmap = type_package.P_constmap
-	var type_constlist *Type_constlist = V_constlist_from_constmap(
-		type_constmap)
-	var p_listtype []*Type_any = []*Type_any{}
-	var p_listconst []*Type_any = []*Type_any{}
-	for _, type_type := range type_typelist.P_listtype {
-		var t_x_startup *Type_type = V_t_startup_x(
-			type_scope,
-			type_type)
-		var func_call *Type_any = A_func_call(
-			t_x_startup,
-			E_anylist)
-		p_listtype = append(p_listtype, func_call)
+// V_cast_global
+func V_cast_global(
+	type_any *Type_any) *Type_global {
+	var output *Type_global = E_global
+	var value, ok = type_any.backref.(*Type_global)
+	if ok {
+		output = value
 	}
-	for _, type_const := range type_constlist.P_listconst {
-		var t_x_startup *Type_type = V_t_const_x_startup(
-			type_scope,
-			type_const)
-		var func_call *Type_any = A_func_call(
-			t_x_startup,
-			E_anylist)
-		p_listconst = append(p_listconst, func_call)
-	}
-	var type_anylist *Type_anylist = V_anylist_from_listany(
-		[]*Type_any{
-			p_path_string.P_any,
-			A_anylist_run_from_listany(
-				p_listtype),
-			A_anylist_run_from_listany(
-				p_listconst)})
-	var output *Type_func_call = V_func_call(
-		t_global_register,
+	return output
+}
+
+// A_cast_global
+func A_cast_global(
+	value *Type_global) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_clone_global
+func V_clone_global(
+	value *Type_global) *Type_global {
+	var output *Type_global = V_create_global()
+	return output
+}
+
+// V_copy_global
+func V_copy_global(
+	type_anylist *Type_anylist,
+	value *Type_global) *Type_global {
+	var output *Type_global = E_global
+	return output
+}
+
+// A_copy_global
+func A_copy_global(
+	type_anylist *Type_anylist,
+	type_any *Type_any) *Type_any {
+	var value *Type_global = V_cast_global(
+		type_any)
+	var copy_value *Type_global = V_copy_global(
+		type_anylist,
+		value)
+	var output *Type_any = copy_value.P_any
+	return output
+}
+
+// V_new_global
+func V_new_global(
+	type_anylist *Type_anylist) *Type_global {
+	var output *Type_global = V_copy_global(
+		type_anylist,
+		E_global)
+	return output
+}
+
+// A_new_global
+func A_new_global(
+	type_anylist *Type_anylist) *Type_any {
+	var value *Type_global = V_new_global(
 		type_anylist)
+	var output *Type_any = value.P_any
 	return output
 }
 
-// A_global_register_from_package
-func A_global_register_from_package(
-	type_scope *Type_scope,
-	type_package *Type_package) *Type_any {
-	var type_func_call *Type_func_call = V_global_register_from_package(
-		type_scope,
-		type_package)
-	var func_call_any *Type_any = type_func_call.P_any
-	var isregistered_var *Type_var = V_var_new_static_from_namen_type(
-		"isregistered",
-		T_booleann)
-	var type_var_declare *Type_var_declare = V_var_declare(
-		isregistered_var,
-		func_call_any)
-	var output *Type_any = type_var_declare.P_any
+// V_get_keyn_global
+func V_get_keyn_global(
+	keyn string,
+	value *Type_global) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "refcount":
+		output = A_cast_int(
+			V_int_cast_intn(
+				value.P_refcount))
+	case "project":
+		output = A_cast_project(
+			value.P_project)
+	}
 	return output
 }
 
-// V_global_register_from_pathn_listtype_listconst
-func V_global_register_from_pathn_listtype_listconst(
-	pathn string,
-	listtype []*Type_type,
-	listany []*Type_any) bool {
-	var listkey []string = []string{}
-	var listconstany []*Type_any = []*Type_any{}
-	var listconst []*Type_const = []*Type_const{}
-	for _, type_any := range listany {
-		var type_const *Type_const = V_const_from_any(
-			type_any)
-		if type_const != E_const {
-			var namen string = type_const.P_name
-			listkey = append(listkey, namen)
-			listconstany = append(listconstany, type_any)
-			listconst = append(listconst, type_const)
+// A_get_keyn_global
+func A_get_keyn_global(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_global = V_cast_global(
+		type_any)
+	var output *Type_any = V_get_keyn_global(
+		keyn,
+		value)
+	return output
+}
+
+// V_mapany_global
+func V_mapany_global(
+	value *Type_global) map[string]*Type_any {
+	var output map[string]*Type_any = map[string]*Type_any{}
+	var listkey []string = A_listkey_any(
+		value.P_any)
+	for _, keyn := range listkey {
+		var item_value *Type_any = V_get_keyn_global(
+			keyn,
+			value)
+		if item_value != E_any {
+			output[keyn] = item_value
 		}
 	}
-	var anymap *Type_anymap = V_anymap_from_listkey_listany(
-		listkey,
-		listconstany)
-	var constmap *Type_constmap = V_constmap_from_listconst(
-		listconst)
-	var typemap *Type_typemap = V_typemap_from_listtype(
-		listtype)
-	var type_package *Type_package = V_create_package()
-	type_package.P_path = pathn
-	type_package.P_anymap = V_reserve_anymap(
-		anymap)
-	type_package.P_constmap = V_reserve_constmap(
-		constmap)
-	type_package.P_typemap = V_reserve_typemap(
-		typemap)
-	var type_project *Type_project = G_global.P_project
-	var type_packagemap *Type_packagemap = type_project.P_packagemap
-	type_project.P_packagemap = V_replace_packagemap(
-		type_packagemap,
-		V_copy_packagemap(
-			type_packagemap,
-			V_anylist_from_listany(
-				[]*Type_any{
-					A_string_cast_stringn(
-						pathn),
-					type_package.P_any})))
-	var output bool = true
+	return output
+}
+
+// A_mapany_global
+func A_mapany_global(
+	type_any *Type_any) map[string]*Type_any {
+	var value *Type_global = V_cast_global(
+		type_any)
+	var output map[string]*Type_any = V_mapany_global(
+		value)
+	return output
+}
+
+// F_global
+func F_global(
+	type_anylist *Type_anylist) *Type_global {
+	var output *Type_global = V_new_global(
+		type_anylist)
 	return output
 }
 
@@ -10167,15 +13491,16 @@ func V_constructor_if() *Type_if {
 	return output
 }
 
-// V_if_create
-func V_if_create() *Type_if {
-	var output = V_constructor_if()
-	V_if_initialize(output)
+// V_create_if
+func V_create_if() *Type_if {
+	var output *Type_if = V_constructor_if()
+	V_initialize_if(
+		output)
 	return output
 }
 
-// V_if_initialize
-func V_if_initialize(
+// V_initialize_if
+func V_initialize_if(
 	value *Type_if) {
 	value.P_any = V_any_from_type_backref(
 		T_if,
@@ -10187,19 +13512,15 @@ func V_if_initialize(
 // V_startup_if
 func V_startup_if() *Type_type {
 	var t_variable *Type_type = T_if
-	var e_variable = E_if
-	V_if_initialize(e_variable)
+	var e_variable *Type_if = E_if
+	V_initialize_if(e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"if",
 		"if",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
-	var type_generic *Type_generic = V_create_generic()
-	type_generic.P_code_funcn = A_code_if
-	type_generic.P_get_keyn_funcn = A_get_keyn_if
-	t_variable.type_generic = type_generic
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
 			V_var_new_public_from_namen_type(
@@ -10208,6 +13529,10 @@ func V_startup_if() *Type_type {
 			V_var_new_public_from_namen_type(
 				"thenelselist",
 				T_thenelselist)})
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_code_funcn = A_code_if
+	type_generic.P_get_keyn_funcn = A_get_keyn_if
+	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
 }
@@ -10226,7 +13551,8 @@ func V_cast_if(
 // A_cast_if
 func A_cast_if(
 	value *Type_if) *Type_any {
-	return value.P_any
+	var output *Type_any = value.P_any
+	return output
 }
 
 // A_code_if
@@ -10246,7 +13572,8 @@ func A_code_if(
 		var prop string = ""
 		var listprop []string = []string{}
 		var isfound = false
-		if type_if.P_any.P_isrun {
+		if V_isrun_from_any(
+			type_if.P_any) {
 			for _, type_thenelse := range listthenelse {
 				var coden = V_stringn_cast_string(
 					type_thenelse.P_code)
@@ -10301,18 +13628,15 @@ func A_code_if(
 				default:
 					if_stringn = V_code_any(
 						type_scope,
-						indent+1,
+						indent,
 						subpath,
 						if_any)
-					var lineindent1 = V_code_lineindent(
-						type_scope,
-						indent+1)
 					if V_booleann_from_stringn_startsn(
 						if_stringn,
-						lineindent1) {
+						lineindent) {
 						if_stringn = V_stringn_from_stringn_aftern(
 							if_stringn,
-							lineindent1)
+							lineindent)
 					}
 				}
 				var then_stringn string = ""
@@ -10322,6 +13646,17 @@ func A_code_if(
 						indent+1,
 						subpath,
 						then_any)
+				}
+				switch type_lang {
+				case C_lang_swift:
+					if V_booleann_from_stringn_endsn(
+						if_stringn,
+						" !== nil") {
+						if_stringn = V_stringn_from_stringn_beforelastn(
+							if_stringn,
+							" !== nil")
+						if_stringn = "let " + if_stringn + " = " + if_stringn
+					}
 				}
 				var parenopen string = ""
 				var parenclose string = ""
@@ -10405,15 +13740,23 @@ func V_if_from_type_if_then_else(
 	if_any *Type_any,
 	then_any *Type_any,
 	else_any *Type_any) *Type_if {
-	var output *Type_if = V_if_create()
+	var listthenelse []*Type_thenelse = []*Type_thenelse{}
+	if if_any != E_any {
+		var then_thenelse *Type_thenelse = V_then(
+			if_any,
+			then_any)
+		listthenelse = append(listthenelse, then_thenelse)
+	}
+	if else_any != E_any {
+		var else_thenelse *Type_thenelse = V_else(
+			else_any)
+		listthenelse = append(listthenelse, else_thenelse)
+	}
+	var thenelselist *Type_thenelselist = V_thenelselist_from_listthenelse(
+		listthenelse)
+	var output *Type_if = V_create_if()
 	output.P_return_type = return_type
-	output.P_thenelselist = V_thenelselist_from_listthenelse(
-		[]*Type_thenelse{
-			V_then(
-				if_any,
-				then_any),
-			V_else(
-				else_any)})
+	output.P_thenelselist = thenelselist
 	return output
 }
 
@@ -10431,12 +13774,51 @@ func A_if_from_if_then_else(
 	return output
 }
 
+// V_if_from_listthenelse
+func V_if_from_listthenelse(
+	listthenelse []*Type_thenelse) *Type_if {
+	var type_thenelselist *Type_thenelselist = V_thenelselist_from_listthenelse(
+		listthenelse)
+	var output *Type_if = V_if_from_thenelselist(
+		type_thenelselist)
+	return output
+}
+
+// A_if_from_listthenelse
+func A_if_from_listthenelse(
+	listthenelse []*Type_thenelse) *Type_any {
+	var type_if *Type_if = V_if_from_listthenelse(
+		listthenelse)
+	var output *Type_any = type_if.P_any
+	return output
+}
+
+// V_if_from_thenelselist
+func V_if_from_thenelselist(
+	type_thenelselist *Type_thenelselist) *Type_if {
+	var output *Type_if = E_if
+	if type_thenelselist != E_thenelselist {
+		output = V_create_if()
+		output.P_thenelselist = type_thenelselist
+	}
+	return output
+}
+
+// A_if_from_thenelselist
+func A_if_from_thenelselist(
+	type_thenelselist *Type_thenelselist) *Type_any {
+	var type_if *Type_if = V_if_from_thenelselist(
+		type_thenelselist)
+	var output *Type_any = type_if.P_any
+	return output
+}
+
 // V_if_from_type_if_then
 func V_if_from_type_if_then(
 	return_type *Type_type,
 	if_any *Type_any,
 	then_any *Type_any) *Type_if {
-	var output *Type_if = V_if_create()
+	var output *Type_if = V_create_if()
 	output.P_return_type = return_type
 	output.P_thenelselist = V_thenelselist_from_listthenelse(
 		[]*Type_thenelse{
@@ -10464,9 +13846,11 @@ func A_if_run_from_type_booleann_then(
 	return_type *Type_type,
 	booleann bool,
 	then_any *Type_any) *Type_any {
-	var type_if *Type_if = V_if_create()
+	var type_if *Type_if = V_create_if()
 	type_if.P_return_type = return_type
-	type_if.P_any.P_isrun = true
+	V_set_isrun_any(
+		true,
+		type_if.P_any)
 	type_if.P_thenelselist = V_thenelselist_from_listthenelse(
 		[]*Type_thenelse{
 			V_then_from_booleann(
@@ -10480,14 +13864,131 @@ func A_if_run_from_type_booleann_then(
 func A_if_run_from_type_listthenelse(
 	return_type *Type_type,
 	listthenelse []*Type_thenelse) *Type_any {
-	var type_if *Type_if = V_if_create()
+	var type_if *Type_if = V_create_if()
 	type_if.P_return_type = return_type
-	type_if.P_any.P_isrun = true
+	V_set_isrun_any(
+		true,
+		type_if.P_any)
 	type_if.P_thenelselist = V_thenelselist_from_listthenelse(
 		listthenelse)
 	var output *Type_any = type_if.P_any
 	return output
 }
+
+// (func is-empty)
+type Type_is_empty struct {
+	P_any    *Type_any
+	P_values *Type_any
+}
+
+// V_constructor_is_empty
+func V_constructor_is_empty() *Type_is_empty {
+	var output *Type_is_empty = new(Type_is_empty)
+	return output
+}
+
+// V_create_is_empty
+func V_create_is_empty() *Type_is_empty {
+	var output = V_constructor_is_empty()
+	V_initialize_is_empty(
+		output)
+	return output
+}
+
+// V_initialize_is_empty
+func V_initialize_is_empty(
+	value *Type_is_empty) {
+	value.P_any = V_any_from_type_backref(
+		T_is_empty,
+		value)
+	value.P_values = E_any
+}
+
+// V_startup_is_empty
+func V_startup_is_empty() *Type_type {
+	var t_variable *Type_type = T_is_empty
+	var e_variable *Type_is_empty = E_is_empty
+	V_initialize_is_empty(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"is-empty",
+		"is-empty",
+		":func",
+		e_variable.P_any)
+	var type_generic *Type_generic = V_create_generic()
+	//	type_generic.P_code_funcn = A_code_is_empty
+	type_generic.P_get_keyn_funcn = A_get_keyn_is_empty
+	t_variable.type_generic = type_generic
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_is_empty
+func V_cast_is_empty(
+	type_any *Type_any) *Type_is_empty {
+	var output *Type_is_empty = E_is_empty
+	var value, ok = type_any.backref.(*Type_is_empty)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_is_empty
+func A_cast_is_empty(
+	value *Type_is_empty) *Type_any {
+	return value.P_any
+}
+
+// V_get_keyn_is_empty
+func V_get_keyn_is_empty(
+	keyn string,
+	value *Type_is_empty) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "values":
+		output = value.P_values
+	}
+	return output
+}
+
+// A_get_keyn_is_empty
+func A_get_keyn_is_empty(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_is_empty = V_cast_is_empty(
+		type_any)
+	var output *Type_any = V_get_keyn_is_empty(
+		keyn,
+		value)
+	return output
+}
+
+// F_is_empty
+func F_is_empty(
+	values *Type_any) *Type_int {
+	var output *Type_int = E_int
+	return output
+}
+
+/*
+// A_code_is_empty
+func A_code_is_empty(
+	type_scope *Type_scope,
+	indent int,
+	path string,
+	value *Type_any) string {
+	var output string = ""
+	return output
+}
+*/
 
 // (type int)
 type Type_int struct {
@@ -10501,15 +14002,15 @@ func V_constructor_int() *Type_int {
 	return output
 }
 
-// V_int_create
-func V_int_create() *Type_int {
+// V_create_int
+func V_create_int() *Type_int {
 	var output = V_constructor_int()
-	V_int_initialize(output)
+	V_initialize_int(output)
 	return output
 }
 
-// V_int_initialize
-func V_int_initialize(
+// V_initialize_int
+func V_initialize_int(
 	value *Type_int) {
 	value.P_any = V_any_from_type_backref(
 		T_int,
@@ -10521,13 +14022,13 @@ func V_int_initialize(
 func V_startup_int() *Type_type {
 	var t_variable *Type_type = T_int
 	var e_variable = E_int
-	V_int_initialize(e_variable)
+	V_initialize_int(e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"int",
 		"int",
-		E_string,
+		"",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_from_any_int
@@ -10574,9 +14075,12 @@ func A_code_from_any_int(
 
 // V_int_cast_intn
 func V_int_cast_intn(
-	intn int) *Type_int {
-	var output *Type_int = V_int_create()
-	output.P_intn = intn
+	value int) *Type_int {
+	var output *Type_int = E_int
+	if value != 0 {
+		output = V_create_int()
+		output.P_intn = value
+	}
 	return output
 }
 
@@ -10610,8 +14114,9 @@ func V_constructor_intn() *Type_intn {
 
 // V_create_intn
 func V_create_intn() *Type_intn {
-	var output = V_constructor_intn()
-	V_initialize_intn(output)
+	var output *Type_intn = V_constructor_intn()
+	V_initialize_intn(
+		output)
 	return output
 }
 
@@ -10634,7 +14139,7 @@ func V_startup_intn() *Type_type {
 		"vx/core",
 		"intn",
 		"intn",
-		E_string,
+		"",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -10722,7 +14227,7 @@ func V_startup_lang() *Type_type {
 		"vx/core",
 		"lang",
 		"lang",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -10898,7 +14403,7 @@ type Type_length_1 struct {
 
 // V_constructor_length_1
 func V_constructor_length_1() *Type_length_1 {
-	var output = new(Type_length_1)
+	var output *Type_length_1 = new(Type_length_1)
 	return output
 }
 
@@ -10930,7 +14435,7 @@ func V_startup_length_1() *Type_type {
 		"vx/core",
 		"length-1",
 		"length-1",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_length_1
@@ -11006,7 +14511,8 @@ func A_code_length_1(
 	var type_type *Type_type = type_func_call.P_type
 	var type_anylist *Type_anylist = type_func_call.P_anylist
 	var values *Type_any = value
-	if type_anylist.P_any.P_isrun {
+	if V_isrun_from_any(
+		type_anylist.P_any) {
 		values = V_get_indexn_anylist(
 			type_anylist,
 			1)
@@ -11043,10 +14549,10 @@ func A_code_length_1(
 				")"
 		}
 	default:
-		var p_extends *Type_string = values_type.P_extends
+		var p_extends string = values_type.P_extends
 		var p_isnative bool = values_type.P_isnative
 		switch p_extends {
-		case C_extends_list:
+		case ":list":
 			if p_isnative {
 				switch type_lang {
 				case C_lang_go:
@@ -11126,7 +14632,7 @@ func V_startup_list() *Type_type {
 		"vx/core",
 		"list",
 		"list",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
 	//t_variable.type_generic = new(Type_list_generic)
 	var output *Type_type = t_variable
@@ -11173,17 +14679,16 @@ func V_startup_log_stringn() *Type_type {
 		"vx/core",
 		"log-stringn",
 		"log-stringn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
-	var type_generic *Type_generic = V_create_generic()
-	//type_generic.P_code_funcn = A_code_log_stringn
-	type_generic.P_func_funcn = A_func_log_stringn
-	t_variable.type_generic = type_generic
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
 			V_var_new_public_from_namen_type(
 				"stringn",
 				T_stringn)})
+	var type_generic *Type_generic = V_create_generic()
+	//type_generic.P_code_funcn = A_code_log_stringn
+	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
 }
@@ -11205,20 +14710,6 @@ func A_cast_log_stringn(
 	return value.P_any
 }
 
-func A_func_log_stringn(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = V_func_new_from_type_return_varlist_value(
-		type_type,
-		E_type,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				V_var_new_from_namen_type(
-					"stringn",
-					T_stringn)}),
-		E_any)
-	return output
-}
-
 // F_log_stringn
 func F_log_stringn(
 	stringn string) {
@@ -11237,15 +14728,16 @@ func V_constructor_map() *Type_map {
 	return output
 }
 
-// V_map_create
-func V_map_create() *Type_map {
-	var output = V_constructor_map()
-	V_map_initialize(output)
+// V_create_map
+func V_create_map() *Type_map {
+	var output *Type_map = V_constructor_map()
+	V_initialize_map(
+		output)
 	return output
 }
 
-// V_map_initialize
-func V_map_initialize(
+// V_initialize_map
+func V_initialize_map(
 	value *Type_map) {
 	value.P_any = V_any_from_type_backref(
 		T_map,
@@ -11255,20 +14747,142 @@ func V_map_initialize(
 // V_startup_map
 func V_startup_map() *Type_type {
 	var t_variable *Type_type = T_map
-	var e_variable = E_map
-	V_map_initialize(e_variable)
+	var e_variable *Type_map = E_map
+	V_initialize_map(
+		e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"map",
 		"map",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
 }
 
-// Type_msg
+// (type mixin)
+type Type_mixin struct {
+	P_any      *Type_any
+	P_const    *Type_const
+	P_delta    *Type_delta
+	P_msgblock *Type_msgblock
+	P_isrun    bool
+}
+
+// V_constructor_mixin
+func V_constructor_mixin() *Type_mixin {
+	var output = new(Type_mixin)
+	return output
+}
+
+// V_create_mixin
+func V_create_mixin() *Type_mixin {
+	var output *Type_mixin = V_constructor_mixin()
+	V_initialize_mixin(
+		output)
+	return output
+}
+
+// V_initialize_mixin
+func V_initialize_mixin(
+	value *Type_mixin) {
+	value.P_any = V_any_from_type_backref(
+		T_mixin,
+		value)
+	value.P_const = E_const
+	value.P_delta = E_delta
+	value.P_msgblock = E_msgblock
+	value.P_isrun = false
+}
+
+// V_release_mixin
+func V_release_mixin(
+	value *Type_mixin) *Type_mixin {
+	if value != E_mixin {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_mixin = E_mixin
+	return output
+}
+
+// V_shutdown_mixin
+func V_shutdown_mixin(
+	value *Type_mixin) {
+	var type_const *Type_const = value.P_const
+	if type_const != E_const {
+		value.P_const = E_const
+		V_release_const(
+			type_const)
+	}
+	var type_delta *Type_delta = value.P_delta
+	if type_delta != E_delta {
+		value.P_delta = E_delta
+		V_release_delta(
+			type_delta)
+	}
+	var type_msgblock *Type_msgblock = value.P_msgblock
+	if type_msgblock != E_msgblock {
+		value.P_msgblock = E_msgblock
+		V_release_msgblock(
+			type_msgblock)
+	}
+	V_shutdown_any(
+		value.P_any)
+	V_global_countdown()
+}
+
+// V_startup_mixin
+func V_startup_mixin() *Type_type {
+	var t_variable *Type_type = T_mixin
+	var e_variable *Type_mixin = E_mixin
+	V_initialize_mixin(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"mixin",
+		"mixin",
+		"",
+		e_variable.P_any)
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"const",
+				T_const),
+			V_var_new_public_from_namen_type(
+				"delta",
+				T_delta),
+			V_var_new_public_from_namen_type(
+				"msgblock",
+				T_msgblock),
+			V_var_new_public_from_namen_type(
+				"isrun",
+				T_booleann)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_mixin
+func V_cast_mixin(
+	type_any *Type_any) *Type_mixin {
+	var output *Type_mixin = E_mixin
+	var value, ok = type_any.backref.(*Type_mixin)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_mixin
+func A_cast_mixin(
+	value *Type_mixin) *Type_any {
+	var output = value.P_any
+	return output
+}
+
+// (type msg)
 type Type_msg struct {
 	P_any   *Type_any
 	errorn  error
@@ -11307,7 +14921,7 @@ func V_startup_msg() *Type_type {
 		"vx/core",
 		"msg",
 		"msg",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -11320,13 +14934,89 @@ func V_msg_from_errorn(
 	return output
 }
 
-// Type_msgblock
+// (type msgblock)
 type Type_msgblock struct {
 	P_any     *Type_any
 	P_namen   string
 	P_iserror bool
 	// P_type_msglist *Type_msglist
 	// P_type_msgblocklist *Type_msgblocklist
+}
+
+// V_constructor_msgblock
+func V_constructor_msgblock() *Type_msgblock {
+	var output = new(Type_msgblock)
+	return output
+}
+
+// V_create_msgblock
+func V_create_msgblock() *Type_msgblock {
+	var output *Type_msgblock = V_constructor_msgblock()
+	V_initialize_msgblock(
+		output)
+	return output
+}
+
+// V_initialize_msgblock
+func V_initialize_msgblock(
+	value *Type_msgblock) {
+	value.P_any = V_any_from_type_backref(
+		T_msgblock,
+		value)
+}
+
+// V_release_msgblock
+func V_release_msgblock(
+	value *Type_msgblock) *Type_msgblock {
+	if value != E_msgblock {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_msgblock = E_msgblock
+	return output
+}
+
+// V_startup_msgblock
+func V_startup_msgblock() *Type_type {
+	var t_variable *Type_type = T_msgblock
+	var e_variable *Type_msgblock = E_msgblock
+	V_initialize_msgblock(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"msgblock",
+		"msgblock",
+		":struct",
+		e_variable.P_any)
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_msgblock
+func V_cast_msgblock(
+	type_any *Type_any) *Type_msgblock {
+	var output *Type_msgblock = E_msgblock
+	var value, ok = type_any.backref.(*Type_msgblock)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_msgblock
+func A_cast_msgblock(
+	value *Type_msgblock) *Type_any {
+	var output = value.P_any
+	return output
+}
+
+// V_copy_msgblock
+func V_copy_msgblock(
+	copyval *Type_msgblock,
+	type_anylist *Type_anylist) *Type_msgblock {
+	var output = copyval
+	return output
 }
 
 func V_msgblock_from_msgblock_errorn(
@@ -11337,73 +15027,10 @@ func V_msgblock_from_msgblock_errorn(
 	return output
 }
 
-// V_cast_msgblock
-func V_cast_msgblock(
-	value *Type_msgblock) *Type_any {
-	var output = value.P_any
-	return output
-}
-
-// V_msgblock_cast
-func V_msgblock_cast(
-	type_any *Type_any) *Type_msgblock {
-	var output *Type_msgblock = E_msgblock
-	var value, ok = type_any.backref.(*Type_msgblock)
-	if ok {
-		output = value
-	}
-	return output
-}
-
-// V_msgblock_copy
-func V_msgblock_copy(
-	copyval *Type_msgblock,
-	type_anylist *Type_anylist) *Type_msgblock {
-	var output = copyval
-	return output
-}
-
-// V_constructor_msgblock
-func V_constructor_msgblock() *Type_msgblock {
-	var output = new(Type_msgblock)
-	return output
-}
-
-// V_msgblock_create
-func V_msgblock_create() *Type_msgblock {
-	var output = V_constructor_msgblock()
-	V_msgblock_initialize(output)
-	return output
-}
-
-// V_msgblock_initialize
-func V_msgblock_initialize(
-	value *Type_msgblock) {
-	value.P_any = V_any_from_type_backref(
-		T_msgblock,
-		value)
-}
-
-// V_startup_msgblock
-func V_startup_msgblock() *Type_type {
-	var t_variable *Type_type = T_msgblock
-	var e_variable = E_msgblock
-	V_msgblock_initialize(e_variable)
-	V_type_t_startup(
-		t_variable,
-		"vx/core",
-		"msgblock",
-		"msgblock",
-		C_extends_struct,
-		e_variable.P_any)
-	var output *Type_type = t_variable
-	return output
-}
-
 func V_msgblock_from_msgblock_msg(
 	type_msgblock *Type_msgblock,
 	type_msg *Type_msg) *Type_msgblock {
-	var output *Type_msgblock = V_msgblock_copy(
+	var output *Type_msgblock = V_copy_msgblock(
 		type_msgblock,
 		V_anylist_from_listany(
 			[]*Type_any{
@@ -11413,8 +15040,136 @@ func V_msgblock_from_msgblock_msg(
 
 func V_msgblock_from_namen(
 	namen string) *Type_msgblock {
-	var output *Type_msgblock = V_msgblock_create()
+	var output *Type_msgblock = V_create_msgblock()
 	output.P_namen = namen
+	return output
+}
+
+// (type native)
+type Type_native struct {
+	P_any       *Type_any
+	P_listkey   []string
+	P_mapstring map[string]*Type_string
+}
+
+// V_constructor_native
+func V_constructor_native() *Type_native {
+	var output *Type_native = new(Type_native)
+	return output
+}
+
+// V_create_native
+func V_create_native() *Type_native {
+	var output *Type_native = V_constructor_native()
+	V_initialize_native(
+		output)
+	return output
+}
+
+// V_initialize_native
+func V_initialize_native(
+	value *Type_native) {
+	value.P_any = V_any_from_type_backref(
+		T_native,
+		value)
+	value.P_listkey = []string{}
+	value.P_mapstring = map[string]*Type_string{}
+}
+
+// V_startup_native
+func V_startup_native() *Type_type {
+	var t_variable *Type_type = T_native
+	var e_variable = E_native
+	V_initialize_native(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"native",
+		"native",
+		":map",
+		e_variable.P_any)
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_get_keyn_funcn = A_get_keyn_native
+	type_generic.P_listkey_funcn = A_listkey_native
+	type_generic.P_code_funcn = A_code_native
+	t_variable.type_generic = type_generic
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_native
+func V_cast_native(
+	type_any *Type_any) *Type_native {
+	var output *Type_native = E_native
+	var value, ok = type_any.backref.(*Type_native)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_native
+func A_cast_native(
+	value *Type_native) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_get_keyn_native
+func V_get_keyn_native(
+	keyn string,
+	type_native *Type_native) *Type_string {
+	var mapstring map[string]*Type_string = type_native.P_mapstring
+	var output *Type_string = V_get_keyn_orelse(
+		mapstring,
+		keyn,
+		E_string)
+	return output
+}
+
+// A_get_keyn_native
+func A_get_keyn_native(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var type_native *Type_native = V_cast_native(
+		type_any)
+	var type_string *Type_string = V_get_keyn_native(
+		keyn,
+		type_native)
+	var output *Type_any = E_any
+	if type_string != E_string {
+		output = A_cast_string(
+			type_string)
+	}
+	return output
+}
+
+// A_listkey_native
+func A_listkey_native(
+	type_any *Type_any) []string {
+	var type_native *Type_native = V_cast_native(
+		type_any)
+	var output []string = type_native.P_listkey
+	return output
+}
+
+// A_code_native
+func A_code_native(
+	type_scope *Type_scope,
+	indent int,
+	path string,
+	type_any *Type_any) string {
+	var type_native *Type_native = V_cast_native(
+		type_any)
+	var type_lang *Type_lang = type_scope.P_lang
+	var keyn string = V_namen_from_lang(
+		type_lang)
+	var value_string *Type_string = V_get_keyn_native(
+		keyn,
+		type_native)
+	var output string = V_stringn_cast_string(
+		value_string)
 	return output
 }
 
@@ -11429,8 +15184,8 @@ func V_constructor_new() *Type_new {
 	return output
 }
 
-// V_new_initialize
-func V_new_initialize(
+// V_initialize_new
+func V_initialize_new(
 	value *Type_new) {
 	value.P_any = V_any_from_type_backref(
 		T_new,
@@ -11441,14 +15196,14 @@ func V_new_initialize(
 func V_startup_new() *Type_type {
 	var t_variable *Type_type = T_new
 	var e_variable *Type_new = E_new
-	V_new_initialize(
+	V_initialize_new(
 		e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"new",
 		"new",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -11534,7 +15289,7 @@ func V_startup_package() *Type_type {
 		"vx/core",
 		"package",
 		"package",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -11589,7 +15344,7 @@ func V_get_keyn_package(
 		output = A_cast_anymap(
 			value.P_anymap)
 	case "constmap":
-		output = V_cast_constmap(
+		output = A_cast_constmap(
 			value.P_constmap)
 	case "typemap":
 		output = A_cast_typemap(
@@ -11695,7 +15450,7 @@ func V_startup_package_declare() *Type_type {
 		"vx/core",
 		"package-declare",
 		"package-declare",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -11706,7 +15461,7 @@ func V_startup_package_declare() *Type_type {
 				"part",
 				T_enum)})
 	var type_generic *Type_generic = V_create_generic()
-	type_generic.P_code_funcn = V_code_package_declare
+	type_generic.P_code_funcn = A_code_package_declare
 	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
 	return output
@@ -11714,12 +15469,6 @@ func V_startup_package_declare() *Type_type {
 
 // V_cast_package_declare
 func V_cast_package_declare(
-	value *Type_package_declare) *Type_any {
-	return value.P_any
-}
-
-// V_package_declare_cast
-func V_package_declare_cast(
 	type_any *Type_any) *Type_package_declare {
 	var output *Type_package_declare = E_package_declare
 	var value, ok = type_any.backref.(*Type_package_declare)
@@ -11729,6 +15478,13 @@ func V_package_declare_cast(
 	return output
 }
 
+// A_cast_package_declare
+func A_cast_package_declare(
+	value *Type_package_declare) *Type_any {
+	return value.P_any
+}
+
+// A_all_from_package_part
 func A_all_from_package_part(
 	type_scope *Type_scope,
 	type_package *Type_package,
@@ -11741,18 +15497,6 @@ func A_all_from_package_part(
 	var type_any *Type_any = E_any
 	switch part_enum {
 	case C_enum_struct:
-		switch type_package.P_path {
-		case "vx/core":
-			var listextratype []*Type_type = []*Type_type{
-				T_generic,
-				T_global,
-				T_lang,
-				T_scope,
-				T_var,
-				T_varlist,
-				T_varmap}
-			listtype = append(listextratype, listtype...)
-		}
 		for _, type_type := range listtype {
 			type_any = A_type_declare_new_from_type_part(
 				type_type,
@@ -11763,21 +15507,135 @@ func A_all_from_package_part(
 		switch type_package.P_path {
 		case "vx/core":
 			var listtype []*Type_type = []*Type_type{
+				V_t_any_from_type_backref(
+					type_scope),
+				V_t_xlist_from_listx(
+					type_scope,
+					T_anylist),
 				V_t_anymap_from_listkey_listany(
 					type_scope),
-				V_t_const_from_any(),
-				V_t_const_from_pkgnamen_namen_aliasn_any(
+				V_t_x_cast_x(
+					type_scope,
+					T_boolean,
+					T_booleann),
+				A_t_x_cast_x(
+					type_scope,
+					T_any,
+					T_any),
+				V_t_x_from_generic(
+					type_scope,
+					T_cast_funcn),
+				V_t_const_from_any(
 					type_scope),
+				V_t_const_new_empty(
+					type_scope),
+				V_t_const_new_from_pkgnamen_namen_aliasn_any(
+					type_scope),
+				V_t_const_new_from_type(
+					type_scope),
+				V_t_xmap_from_listx(
+					type_scope,
+					T_constmap),
+				V_t_x_from_generic(
+					type_scope,
+					T_copy_funcn),
+				V_t_x_from_generic(
+					type_scope,
+					T_count_funcn),
 				V_t_empty_x(
 					type_scope,
 					T_type),
 				V_t_empty_x(
 					type_scope,
 					T_any),
+				V_t_generic_from_any(
+					type_scope),
+				V_t_generic_from_type(
+					type_scope),
+				V_t_x_from_generic(
+					type_scope,
+					T_get_indexn_funcn),
+				V_t_x_from_generic(
+					type_scope,
+					T_get_keyn_funcn),
+				V_t_global_core(
+					type_scope),
+				V_t_global_countdown(
+					type_scope),
+				V_t_global_countup(
+					type_scope),
 				V_t_global_register_from_pathn_listtype_listconst(
 					type_scope),
+				V_t_global_shutdown(
+					type_scope),
+				V_t_x_cast_x(
+					type_scope,
+					T_int,
+					T_intn),
+				V_t_is_empty(
+					type_scope),
+				V_t_x_from_generic(
+					type_scope,
+					T_listany_funcn),
+				V_t_x_from_generic(
+					type_scope,
+					T_listkeyn_funcn),
+				V_t_log_stringn(
+					type_scope),
+				V_t_x_from_generic(
+					type_scope,
+					T_mapany_funcn),
+				V_t_mixin_from_any(
+					type_scope),
+				V_t_mixin_new_from_const(
+					type_scope),
+				V_t_x_from_generic(
+					type_scope,
+					T_new_funcn),
+				V_t_release_listany(
+					type_scope),
+				V_t_x_from_generic(
+					type_scope,
+					T_set_anymap_funcn),
+				V_t_x_from_generic(
+					type_scope,
+					T_set_indexn_funcn),
+				V_t_x_from_generic(
+					type_scope,
+					T_set_keyn_funcn),
+				V_t_x_from_generic(
+					type_scope,
+					T_shutdown_funcn),
+				V_t_x_cast_x(
+					type_scope,
+					T_string,
+					T_stringn),
+				A_t_x_cast_x(
+					type_scope,
+					T_string,
+					T_stringn),
+				V_t_x_cast_x(
+					type_scope,
+					T_stringn,
+					T_string),
+				V_t_type_from_any(
+					type_scope),
 				V_t_type_t_startup(
-					type_scope)}
+					type_scope),
+				V_t_xmap_from_listx(
+					type_scope,
+					T_typemap),
+				V_t_typenamen_from_any(
+					type_scope),
+				V_t_typenamen_from_type(
+					type_scope),
+				V_t_var_new_private_from_namen_type(
+					type_scope),
+				V_t_var_new_public_from_namen_type(
+					type_scope),
+				V_t_xmap_from_listx(
+					type_scope,
+					T_varmap)}
 			for _, type_type := range listtype {
 				type_any = A_func_declare(
 					type_type)
@@ -11798,15 +15656,19 @@ func A_all_from_package_part(
 		}
 	case C_enum_t:
 		for _, type_type := range listtype {
+			var full_type *Type_type = V_type_full(
+				type_type)
 			type_any = A_type_declare_new_from_type_part(
-				type_type,
+				full_type,
 				C_enum_t)
 			listany = append(listany, type_any)
 		}
 	case C_enum_e:
 		for _, type_type := range listtype {
+			var full_type *Type_type = V_type_full(
+				type_type)
 			type_any = A_type_declare_new_from_type_part(
-				type_type,
+				full_type,
 				C_enum_e)
 			listany = append(listany, type_any)
 		}
@@ -11823,6 +15685,22 @@ func A_all_from_package_part(
 			listany = append(listany, type_any)
 		}
 	case C_enum_startup:
+		switch type_package.P_path {
+		case "vx/core":
+			var t_global_core *Type_type = V_t_global_core(
+				type_scope)
+			var global_var *Type_var = V_var_new_from_pkgnamen_namen_type(
+				"vx/core",
+				"global",
+				T_global)
+			global_var.P_static = C_true
+			type_any = A_var_declare(
+				global_var,
+				A_func_call_any(
+					t_global_core,
+					E_any))
+			listany = append(listany, type_any)
+		}
 		type_any = A_global_register_from_package(
 			type_scope,
 			type_package)
@@ -11833,13 +15711,14 @@ func A_all_from_package_part(
 	return output
 }
 
-func V_code_package_declare(
+// A_code_package_declare
+func A_code_package_declare(
 	type_scope *Type_scope,
 	indent int,
 	path string,
 	type_any *Type_any) string {
 	var subpath = path + "/code-package-declare"
-	var type_package_declare *Type_package_declare = V_package_declare_cast(
+	var type_package_declare *Type_package_declare = V_cast_package_declare(
 		type_any)
 	var p_package *Type_package = type_package_declare.P_package
 	var p_part *Type_enum = type_package_declare.P_part
@@ -11855,6 +15734,17 @@ func V_code_package_declare(
 	return output
 }
 
+// V_package_declare_new_from_package_part
+func V_package_declare_new_from_package_part(
+	type_package *Type_package,
+	part_enum *Type_enum) *Type_package_declare {
+	var output *Type_package_declare = V_package_declare_create()
+	output.P_package = type_package
+	output.P_part = part_enum
+	return output
+}
+
+// A_package_declare_new_from_package_part
 func A_package_declare_new_from_package_part(
 	type_package *Type_package,
 	part_enum *Type_enum) *Type_any {
@@ -11862,15 +15752,6 @@ func A_package_declare_new_from_package_part(
 		type_package,
 		part_enum)
 	var output *Type_any = value.P_any
-	return output
-}
-
-func V_package_declare_new_from_package_part(
-	type_package *Type_package,
-	part_enum *Type_enum) *Type_package_declare {
-	var output *Type_package_declare = V_package_declare_create()
-	output.P_package = type_package
-	output.P_part = part_enum
 	return output
 }
 
@@ -11936,7 +15817,7 @@ func V_startup_packagemap() *Type_type {
 		"vx/core",
 		"packagemap",
 		"packagemap",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_get_keyn_funcn = A_get_keyn_packagemap
@@ -12089,7 +15970,7 @@ func V_set_keyn_packagemap(
 				chg_package = V_replace_package(
 					orig_package,
 					chg_package)
-				if orig_package == E_package {
+				if chg_package == E_package {
 					value.P_listkey = V_liststringn_from_liststringn_subtractn(
 						listkeyn,
 						keyn)
@@ -12195,16 +16076,16 @@ func V_constructor_project() *Type_project {
 	return output
 }
 
-// V_project_create
-func V_project_create() *Type_project {
+// V_create_project
+func V_create_project() *Type_project {
 	var output = V_constructor_project()
-	V_project_initialize(
+	V_initialize_project(
 		output)
 	return output
 }
 
-// V_project_initialize
-func V_project_initialize(
+// V_initialize_project
+func V_initialize_project(
 	value *Type_project) {
 	value.P_any = V_any_from_type_backref(
 		T_project,
@@ -12213,8 +16094,8 @@ func V_project_initialize(
 	value.P_packagemap = E_packagemap
 }
 
-// V_project_release
-func V_project_release(
+// V_release_project
+func V_release_project(
 	value *Type_project) *Type_project {
 	if value != E_project {
 		V_release_any(
@@ -12227,15 +16108,15 @@ func V_project_release(
 // V_startup_project
 func V_startup_project() *Type_type {
 	var t_variable *Type_type = T_project
-	var e_variable = E_project
-	V_project_initialize(
+	var e_variable *Type_project = E_project
+	V_initialize_project(
 		e_variable)
 	V_type_t_startup(
 		t_variable,
 		"vx/core",
 		"project",
 		"project",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -12396,11 +16277,11 @@ func V_shutdown_scope(
 		value.P_lang)
 	value.P_package = V_release_package(
 		value.P_package)
-	value.P_project = V_project_release(
+	value.P_project = V_release_project(
 		value.P_project)
 	V_shutdown_any(
 		value.P_any)
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_scope
@@ -12414,7 +16295,7 @@ func V_startup_scope() *Type_type {
 		"vx/core",
 		"scope",
 		"scope",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -12618,6 +16499,20 @@ func V_release_string(
 	return output
 }
 
+// V_replace_string
+func V_replace_string(
+	old_value *Type_string,
+	new_value *Type_string) *Type_string {
+	var output *Type_string = new_value
+	if new_value != old_value {
+		V_release_string(
+			old_value)
+		V_reserve_string(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_string
 func V_reserve_string(
 	value *Type_string) *Type_string {
@@ -12633,7 +16528,7 @@ func V_shutdown_string(
 	value.P_stringn = ""
 	V_shutdown_any(
 		value.P_any)
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_string
@@ -12647,7 +16542,7 @@ func V_startup_string() *Type_type {
 		"vx/core",
 		"string",
 		"string",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -12785,27 +16680,6 @@ func A_code_string(
 	return output
 }
 
-// A_string_cast_stringn
-func A_string_cast_stringn(
-	stringn string) *Type_any {
-	var type_string *Type_string = V_string_cast_stringn(
-		stringn)
-	var output *Type_any = A_cast_string(
-		type_string)
-	return output
-}
-
-// V_string_cast_stringn
-func V_string_cast_stringn(
-	stringn string) *Type_string {
-	var output *Type_string = E_string
-	if stringn != "" {
-		output = V_create_string()
-		output.P_stringn = stringn
-	}
-	return output
-}
-
 // (type stringn)
 type Type_stringn struct {
 	P_any     *Type_any
@@ -12846,7 +16720,7 @@ func V_startup_stringn() *Type_type {
 		"vx/core",
 		"stringn",
 		"stringn",
-		E_string,
+		"",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = V_code_stringn
@@ -12875,9 +16749,9 @@ func A_cast_stringn(
 
 // V_stringn_new_from_stringn
 func V_stringn_new_from_stringn(
-	stringn string) *Type_stringn {
+	value string) *Type_stringn {
 	var output *Type_stringn = V_create_stringn()
-	output.P_stringn = stringn
+	output.P_stringn = value
 	return output
 }
 
@@ -12940,7 +16814,7 @@ func V_startup_stringlist() *Type_type {
 		"vx/core",
 		"stringlist",
 		"stringlist",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_stringlist
@@ -13091,7 +16965,7 @@ func V_startup_stringmap() *Type_type {
 		"vx/core",
 		"stringmap",
 		"stringmap",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_get_keyn_funcn = A_get_keyn_stringmap
@@ -13157,49 +17031,6 @@ func A_listkey_stringmap(
 	return output
 }
 
-func A_stringmap_from_liststringn(
-	liststringn []string) *Type_any {
-	var type_stringmap *Type_stringmap = V_stringmap_from_liststringn(
-		liststringn)
-	var output *Type_any = type_stringmap.P_any
-	return output
-}
-
-func V_stringmap_from_liststringn(
-	liststringn []string) *Type_stringmap {
-	var output *Type_stringmap = V_stringmap_create()
-	var listkey []string = []string{}
-	var mapstring map[string]*Type_string = map[string]*Type_string{}
-	var key = ""
-	for _, stringn := range liststringn {
-		if stringn == "" {
-		} else if key == "" {
-			key = stringn
-			if V_booleann_from_stringn_startsn(
-				key,
-				":") {
-				key = V_stringn_from_stringn_aftern(
-					key,
-					":")
-			}
-		} else {
-			if !V_booleann_from_liststringn_findn(
-				listkey,
-				key) {
-				listkey = append(listkey, key)
-			}
-			var type_string = V_string_cast_stringn(stringn)
-			mapstring[key] = type_string
-			key = ""
-		}
-	}
-	if len(listkey) > 0 {
-		output.P_listkey = listkey
-		output.P_mapstring = mapstring
-	}
-	return output
-}
-
 type Type_struct struct {
 	P_any *Type_any
 }
@@ -13237,7 +17068,7 @@ func V_startup_struct() *Type_type {
 		"vx/core",
 		"struct",
 		"struct",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -13286,7 +17117,7 @@ func V_startup_switch() *Type_type {
 		"vx/core",
 		"switch",
 		"switch",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -13301,7 +17132,6 @@ func V_startup_switch() *Type_type {
 				T_type)})
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_switch
-	type_generic.P_func_funcn = A_func_switch
 	type_generic.P_get_keyn_funcn = A_get_keyn_switch
 	t_variable.type_generic = type_generic
 	var output *Type_type = t_variable
@@ -13342,24 +17172,24 @@ func A_code_switch(
 	if len(listthenelse) > 0 {
 		var prop string = ""
 		var listprop []string = []string{}
-		var isfound = false
-		if type_switch.P_any.P_isrun {
+		var isfound bool = false
+		var isrun bool = V_isrun_from_any(
+			type_switch.P_any)
+		if isrun {
 			for _, type_thenelse := range listthenelse {
 				var coden = V_stringn_cast_string(
 					type_thenelse.P_code)
 				switch coden {
 				case ":case":
-					var if_any = type_thenelse.P_if
+					var if_any *Type_any = type_thenelse.P_if
 					if C_true.P_any == if_any {
-						var then_any = type_thenelse.P_then
-						if then_any != E_any {
-							prop = V_code_any(
-								type_scope,
-								indent,
-								subpath,
-								then_any)
-							listprop = append(listprop, prop)
-						}
+						var then_any *Type_any = type_thenelse.P_then
+						prop = V_code_any(
+							type_scope,
+							indent,
+							subpath,
+							then_any)
+						listprop = append(listprop, prop)
 						isfound = true
 					}
 				case ":else":
@@ -13379,7 +17209,7 @@ func A_code_switch(
 				}
 			}
 		} else {
-			var lineindent = V_code_lineindent(
+			var lineindent string = V_code_lineindent(
 				type_scope,
 				indent)
 			var switch_valuen string = V_code_any(
@@ -13387,6 +17217,7 @@ func A_code_switch(
 				indent,
 				subpath,
 				p_value)
+			var iselsefound bool = false
 			prop = lineindent +
 				"switch " +
 				switch_valuen +
@@ -13406,6 +17237,22 @@ func A_code_switch(
 					if_stringn = V_code_var_name(
 						type_scope,
 						type_var)
+				case T_anylist:
+					var listany []*Type_any = A_listany_any(
+						p_if)
+					for item_intn, item_any := range listany {
+						var item_prop string = V_code_any(
+							type_scope,
+							indent,
+							subpath,
+							item_any)
+						if item_intn == 0 {
+							if_stringn = item_prop
+						} else {
+							if_stringn += ", " +
+								item_prop
+						}
+					}
 				default:
 					if_stringn = V_code_any(
 						type_scope,
@@ -13427,6 +17274,7 @@ func A_code_switch(
 						lineindent +
 						"default:" +
 						then_stringn
+					iselsefound = true
 				default:
 					prop = "" +
 						lineindent +
@@ -13436,6 +17284,21 @@ func A_code_switch(
 						then_stringn
 				}
 				listprop = append(listprop, prop)
+			}
+			if !iselsefound {
+				var type_lang *Type_lang = type_scope.P_lang
+				switch type_lang {
+				case C_lang_swift:
+					var lineindent1 string = V_code_lineindent(
+						type_scope,
+						indent+1)
+					prop = "" +
+						lineindent +
+						"default:" +
+						lineindent1 +
+						"break"
+					listprop = append(listprop, prop)
+				}
 			}
 			prop = lineindent + "}"
 			listprop = append(listprop, prop)
@@ -13477,13 +17340,6 @@ func A_get_keyn_switch(
 	return output
 }
 
-// A_func_switch
-func A_func_switch(
-	type_type *Type_type) *Type_func {
-	var output *Type_func = E_func
-	return output
-}
-
 // V_switch_from_type_value_thenelselist
 func V_switch_from_type_value_thenelselist(
 	type_type *Type_type,
@@ -13503,6 +17359,18 @@ func A_switch_from_type_value_thenelselist(
 	type_thenelselist *Type_thenelselist) *Type_any {
 	var type_switch *Type_switch = V_switch_from_type_value_thenelselist(
 		type_type,
+		value,
+		type_thenelselist)
+	var output *Type_any = type_switch.P_any
+	return output
+}
+
+// A_switch_from_value_thenelselist
+func A_switch_from_value_thenelselist(
+	value *Type_any,
+	type_thenelselist *Type_thenelselist) *Type_any {
+	var type_switch *Type_switch = V_switch_from_type_value_thenelselist(
+		E_type,
 		value,
 		type_thenelselist)
 	var output *Type_any = type_switch.P_any
@@ -13550,7 +17418,7 @@ func V_startup_thenelse() *Type_type {
 		"vx/core",
 		"thenelse",
 		"thenelse",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -13719,7 +17587,7 @@ func V_startup_thenelselist() *Type_type {
 		"vx/core",
 		"thenelselist",
 		"thenelselist",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_thenelselist
@@ -13818,12 +17686,13 @@ type Type_type struct {
 	P_name        string
 	P_alias       string
 	P_idx         int
-	P_extends     *Type_string
+	P_extends     string
 	P_empty       *Type_any
 	P_propertymap *Type_varmap
 	P_container   *Type_type
 	P_allowtypes  *Type_typelist
-	P_func        *Type_func
+	P_return_type *Type_type
+	P_value       *Type_any
 	P_isnative    bool
 	P_prefix      string
 }
@@ -13854,12 +17723,13 @@ func V_initialize_type(
 	value.P_name = ""
 	value.P_alias = ""
 	value.P_idx = 0
-	value.P_extends = E_string
+	value.P_extends = ""
 	value.P_empty = E_any
 	value.P_propertymap = E_varmap
 	value.P_container = E_type
 	value.P_allowtypes = E_typelist
-	value.P_func = E_func
+	value.P_return_type = E_type
+	value.P_value = E_any
 	value.P_isnative = false
 	value.P_prefix = ""
 }
@@ -13872,6 +17742,20 @@ func V_release_type(
 			value.P_any)
 	}
 	var output *Type_type = E_type
+	return output
+}
+
+// V_replace_type
+func V_replace_type(
+	old_value *Type_type,
+	new_value *Type_type) *Type_type {
+	var output *Type_type = new_value
+	if new_value != old_value {
+		V_release_type(
+			old_value)
+		V_reserve_type(
+			new_value)
+	}
 	return output
 }
 
@@ -13894,8 +17778,7 @@ func V_shutdown_type(
 	value.P_name = ""
 	value.P_alias = ""
 	value.P_idx = 0
-	value.P_extends = V_release_string(
-		value.P_extends)
+	value.P_extends = ""
 	value.P_empty = V_release_any(
 		value.P_empty)
 	value.P_propertymap = V_release_varmap(
@@ -13903,13 +17786,14 @@ func V_shutdown_type(
 	value.P_container = E_type
 	value.P_allowtypes = V_release_typelist(
 		value.P_allowtypes)
-	value.P_func = V_release_func(
-		value.P_func)
+	value.P_return_type = E_type
+	value.P_value = V_release_any(
+		value.P_value)
 	value.P_isnative = false
 	value.P_prefix = ""
 	V_shutdown_any(
 		value.P_any)
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_type
@@ -13923,7 +17807,7 @@ func V_startup_type() *Type_type {
 		"vx/core",
 		"type",
 		"type",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -13947,7 +17831,7 @@ func V_startup_type() *Type_type {
 				T_intn),
 			V_var_new_public_from_namen_type(
 				"extends",
-				T_string),
+				T_stringn),
 			V_var_new_public_from_namen_type(
 				"empty",
 				T_any),
@@ -13961,8 +17845,11 @@ func V_startup_type() *Type_type {
 				"allowtypes",
 				T_typelist),
 			V_var_new_public_from_namen_type(
-				"func",
-				T_func),
+				"return-type",
+				T_type),
+			V_var_new_public_from_namen_type(
+				"value",
+				T_any),
 			V_var_new_public_from_namen_type(
 				"isnative",
 				T_booleann),
@@ -14120,208 +18007,6 @@ func V_code_type_t_from_type(
 	return output
 }
 
-func V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
-	pkgnamen string,
-	namen string,
-	aliasn string,
-	extends_string *Type_string,
-	type_type *Type_type,
-	isnativen bool) *Type_type {
-	var t_variable *Type_type = V_create_type()
-	var e_variable *Type_type = V_create_type()
-	V_initialize_type(
-		e_variable)
-	V_type_t_startup(
-		t_variable,
-		pkgnamen,
-		namen,
-		aliasn,
-		extends_string,
-		e_variable.P_any)
-	if type_type != E_type {
-		t_variable.P_container = type_type
-		t_variable.P_allowtypes = V_typelist_from_listtype(
-			[]*Type_type{
-				type_type})
-	}
-	t_variable.P_isnative = isnativen
-	var output *Type_type = t_variable
-	return output
-}
-
-func A_type_new_func_from_pkgnamen_namen_aliasn(
-	pkgnamen string,
-	namen string,
-	aliasn string) *Type_type {
-	var output *Type_type = V_type_new_func_from_prefixn_pkgnamen_namen_aliasn(
-		"a",
-		pkgnamen,
-		namen,
-		aliasn)
-	return output
-}
-
-func V_type_new_func_from_pkgnamen_namen_aliasn(
-	pkgnamen string,
-	namen string,
-	aliasn string) *Type_type {
-	var output *Type_type = V_type_new_func_from_prefixn_pkgnamen_namen_aliasn(
-		"",
-		pkgnamen,
-		namen,
-		aliasn)
-	return output
-}
-
-func V_type_new_func_from_prefixn_pkgnamen_namen_aliasn(
-	prefixn string,
-	pkgnamen string,
-	namen string,
-	aliasn string) *Type_type {
-	var t_variable *Type_type = V_create_type()
-	var e_variable *Type_type = V_create_type()
-	V_initialize_type(
-		e_variable)
-	V_type_t_startup(
-		t_variable,
-		pkgnamen,
-		namen,
-		aliasn,
-		C_extends_func,
-		e_variable.P_any)
-	if prefixn != "" {
-		t_variable.P_prefix = "a"
-	}
-	var output *Type_type = t_variable
-	return output
-}
-
-func A_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-	pkgnamen string,
-	namen string,
-	aliasn string,
-	return_type *Type_type,
-	type_varlist *Type_varlist,
-	value_any *Type_any) *Type_type {
-	var output *Type_type = A_type_new_func_from_pkgnamen_namen_aliasn(
-		pkgnamen,
-		namen,
-		aliasn)
-	var type_func *Type_func = V_func_new_from_type_return_varlist_value(
-		output,
-		return_type,
-		type_varlist,
-		value_any)
-	output.P_func = type_func
-	return output
-}
-
-func V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-	pkgnamen string,
-	namen string,
-	aliasn string,
-	return_type *Type_type,
-	type_varlist *Type_varlist,
-	value_any *Type_any) *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn(
-		pkgnamen,
-		namen,
-		aliasn)
-	var type_func *Type_func = V_func_new_from_type_return_varlist_value(
-		output,
-		return_type,
-		type_varlist,
-		value_any)
-	output.P_func = type_func
-	return output
-}
-
-func V_type_new_func_from_prefixn_pkgnamen_namen_aliasn_return_varlist_value(
-	prefixn string,
-	pkgnamen string,
-	namen string,
-	aliasn string,
-	return_type *Type_type,
-	type_varlist *Type_varlist,
-	value_any *Type_any) *Type_type {
-	var output *Type_type = V_type_new_func_from_prefixn_pkgnamen_namen_aliasn(
-		prefixn,
-		pkgnamen,
-		namen,
-		aliasn)
-	var type_func *Type_func = V_func_new_from_type_return_varlist_value(
-		output,
-		return_type,
-		type_varlist,
-		value_any)
-	output.P_func = type_func
-	return output
-}
-
-func V_type_new_func_from_prefixn_type_funcprefixn_return_varlist_value(
-	prefixn string,
-	type_type *Type_type,
-	funcprefixn string,
-	return_type *Type_type,
-	type_varlist *Type_varlist,
-	value_any *Type_any) *Type_type {
-	var workn string = ""
-	if funcprefixn != "" {
-		workn = funcprefixn + "-"
-	}
-	var pkgnamen string = type_type.P_pkgname
-	var namen string = workn + type_type.P_name
-	var aliasn string = workn + type_type.P_alias
-	var output *Type_type = V_type_new_func_from_prefixn_pkgnamen_namen_aliasn_return_varlist_value(
-		prefixn,
-		pkgnamen,
-		namen,
-		aliasn,
-		return_type,
-		type_varlist,
-		value_any)
-	return output
-}
-
-func V_type_new_func_from_type_funcprefixn_return_varlist_value(
-	type_type *Type_type,
-	funcprefixn string,
-	return_type *Type_type,
-	type_varlist *Type_varlist,
-	value_any *Type_any) *Type_type {
-	var output *Type_type = V_type_new_func_from_prefixn_type_funcprefixn_return_varlist_value(
-		"",
-		type_type,
-		funcprefixn,
-		return_type,
-		type_varlist,
-		value_any)
-	return output
-}
-
-func A_type_new_func_from_type_funcprefixn_return_varlist_value(
-	type_type *Type_type,
-	funcprefixn string,
-	return_type *Type_type,
-	type_varlist *Type_varlist,
-	value_any *Type_any) *Type_type {
-	var output *Type_type = V_type_new_func_from_prefixn_type_funcprefixn_return_varlist_value(
-		"a",
-		type_type,
-		funcprefixn,
-		return_type,
-		type_varlist,
-		value_any)
-	return output
-}
-
-// V_type_from_any
-func V_type_from_any(
-	type_any *Type_any) *Type_type {
-	var output = type_any.P_type
-	return output
-}
-
 // (type type-declare)
 type Type_type_declare struct {
 	P_any  *Type_any
@@ -14363,7 +18048,7 @@ func V_startup_type_declare() *Type_type {
 		"vx/core",
 		"var-declare",
 		"var-declare",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_get_keyn_funcn = A_get_keyn_type_declare
@@ -14399,24 +18084,34 @@ func A_cast_type_declare(
 	return output
 }
 
-// A_code_type_declare
-func A_code_type_declare(
-	type_scope *Type_scope,
-	indent int,
-	path string,
-	type_any *Type_any) string {
-	var type_type_declare *Type_type_declare = V_cast_type_declare(
-		type_any)
-	var output string = V_code_from_type_declare(
-		type_scope,
-		indent,
-		path,
-		type_type_declare)
+// V_get_keyn_type_declare
+func V_get_keyn_type_declare(
+	keyn string,
+	value *Type_type_declare) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "type":
+		var p_type *Type_type = value.P_type
+		output = A_cast_type(
+			p_type)
+	}
 	return output
 }
 
-// V_code_from_type_declare
-func V_code_from_type_declare(
+// A_get_keyn_type_declare
+func A_get_keyn_type_declare(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_type_declare = V_cast_type_declare(
+		type_any)
+	var output *Type_any = V_get_keyn_type_declare(
+		keyn,
+		value)
+	return output
+}
+
+// V_code_type_declare
+func V_code_type_declare(
 	type_scope *Type_scope,
 	indent int,
 	path string,
@@ -14451,6 +18146,9 @@ func V_code_from_type_declare(
 				type_scope,
 				p_type),
 			V_t_release_x(
+				type_scope,
+				p_type),
+			V_t_replace_x(
 				type_scope,
 				p_type),
 			V_t_reserve_x(
@@ -14533,6 +18231,22 @@ func V_code_from_type_declare(
 	return output
 }
 
+// A_code_type_declare
+func A_code_type_declare(
+	type_scope *Type_scope,
+	indent int,
+	path string,
+	type_any *Type_any) string {
+	var type_type_declare *Type_type_declare = V_cast_type_declare(
+		type_any)
+	var output string = V_code_type_declare(
+		type_scope,
+		indent,
+		path,
+		type_type_declare)
+	return output
+}
+
 // V_code_struct_from_type_type_declare
 func V_code_struct_from_type_type_declare(
 	type_scope *Type_scope,
@@ -14562,7 +18276,6 @@ func V_code_struct_from_type_type_declare(
 				lineindent + "type Type_code_funcn func(type_scope *Type_scope, indent int, path string, type_any *Type_any) string" +
 				lineindent + "type Type_copy_funcn func(type_anylist *Type_anylist, type_any *Type_any) *Type_any" +
 				lineindent + "type Type_count_funcn func(type_any *Type_any) int" +
-				lineindent + "type Type_func_funcn func(type_type *Type_type) *Type_func" +
 				lineindent + "type Type_get_keyn_funcn func(keyn string, type_any *Type_any) *Type_any" +
 				lineindent + "type Type_get_indexn_funcn func(indexn int, type_any *Type_any) *Type_any" +
 				lineindent + "type Type_listany_funcn func(type_any *Type_any) []*Type_any" +
@@ -14574,6 +18287,7 @@ func V_code_struct_from_type_type_declare(
 				lineindent + "type Type_set_keyn_funcn func(keyn string, value *Type_any, type_any *Type_any) *Type_any" +
 				lineindent + "type Type_set_indexn_funcn func(indexn int, value *Type_any, type_any *Type_any) *Type_any" +
 				lineindent + "type Type_shutdown_funcn func(type_any *Type_any)" +
+				lineindent + "type Type_value_funcn func(type_scope *Type_scope, type_type *Type_type) *Type_any" +
 				"\n"
 		}
 		output = "" +
@@ -14597,7 +18311,6 @@ func V_code_struct_from_type_type_declare(
 				lineindent + "typealias Type_code_funcn = (Vx_Core.Type_scope, Int, String, Vx_Core.Type_any) -> String" +
 				lineindent + "typealias Type_copy_funcn = (Vx_Core.Type_anylist, Vx_Core.Type_any) -> Vx_Core.Type_any" +
 				lineindent + "typealias Type_count_funcn = (Vx_Core.Type_any) -> Int" +
-				lineindent + "typealias Type_func_funcn = (Vx_Core.Type_type) -> Vx_Core.Type_func" +
 				lineindent + "typealias Type_get_keyn_funcn = (String, Vx_Core.Type_any) -> Vx_Core.Type_any" +
 				lineindent + "typealias Type_get_indexn_funcn = (Int, Vx_Core.Type_any) -> Vx_Core.Type_any" +
 				lineindent + "typealias Type_listany_funcn = (Vx_Core.Type_any) -> [Vx_Core.Type_any]" +
@@ -14608,7 +18321,8 @@ func V_code_struct_from_type_type_declare(
 				lineindent + "typealias Type_set_anymap_funcn = (Vx_Core.Type_anymap, Vx_Core.Type_any) -> Vx_Core.Type_any" +
 				lineindent + "typealias Type_set_keyn_funcn = (String, Vx_Core.Type_any, Vx_Core.Type_any) -> Vx_Core.Type_any" +
 				lineindent + "typealias Type_set_indexn_funcn = (Int, Vx_Core.Type_any, Vx_Core.Type_any) -> Vx_Core.Type_any" +
-				lineindent + "typealias Type_shutdown_funcn = (Vx_Core.Type_any)" +
+				lineindent + "typealias Type_shutdown_funcn = (Vx_Core.Type_any) -> Void" +
+				lineindent + "typealias Type_value_funcn = (Vx_Core.Type_scope, Vx_Core.Type_type) -> Vx_Core.Type_any" +
 				"\n"
 		}
 		output = "" +
@@ -14620,10 +18334,16 @@ func V_code_struct_from_type_type_declare(
 			lineindent +
 			"public class Type_" +
 			typenamen +
-			" {" +
+			" : Equatable {" +
 			code_listvar +
 			lineindent +
 			"  public init() {}" +
+			lineindent +
+			"  public static func == (value1 : Type_" + typenamen + ", value2 : Type_" + typenamen + ") -> Bool {" +
+			lineindent +
+			"    return value1 === value2" +
+			lineindent +
+			"  }" +
 			lineindent +
 			"}" +
 			"\n"
@@ -14637,7 +18357,7 @@ func V_code_struct_listvar_from_type_declare(
 	indent int,
 	path string,
 	type_type *Type_type) string {
-	var p_extends *Type_string = type_type.P_extends
+	var p_extends string = type_type.P_extends
 	var p_propertymap *Type_varmap = type_type.P_propertymap
 	var p_container_type *Type_type = type_type.P_container
 	var listvar []*Type_var = []*Type_var{}
@@ -14650,7 +18370,7 @@ func V_code_struct_listvar_from_type_declare(
 		listvar = append(listvar, any_var)
 	}
 	switch p_extends {
-	case C_extends_list:
+	case ":list":
 		var containernamen = p_container_type.P_name
 		var aliasnamen = p_container_type.P_alias
 		var listcontainer_type *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
@@ -14659,7 +18379,7 @@ func V_code_struct_listvar_from_type_declare(
 				containernamen,
 			"list"+
 				aliasnamen,
-			C_extends_list,
+			":list",
 			p_container_type,
 			true)
 		var listx_var = V_var_new_public_from_namen_type(
@@ -14667,14 +18387,14 @@ func V_code_struct_listvar_from_type_declare(
 				containernamen,
 			listcontainer_type)
 		listvar = append(listvar, listx_var)
-	case C_extends_map:
+	case ":map":
 		var containernamen = p_container_type.P_name
 		var aliasnamen = p_container_type.P_alias
 		var listkey_type *Type_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
 			"vx/core",
 			"listkey",
 			"listkey",
-			C_extends_list,
+			":list",
 			T_stringn,
 			true)
 		var listkey_var *Type_var = V_var_new_public_from_namen_type(
@@ -14687,7 +18407,7 @@ func V_code_struct_listvar_from_type_declare(
 				containernamen,
 			"map"+
 				aliasnamen,
-			C_extends_map,
+			":map",
 			p_container_type,
 			true)
 		var mapx_var *Type_var = V_var_new_public_from_namen_type(
@@ -14746,8 +18466,14 @@ func V_code_struct_listvar_from_type_declare(
 				} else {
 					vartype += "!"
 				}
-			case T_booleann, T_floatn, T_intn, T_stringn:
-			case T_cast_funcn, T_code_funcn, T_copy_funcn, T_func_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn:
+			case T_booleann:
+				vartype += " = false"
+			case T_floatn:
+				vartype += " = 0.0"
+			case T_intn:
+				vartype += " = 0"
+			case T_stringn:
+				vartype += " = \"\""
 			default:
 				vartype += "!"
 			}
@@ -14763,6 +18489,7 @@ func V_code_struct_listvar_from_type_declare(
 	return output
 }
 
+// V_code_from_listtype_type_declare
 func V_code_from_type_type_declare(
 	type_scope *Type_scope,
 	indent int,
@@ -14772,114 +18499,119 @@ func V_code_from_type_type_declare(
 	var type_lang *Type_lang = type_scope.P_lang
 	switch type_type.P_name {
 	case "e-type":
-		var lineindent = V_code_lineindent(
-			type_scope,
-			indent)
-		var p_func *Type_func = type_type.P_func
-		var p_type *Type_type = p_func.P_return
-		var typenamen string = V_code_type_name(
-			type_scope,
-			p_type)
-		var t_typenamen string = V_code_type_typename(
-			type_scope,
-			p_type)
-		var pkgname string = V_code_type_pkgname(
-			type_scope,
-			p_type)
-		switch type_lang {
-		case C_lang_go:
-			output = lineindent +
-				"var E_" +
-				typenamen +
-				" " +
-				t_typenamen +
-				" = " +
-				pkgname +
-				"V_constructor_" +
-				typenamen +
-				"()"
-		case C_lang_swift:
-			output = lineindent +
-				"public static let e_" +
-				typenamen +
-				" : " +
-				t_typenamen +
-				" = " +
-				pkgname +
-				"v_constructor_" +
-				typenamen +
-				"()"
-		default:
-			output = lineindent +
-				"public static let e_" +
-				typenamen +
-				" : " +
-				t_typenamen +
-				" = " +
-				pkgname +
-				"v_constructor_" +
-				typenamen +
-				"()"
+		var p_type *Type_type = type_type.P_return_type
+		var full_type *Type_type = p_type
+		switch p_type {
+		case T_cast_funcn, T_code_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_new_funcn, T_run_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn, T_value_funcn:
+			full_type = T_type
 		}
-	case "t-type":
-		var lineindent = V_code_lineindent(
-			type_scope,
-			indent)
-		var p_func *Type_func = type_type.P_func
-		var p_type *Type_type = p_func.P_return
-		var typenamen string = V_code_type_name(
-			type_scope,
-			p_type)
-		var type_typenamen string = V_code_type_name(
-			type_scope,
-			T_type)
-		var t_typenamen string = V_code_type_typename(
-			type_scope,
-			T_type)
-		var pkgname string = V_code_type_pkgname(
-			type_scope,
-			T_type)
+		var varname string = p_type.P_alias
 		switch type_lang {
 		case C_lang_go:
-			output = lineindent +
-				"var T_" +
-				typenamen +
-				" " +
-				t_typenamen +
-				" = " +
-				pkgname +
-				"V_constructor_" +
-				type_typenamen +
-				"()"
-		case C_lang_swift:
+			varname = "E_" + varname
+		default:
+			varname = "e_" + varname
+		}
+		var type_var *Type_var = V_var_new_static_from_namen_type(
+			varname,
+			full_type)
+		var t_constructor_x *Type_type = V_t_constructor_x(
+			type_scope,
+			full_type)
+		var type_var_declare *Type_var_declare = V_var_declare(
+			type_var,
+			A_func_call_any(
+				t_constructor_x,
+				E_any))
+		output = V_code_var_declare(
+			type_scope,
+			indent,
+			path,
+			type_var_declare)
+	case "t-type":
+		var p_type *Type_type = type_type.P_return_type
+		var varname string = p_type.P_alias
+		switch type_lang {
+		case C_lang_go:
+			varname = "T_" + varname
+		default:
+			varname = "t_" + varname
+		}
+		var type_var *Type_var = V_var_new_static_from_namen_type(
+			varname,
+			T_type)
+		var t_constructor_x *Type_type = V_t_constructor_x(
+			type_scope,
+			T_type)
+		var type_var_declare *Type_var_declare = V_var_declare(
+			type_var,
+			A_func_call_any(
+				t_constructor_x,
+				E_any))
+		output = V_code_var_declare(
+			type_scope,
+			indent,
+			path,
+			type_var_declare)
+		/*
+			var lineindent = V_code_lineindent(
+				type_scope,
+				indent)
+			var p_type *Type_type = type_type.P_return_type
+			var typenamen string = V_code_type_name(
+				type_scope,
+				p_type)
+			var type_typenamen string = V_code_type_name(
+				type_scope,
+				T_type)
+			var t_typenamen string = V_code_type_typename(
+				type_scope,
+				T_type)
 			var pkgname string = V_code_type_pkgname(
 				type_scope,
 				T_type)
-			output = lineindent +
-				"public static let t_" +
-				typenamen +
-				" : " +
-				t_typenamen +
-				" = " +
-				pkgname +
-				"v_constructor_" +
-				type_typenamen +
-				"()"
-		default:
-			output = lineindent +
-				"public static let t_" +
-				typenamen +
-				" : " +
-				t_typenamen +
-				" = " +
-				pkgname +
-				"v_constructor_" +
-				typenamen +
-				"()"
-		}
+			switch type_lang {
+			case C_lang_go:
+				output = lineindent +
+					"var T_" +
+					typenamen +
+					" " +
+					t_typenamen +
+					" = " +
+					pkgname +
+					"V_constructor_" +
+					type_typenamen +
+					"()"
+			case C_lang_swift:
+				var pkgname string = V_code_type_pkgname(
+					type_scope,
+					T_type)
+				output = lineindent +
+					"public static let t_" +
+					typenamen +
+					" : " +
+					t_typenamen +
+					" = " +
+					pkgname +
+					"v_constructor_" +
+					type_typenamen +
+					"()"
+			default:
+				output = lineindent +
+					"public static let t_" +
+					typenamen +
+					" : " +
+					t_typenamen +
+					" = " +
+					pkgname +
+					"v_constructor_" +
+					typenamen +
+					"()"
+			}
+		*/
 	case "type-t-struct":
-		var type_func *Type_func = type_type.P_func
-		var type_varlist *Type_varlist = type_func.P_arglist
+		var type_varlist *Type_varlist = V_varlist_from_varmap(
+			type_type.P_propertymap)
 		var type_var *Type_var = V_get_indexn_varlist(
 			1,
 			type_varlist)
@@ -14901,6 +18633,7 @@ func V_code_from_type_type_declare(
 	return output
 }
 
+// V_code_from_listtype_type_declare
 func V_code_from_listtype_type_declare(
 	type_scope *Type_scope,
 	indent int,
@@ -14926,6 +18659,7 @@ func V_code_from_listtype_type_declare(
 	return output
 }
 
+// A_listany_typelist
 func A_listany_typelist(
 	type_any *Type_any) []*Type_any {
 	var type_typelist *Type_typelist = V_cast_typelist(
@@ -14935,146 +18669,7 @@ func A_listany_typelist(
 	return output
 }
 
-func V_t_generic_x(
-	type_scope *Type_scope,
-	type_type *Type_type) *Type_type {
-	var typenamen string = ""
-	var output_type *Type_type = E_type
-	var generic_var *Type_var = V_var_new_from_namen_type(
-		"type-generic",
-		T_generic)
-	var type_var *Type_var = E_var
-	var any_var *Type_var = E_var
-	var anylist_var *Type_var = E_var
-	var keyn_var *Type_var = E_var
-	var indexn_var *Type_var = E_var
-	var value_var *Type_var = E_var
-	switch type_type {
-	case T_cast_funcn, T_new_funcn, T_run_funcn:
-		type_var = V_var_new_from_namen_type(
-			"type-type",
-			T_type)
-	}
-	switch type_type {
-	case T_cast_funcn, T_copy_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_set_anymap_funcn, T_set_keyn_funcn, T_set_indexn_funcn:
-		any_var = V_var_new_from_namen_type(
-			"type-any",
-			T_any)
-	}
-	switch type_type {
-	case T_copy_funcn, T_new_funcn, T_run_funcn:
-		anylist_var = V_var_new_from_namen_type(
-			"type-anylist",
-			T_anylist)
-	}
-	switch type_type {
-	case T_get_keyn_funcn, T_set_keyn_funcn:
-		keyn_var = V_var_new_from_namen_type(
-			"keyn",
-			T_stringn)
-	}
-	switch type_type {
-	case T_get_indexn_funcn, T_set_indexn_funcn:
-		indexn_var = V_var_new_from_namen_type(
-			"indexn",
-			T_intn)
-	}
-	switch type_type {
-	case T_set_keyn_funcn, T_set_indexn_funcn:
-		value_var = V_var_new_from_namen_type(
-			"value",
-			T_any)
-	}
-	var value *Type_any = E_any
-	var listvar []*Type_var = []*Type_var{}
-	listvar = append(listvar, generic_var)
-	switch type_type {
-	case T_cast_funcn:
-		typenamen = "cast-generic"
-		output_type = T_any
-		listvar = append(listvar, type_var)
-		listvar = append(listvar, any_var)
-	case T_copy_funcn:
-		typenamen = "copy-generic"
-		output_type = T_any
-		listvar = append(listvar, any_var)
-		listvar = append(listvar, anylist_var)
-	case T_count_funcn:
-		typenamen = "count-generic"
-		output_type = T_intn
-		listvar = append(listvar, any_var)
-	case T_get_keyn_funcn:
-		typenamen = "get-keyn-generic"
-		output_type = T_any
-		listvar = append(listvar, any_var)
-		listvar = append(listvar, keyn_var)
-	case T_get_indexn_funcn:
-		typenamen = "get-indexn-generic"
-		output_type = T_any
-		listvar = append(listvar, any_var)
-		listvar = append(listvar, indexn_var)
-	case T_listany_funcn:
-		typenamen = "listany-generic"
-		output_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
-			"vx/core",
-			"listany",
-			"listany",
-			C_extends_list,
-			T_any,
-			true)
-		listvar = append(listvar, any_var)
-	case T_listkeyn_funcn:
-		typenamen = "listkey-generic"
-		output_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
-			"vx/core",
-			"listkey",
-			"listkey",
-			C_extends_list,
-			T_string,
-			true)
-		listvar = append(listvar, any_var)
-	case T_mapany_funcn:
-		typenamen = "mapany-generic"
-		output_type = V_type_new_from_pkgnamen_namen_aliasn_extends_type_native(
-			"",
-			"mapany",
-			"mapany",
-			C_extends_map,
-			T_any,
-			true)
-		listvar = append(listvar, any_var)
-	case T_new_funcn:
-		typenamen = "new-generic"
-		output_type = T_any
-		listvar = append(listvar, type_var)
-		listvar = append(listvar, anylist_var)
-	case T_run_funcn:
-		typenamen = "run-generic"
-		output_type = T_any
-		listvar = append(listvar, type_var)
-		listvar = append(listvar, anylist_var)
-	case T_set_keyn_funcn:
-		typenamen = "set-keyn-generic"
-		listvar = append(listvar, any_var)
-		listvar = append(listvar, keyn_var)
-		listvar = append(listvar, value_var)
-	case T_set_indexn_funcn:
-		typenamen = "set-indexn-generic"
-		listvar = append(listvar, any_var)
-		listvar = append(listvar, indexn_var)
-		listvar = append(listvar, value_var)
-	}
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		typenamen,
-		typenamen,
-		output_type,
-		V_varlist_from_listvar(
-			listvar),
-		value)
-	return output
-}
-
+// V_listtype_custom_from_type_declare
 func V_listtype_custom_from_type_declare(
 	type_scope *Type_scope,
 	indent int,
@@ -15085,12 +18680,6 @@ func V_listtype_custom_from_type_declare(
 	var sub_type *Type_type = E_type
 	switch type_type {
 	case T_any:
-		sub_type = V_t_any_from_type_backref(
-			type_scope)
-		output = append(output, sub_type)
-	}
-	switch type_type {
-	case T_any:
 	default:
 		sub_type = V_t_x_cast_x(
 			type_scope,
@@ -15098,11 +18687,15 @@ func V_listtype_custom_from_type_declare(
 			T_any)
 		output = append(output, sub_type)
 	}
-	sub_type = V_t_x_cast_x(
-		type_scope,
-		T_any,
-		type_type)
-	output = append(output, sub_type)
+	switch type_type {
+	case T_any:
+	default:
+		sub_type = A_t_x_cast_x(
+			type_scope,
+			T_any,
+			type_type)
+		output = append(output, sub_type)
+	}
 	switch type_type {
 	case T_any:
 	default:
@@ -15119,95 +18712,89 @@ func V_listtype_custom_from_type_declare(
 		type_scope,
 		type_type)
 	output = append(output, sub_type)
-	sub_type = V_t_new_x(
+	switch type_type {
+	case T_any:
+	default:
+		sub_type = V_t_new_x(
+			type_scope,
+			type_type)
+		output = append(output, sub_type)
+	}
+	sub_type = A_t_new_x(
 		type_scope,
 		type_type)
 	output = append(output, sub_type)
 	switch type_type {
 	case T_any:
-	default:
-		sub_type = A_t_new_x(
+		sub_type = A_t_count_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	switch type_type {
-	case T_any:
-		sub_type = V_t_count_x(
-			type_scope,
-			type_type)
-		output = append(output, sub_type)
-	}
-	if type_type == T_any || type_type.P_extends == C_extends_map || type_type.P_extends == C_extends_struct {
-		sub_type = V_t_get_keyn_x(
-			type_scope,
-			type_type)
-		output = append(output, sub_type)
-	}
-	if type_type.P_extends == C_extends_map || type_type.P_extends == C_extends_struct {
-		sub_type = A_t_get_keyn_x(
-			type_scope,
-			type_type)
-		output = append(output, sub_type)
-	}
-	if type_type == T_any || type_type.P_extends == C_extends_list {
+	if type_type.P_extends == ":list" {
 		sub_type = V_t_get_indexn_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type.P_extends == C_extends_list {
+	if type_type == T_any || type_type.P_extends == ":list" {
 		sub_type = A_t_get_indexn_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type.P_extends == C_extends_list {
+	if type_type.P_extends == ":map" || type_type.P_extends == ":struct" {
+		sub_type = V_t_get_keyn_x(
+			type_scope,
+			type_type)
+		output = append(output, sub_type)
+	}
+	if type_type == T_any || type_type.P_extends == ":map" || type_type.P_extends == ":struct" {
+		sub_type = A_t_get_keyn_x(
+			type_scope,
+			type_type)
+		output = append(output, sub_type)
+	}
+	if type_type.P_extends == ":list" {
 		sub_type = V_t_listany_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type == T_any || type_type.P_extends == C_extends_list {
+	if type_type == T_any || type_type.P_extends == ":list" {
 		sub_type = A_t_listany_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type.P_extends == C_extends_list {
+	if type_type.P_extends == ":list" {
 		sub_type = V_t_listany_from_listitem_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type.P_extends == C_extends_map {
+	if type_type.P_extends == ":map" {
 		sub_type = V_t_listkey_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type == T_any || type_type.P_extends == C_extends_map {
+	if type_type == T_any || type_type.P_extends == ":map" {
 		sub_type = A_t_listkey_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type.P_extends == C_extends_map || type_type.P_extends == C_extends_struct {
+	if type_type.P_extends == ":map" || type_type.P_extends == ":struct" {
 		sub_type = V_t_mapany_x(
 			type_scope,
 			type_type)
 		output = append(output, sub_type)
 	}
-	if type_type == T_any || type_type.P_extends == C_extends_map || type_type.P_extends == C_extends_struct {
+	if type_type == T_any || type_type.P_extends == ":map" || type_type.P_extends == ":struct" {
 		sub_type = A_t_mapany_x(
 			type_scope,
 			type_type)
-		output = append(output, sub_type)
-	}
-	switch type_type {
-	case T_any:
-		sub_type = V_t_reserve_any(
-			type_scope)
 		output = append(output, sub_type)
 	}
 	switch type_type {
@@ -15221,780 +18808,6 @@ func V_listtype_custom_from_type_declare(
 		type_scope,
 		type_type)
 	output = append(output, sub_type)
-	return output
-}
-
-func V_t_const_startup_x(
-	type_const *Type_const) *Type_type {
-	var listany []*Type_any = []*Type_any{}
-	var pkgnamen string = "startup-" +
-		type_const.P_pkgname
-	var namen string = "startup-" +
-		type_const.P_name
-	var aliasn string = "startup-" +
-		type_const.P_alias
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		pkgnamen,
-		namen,
-		aliasn,
-		T_any,
-		E_varlist,
-		A_anylist_from_listany(
-			listany))
-	return output
-}
-
-func V_t_p_cast_funcn() *Type_type {
-	var type_var *Type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_type)
-	var any_var *Type_var = V_var_new_from_namen_type(
-		"type-any",
-		T_any)
-	var value *Type_any = E_any
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"p-cast-funcn",
-		"p-cast-funcn",
-		T_any,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				type_var,
-				any_var}),
-		value)
-	return output
-}
-
-// V_t_any_from_type_backref
-func V_t_any_from_type_backref(
-	type_scope *Type_scope) *Type_type {
-	var output *Type_type = T_any_from_type_backref
-	if output == nil {
-		output = V_type_new_func_from_pkgnamen_namen_aliasn(
-			"vx/core",
-			"any<-type-backref",
-			"any<-type-backref")
-		T_any_from_type_backref = output
-		var t_any_create *Type_type = V_t_create_x(
-			type_scope,
-			T_any)
-		var type_var *Type_var = V_var_new_from_namen_type(
-			"type-type",
-			T_type)
-		var backref_var *Type_var = V_var_new_from_namen_type(
-			"backref",
-			T_any)
-		var output_var *Type_var = V_var_new_mutable_from_namen_type(
-			"output",
-			T_any)
-		var value *Type_any = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					A_func_call(
-						t_any_create,
-						E_anylist)),
-				A_var_set_propertyn(
-					output_var,
-					"type",
-					A_cast_var(
-						type_var)),
-				A_var_set_propertyn(
-					output_var,
-					"backref",
-					A_cast_var(
-						backref_var))})
-		var type_func *Type_func = V_func_new_from_type_return_varlist_value(
-			output,
-			T_any,
-			V_varlist_from_listvar(
-				[]*Type_var{
-					type_var,
-					backref_var}),
-			value)
-		output.P_func = type_func
-	}
-	return output
-}
-
-func V_t_e_x(
-	type_type *Type_type) *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"e-type",
-		"e-type",
-		type_type,
-		E_varlist,
-		E_any)
-	return output
-}
-
-func V_t_empty_x(
-	type_scope *Type_scope,
-	type_type *Type_type) *Type_type {
-	var typenamen string = ""
-	var value *Type_any = E_any
-	var listvar []*Type_var = []*Type_var{}
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		T_any)
-	var type_var *Type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_type)
-	switch type_type {
-	case T_any:
-		typenamen = "empty<-any"
-		var any_var *Type_var = V_var_new_from_namen_type(
-			"type-any",
-			T_any)
-		listvar = append(listvar, any_var)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					type_var,
-					A_var_propertyn(
-						any_var,
-						"type")),
-				A_var_declare(
-					output_var,
-					A_var_propertyn(
-						type_var,
-						"empty"))})
-	case T_type:
-		typenamen = "empty"
-		listvar = append(listvar, type_var)
-		value = A_var_declare(
-			output_var,
-			A_var_propertyn(
-				type_var,
-				"empty"))
-	}
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		listvar)
-	var pkgnamen string = type_type.P_pkgname
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		pkgnamen,
-		typenamen,
-		typenamen,
-		T_any,
-		varlist,
-		value)
-	return output
-}
-
-func V_t_t_x(
-	type_scope *Type_scope,
-	type_type *Type_type) *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"t-type",
-		"t-type",
-		type_type,
-		E_varlist,
-		E_any)
-	return output
-}
-
-// V_t_type_t_startup
-func V_t_type_t_startup(
-	type_scope *Type_scope) *Type_type {
-	var type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_type)
-	var pkgnamen_var = V_var_new_from_namen_type(
-		"pkgnamen",
-		T_stringn)
-	var namen_var = V_var_new_from_namen_type(
-		"namen",
-		T_stringn)
-	var aliasn_var = V_var_new_from_namen_type(
-		"aliasn",
-		T_stringn)
-	var extends_var = V_var_new_from_namen_type(
-		"extends-string",
-		T_string)
-	var empty_var = V_var_new_from_namen_type(
-		"empty-any",
-		T_any)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			type_var,
-			pkgnamen_var,
-			namen_var,
-			aliasn_var,
-			extends_var,
-			empty_var})
-	var pathn_var *Type_var = V_var_new_mutable_from_namen_type(
-		"pathn",
-		T_stringn)
-	var any_var *Type_var = V_var_new_mutable_from_namen_type(
-		"type-any",
-		T_any)
-	var t_type_initialize *Type_type = V_t_initialize_x(
-		type_scope,
-		T_type)
-	var t_const_from_type *Type_type = V_t_const_from_type(
-		type_scope)
-	var t_const_empty = V_t_const_empty()
-	var value *Type_any = A_anylist_run_from_listany(
-		[]*Type_any{
-			A_func_call_any(
-				t_type_initialize,
-				type_var.P_any),
-			A_var_declare(
-				pathn_var,
-				E_any),
-			A_switch_from_type_value_thenelselist(
-				E_type,
-				pkgnamen_var.P_any,
-				V_thenelselist_from_listthenelse(
-					[]*Type_thenelse{
-						V_case_from_if_then(
-							E_stringn.P_any,
-							A_var_set(
-								pathn_var,
-								namen_var.P_any)),
-						V_else(
-							A_var_set(
-								pathn_var,
-								A_plus_new_from_type_anylist(
-									T_stringn,
-									V_anylist_from_listany(
-										[]*Type_any{
-											pkgnamen_var.P_any,
-											A_stringn_new_from_stringn(
-												"/"),
-											namen_var.P_any}))))})),
-			A_var_set_propertyn(
-				type_var,
-				"path",
-				pathn_var.P_any),
-			A_var_set_propertyn(
-				type_var,
-				"pkgname",
-				pkgnamen_var.P_any),
-			A_var_set_propertyn(
-				type_var,
-				"name",
-				namen_var.P_any),
-			A_var_set_propertyn(
-				type_var,
-				"alias",
-				aliasn_var.P_any),
-			A_var_set_propertyn(
-				type_var,
-				"extends",
-				extends_var.P_any),
-			A_var_set_propertyn(
-				type_var,
-				"empty",
-				empty_var.P_any),
-			A_var_declare(
-				any_var,
-				A_func_call(
-					T_any_from_type_backref,
-					V_anylist_from_listany(
-						[]*Type_any{
-							type_var.P_any,
-							type_var.P_any}))),
-			A_var_set_propertyn(
-				any_var,
-				"const",
-				A_func_call_any(
-					t_const_from_type,
-					type_var.P_any)),
-			A_var_set_propertyn(
-				type_var,
-				"any",
-				any_var.P_any),
-			A_var_set_propertyn(
-				empty_var,
-				"const",
-				A_func_call_any(
-					t_const_empty,
-					type_var.P_any))})
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"type-t-startup",
-		"type-t-startup",
-		E_type,
-		varlist,
-		value)
-	return output
-}
-
-func V_t_const_from_type(
-	type_scope *Type_scope) *Type_type {
-	var type_var *Type_var = V_var_new_from_namen_type(
-		"type-type",
-		T_type)
-	var value *Type_any = E_any
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			type_var})
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"const<-type",
-		"const<-type",
-		T_const,
-		varlist,
-		value)
-	return output
-}
-
-func V_t_x_cast_x(
-	type_scope *Type_scope,
-	output_type *Type_type,
-	input_type *Type_type) *Type_type {
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		output_type)
-	var varnamen string = "value"
-	switch input_type {
-	case T_any:
-		varnamen = "type-any"
-		if output_type != T_any {
-			output_var.P_mutable = C_true
-		}
-	}
-	var value_var *Type_var = V_var_new_from_namen_type(
-		varnamen,
-		input_type)
-	var type_varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			value_var})
-	var value *Type_any = E_any
-	if output_type == T_any && input_type == T_any {
-		var type_var *Type_var = V_var_new_from_namen_type(
-			"type-type",
-			T_type)
-		var any_var *Type_var = V_var_new_from_namen_type(
-			"type-any",
-			input_type)
-		type_varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				type_var,
-				any_var})
-		var t_x_generic *Type_type = V_t_generic_x(
-			type_scope,
-			T_cast_funcn)
-		var t_generic_from_type *Type_type = V_t_generic_from_type()
-		var generic_var *Type_var = V_var_new_from_namen_type(
-			"type-generic",
-			T_generic)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					generic_var,
-					A_func_call(
-						t_generic_from_type,
-						V_anylist_from_any(
-							type_var.P_any))),
-				A_var_declare(
-					output_var,
-					A_func_call(
-						t_x_generic,
-						V_anylist_from_listany(
-							[]*Type_any{
-								generic_var.P_any,
-								type_var.P_any,
-								any_var.P_any})))})
-	} else if output_type == T_any {
-		value = A_anylist_run_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					A_var_propertyn(
-						value_var,
-						"any"))})
-	} else if input_type == T_any {
-		value = A_anylist_run_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					E_any),
-				A_var_set_operatorn(
-					output_var,
-					"backref",
-					A_cast_type(
-						input_type))})
-	} else if output_type == T_string && input_type == T_stringn {
-	} else if output_type == T_stringn && input_type == T_string {
-	}
-	var output *Type_type = E_type
-	if output_type == T_any {
-		if input_type == T_any {
-			output = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-				input_type,
-				"cast",
-				output_type,
-				type_varlist,
-				value)
-		} else {
-			output = A_type_new_func_from_type_funcprefixn_return_varlist_value(
-				input_type,
-				"cast",
-				output_type,
-				type_varlist,
-				value)
-		}
-	} else if input_type == T_any {
-		output = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-			output_type,
-			"cast",
-			output_type,
-			type_varlist,
-			value)
-	} else {
-		var pkgnamen string = output_type.P_pkgname
-		var typenamen string = output_type.P_name +
-			"-cast-" +
-			input_type.P_name
-		var typealiasn string = output_type.P_alias +
-			"-cast-" +
-			input_type.P_alias
-		output = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-			pkgnamen,
-			typenamen,
-			typealiasn,
-			output_type,
-			type_varlist,
-			value)
-	}
-	return output
-}
-
-func A_t_x_cast_x(
-	type_scope *Type_scope,
-	output_type *Type_type,
-	input_type *Type_type) *Type_type {
-	var output_var *Type_var = V_var_new_from_namen_type(
-		"output",
-		output_type)
-	var varnamen string = "value"
-	switch input_type {
-	case T_any:
-		varnamen = "type-any"
-		if output_type != T_any {
-			output_var.P_mutable = C_true
-		}
-	}
-	var value_var *Type_var = V_var_new_from_namen_type(
-		varnamen,
-		input_type)
-	var type_varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			value_var})
-	var value *Type_any = E_any
-	if output_type == T_any && input_type == T_any {
-		var type_var *Type_var = V_var_new_from_namen_type(
-			"type-type",
-			T_type)
-		var any_var *Type_var = V_var_new_from_namen_type(
-			"type-any",
-			input_type)
-		type_varlist = V_varlist_from_listvar(
-			[]*Type_var{
-				type_var,
-				any_var})
-		var t_x_generic *Type_type = V_t_generic_x(
-			type_scope,
-			T_cast_funcn)
-		var t_generic_from_type *Type_type = V_t_generic_from_type()
-		var generic_var *Type_var = V_var_new_from_namen_type(
-			"type-generic",
-			T_generic)
-		value = A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					generic_var,
-					A_func_call(
-						t_generic_from_type,
-						V_anylist_from_any(
-							type_var.P_any))),
-				A_var_declare(
-					output_var,
-					A_func_call(
-						t_x_generic,
-						V_anylist_from_listany(
-							[]*Type_any{
-								generic_var.P_any,
-								type_var.P_any,
-								any_var.P_any})))})
-	} else if output_type == T_any {
-		value = A_anylist_run_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					A_var_propertyn(
-						value_var,
-						"any"))})
-	} else if input_type == T_any {
-		value = A_anylist_run_from_listany(
-			[]*Type_any{
-				A_var_declare(
-					output_var,
-					E_any),
-				A_var_set_operatorn(
-					output_var,
-					"backref",
-					A_cast_type(
-						input_type))})
-	} else if output_type == T_string && input_type == T_stringn {
-	} else if output_type == T_stringn && input_type == T_string {
-	}
-	var output *Type_type = E_type
-	if output_type == T_any {
-		if input_type == T_any {
-			output = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-				input_type,
-				"cast",
-				output_type,
-				type_varlist,
-				value)
-		} else {
-			output = A_type_new_func_from_type_funcprefixn_return_varlist_value(
-				input_type,
-				"cast",
-				output_type,
-				type_varlist,
-				value)
-		}
-	} else if input_type == T_any {
-		output = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-			output_type,
-			"cast",
-			output_type,
-			type_varlist,
-			value)
-	} else {
-		var pkgnamen string = output_type.P_pkgname
-		var typenamen string = output_type.P_name +
-			"-cast-" +
-			input_type.P_name
-		var typealiasn string = output_type.P_alias +
-			"-cast-" +
-			input_type.P_alias
-		output = A_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-			pkgnamen,
-			typenamen,
-			typealiasn,
-			output_type,
-			type_varlist,
-			value)
-	}
-	return output
-}
-
-func V_t_x_from_ylist_indexn(
-	type_scope *Type_scope,
-	item_type *Type_type,
-	list_type *Type_type) *Type_type {
-	var listtypenamen string = V_typenamen_from_type(
-		list_type)
-	var itemtypenamen string = V_typenamen_from_type(
-		item_type)
-	var typenamen string = itemtypenamen +
-		"<-" +
-		listtypenamen +
-		"-indexn"
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		list_type)
-	var indexn_var *Type_var = V_var_new_from_namen_type(
-		"indexn",
-		T_intn)
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		[]*Type_var{
-			value_var,
-			indexn_var})
-	var value *Type_any = E_any
-	var pkgnamen string = list_type.P_pkgname
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		pkgnamen,
-		typenamen,
-		typenamen,
-		item_type,
-		varlist,
-		value)
-	return output
-}
-
-func V_t_x_from_y(
-	type_scope *Type_scope,
-	x_type *Type_type,
-	y_type *Type_type) *Type_type {
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		y_type)
-	var value *Type_any = E_any
-	var listvar []*Type_var = []*Type_var{
-		value_var}
-	var varlist *Type_varlist = V_varlist_from_listvar(
-		listvar)
-	var xnamen string = V_typenamen_from_type(
-		x_type)
-	var ynamen string = V_typenamen_from_type(
-		y_type)
-	var pkgnamen string = type_scope.P_package.P_path
-	var funcnamen string = xnamen +
-		"<-" +
-		ynamen
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		pkgnamen,
-		funcnamen,
-		funcnamen,
-		x_type,
-		varlist,
-		value)
-	return output
-}
-
-func V_t_initialize_x(
-	type_scope *Type_scope,
-	type_type *Type_type) *Type_type {
-	var p_extends *Type_string = type_type.P_extends
-	var t_any_from_type_backref *Type_type = V_t_any_from_type_backref(
-		type_scope)
-	var value_var *Type_var = V_var_new_from_namen_type(
-		"value",
-		type_type)
-	var listany []*Type_any = []*Type_any{}
-	var type_any *Type_any = E_any
-	switch type_type {
-	case T_any:
-		type_any = A_var_set_propertyn(
-			value_var,
-			"type",
-			A_cast_type(
-				type_type))
-		listany = append(listany, type_any)
-		type_any = A_var_set_propertyn(
-			value_var,
-			"backref",
-			A_cast_var(
-				value_var))
-		listany = append(listany, type_any)
-	default:
-		type_any = A_var_set_propertyn(
-			value_var,
-			"any",
-			A_func_call(
-				t_any_from_type_backref,
-				V_anylist_from_listany(
-					[]*Type_any{
-						A_cast_type(
-							type_type),
-						A_cast_var(
-							value_var)})))
-		listany = append(listany, type_any)
-		switch p_extends {
-		case C_extends_map:
-			type_any = A_var_set_propertyn(
-				value_var,
-				":listkey",
-				E_any)
-			listany = append(listany, type_any)
-		}
-		switch p_extends {
-		case C_extends_list, C_extends_map:
-			type_any = A_var_set_propertyn(
-				value_var,
-				":container",
-				E_any)
-			listany = append(listany, type_any)
-		}
-		var p_propertymap *Type_varmap = type_type.P_propertymap
-		var p_propertylist *Type_varlist = V_varlist_from_varmap(
-			p_propertymap)
-		var listproperty []*Type_var = p_propertylist.P_listvar
-		for _, property_var := range listproperty {
-			var var_type *Type_type = property_var.P_type
-			var propertyvalue *Type_any = E_any
-			switch var_type {
-			case T_cast_funcn, T_code_funcn, T_copy_funcn, T_func_funcn, T_count_funcn, T_get_keyn_funcn, T_get_indexn_funcn, T_listany_funcn, T_listkeyn_funcn, T_mapany_funcn, T_set_anymap_funcn, T_new_funcn, T_run_funcn, T_set_keyn_funcn, T_set_indexn_funcn, T_shutdown_funcn:
-				propertyvalue = E_type.P_any
-			default:
-				propertyvalue = V_empty(
-					var_type)
-			}
-			type_any = A_var_set_property(
-				value_var,
-				property_var,
-				propertyvalue)
-			listany = append(listany, type_any)
-		}
-	}
-	var output *Type_type = V_type_new_func_from_type_funcprefixn_return_varlist_value(
-		type_type,
-		"initialize",
-		E_type,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				value_var}),
-		A_anylist_from_listany(
-			listany))
-	return output
-}
-
-// V_get_keyn_type_declare
-func V_get_keyn_type_declare(
-	keyn string,
-	value *Type_type_declare) *Type_any {
-	var output *Type_any = E_any
-	switch keyn {
-	case "type":
-		var p_type *Type_type = value.P_type
-		output = A_cast_type(
-			p_type)
-	}
-	return output
-}
-
-// A_get_keyn_type_declare
-func A_get_keyn_type_declare(
-	keyn string,
-	type_any *Type_any) *Type_any {
-	var value *Type_type_declare = V_cast_type_declare(
-		type_any)
-	var output *Type_any = V_get_keyn_type_declare(
-		keyn,
-		value)
-	return output
-}
-
-// A_type_declare_new_from_type
-func A_type_declare_new_from_type(
-	type_type *Type_type) *Type_any {
-	var type_type_declare *Type_type_declare = V_type_declare_new_from_type(
-		type_type)
-	var output *Type_any = type_type_declare.P_any
-	return output
-}
-
-func A_type_declare_new_from_type_part(
-	type_type *Type_type,
-	part_enum *Type_enum) *Type_any {
-	var type_type_declare *Type_type_declare = V_type_declare_new_from_type_part(
-		type_type,
-		part_enum)
-	var output *Type_any = type_type_declare.P_any
-	return output
-}
-
-func V_type_declare_new_from_type(
-	type_type *Type_type) *Type_type_declare {
-	var output = V_type_declare_create()
-	output.P_type = type_type
-	return output
-}
-
-func V_type_declare_new_from_type_part(
-	type_type *Type_type,
-	part_enum *Type_enum) *Type_type_declare {
-	var output = V_type_declare_create()
-	output.P_type = type_type
-	output.P_part = part_enum
 	return output
 }
 
@@ -16048,8 +18861,9 @@ func V_startup_typelist() *Type_type {
 		"vx/core",
 		"typelist",
 		"typelist",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
+	t_variable.P_container = T_type
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_typelist
 	type_generic.P_get_indexn_funcn = A_get_indexn_typelist
@@ -16146,10 +18960,11 @@ func V_constructor_typemap() *Type_typemap {
 	return output
 }
 
-// V_typemap_create
-func V_typemap_create() *Type_typemap {
-	var output = V_constructor_typemap()
-	V_initialize_typemap(output)
+// V_create_typemap
+func V_create_typemap() *Type_typemap {
+	var output *Type_typemap = V_constructor_typemap()
+	V_initialize_typemap(
+		output)
 	return output
 }
 
@@ -16183,7 +18998,7 @@ func V_startup_typemap() *Type_type {
 		"vx/core",
 		"typemap",
 		"typemap",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	t_variable.P_container = T_type
 	t_variable.P_allowtypes = V_typelist_from_listtype(
@@ -16243,11 +19058,83 @@ func A_get_keyn_typemap(
 	return output
 }
 
+// A_listkey_typemap
 func A_listkey_typemap(
 	type_any *Type_any) []string {
 	var type_typemap *Type_typemap = V_cast_typemap(
 		type_any)
 	var output []string = type_typemap.P_listkey
+	return output
+}
+
+// V_set_keyn_typemap
+func V_set_keyn_typemap(
+	keyn string,
+	item_any *Type_any,
+	value *Type_typemap) *Type_typemap {
+	var output *Type_typemap = value
+	switch keyn {
+	default:
+		var item_type *Type_type = item_any.P_type
+		switch item_type {
+		case T_type:
+			var item_value *Type_type = V_cast_type(
+				item_any)
+			output = V_set_keyn_value_typemap(
+				keyn,
+				item_value,
+				value)
+		default:
+			// error
+		}
+	}
+	return output
+}
+
+// V_set_keyn_value_typemap
+func V_set_keyn_value_typemap(
+	keyn string,
+	item_value *Type_type,
+	value *Type_typemap) *Type_typemap {
+	var output *Type_typemap = value
+	var orig_value *Type_type = V_get_keyn_typemap(
+		keyn,
+		value)
+	if item_value != orig_value {
+		var listkeyn []string = value.P_listkey
+		var mapvalue map[string]*Type_type = value.P_maptype
+		item_value = V_replace_type(
+			orig_value,
+			item_value)
+		if item_value == E_type {
+			value.P_listkey = V_liststringn_from_liststringn_subtractn(
+				listkeyn,
+				keyn)
+		} else {
+			value.P_listkey = V_liststringn_from_liststringn_addn(
+				listkeyn,
+				keyn)
+			mapvalue[keyn] = item_value
+		}
+	}
+	return output
+}
+
+// V_set_valuemap_typemap
+func V_set_valuemap_typemap(
+	valuemap *Type_typemap,
+	value *Type_typemap) *Type_typemap {
+	var listkeyn []string = valuemap.P_listkey
+	for _, keyn := range listkeyn {
+		var item_value *Type_type = V_get_keyn_typemap(
+			keyn,
+			valuemap)
+		V_set_keyn_value_typemap(
+			keyn,
+			item_value,
+			value)
+	}
+	var output *Type_typemap = value
 	return output
 }
 
@@ -16270,18 +19157,21 @@ func V_typelist_from_typemap(
 	return output
 }
 
+// V_typemap_from_listtype
 func V_typemap_from_listtype(
 	listtype []*Type_type) *Type_typemap {
 	var listkey []string = []string{}
 	var mapvalue map[string]*Type_type = map[string]*Type_type{}
 	for _, value := range listtype {
 		var keyn string = value.P_path
-		listkey = append(listkey, keyn)
-		mapvalue[keyn] = value
+		if keyn != "" {
+			listkey = append(listkey, keyn)
+			mapvalue[keyn] = value
+		}
 	}
 	var output *Type_typemap = E_typemap
 	if len(listkey) > 0 {
-		output = V_typemap_create()
+		output = V_create_typemap()
 		output.P_listkey = listkey
 		output.P_maptype = mapvalue
 	}
@@ -16344,6 +19234,20 @@ func V_release_var(
 	return output
 }
 
+// V_replace_var
+func V_replace_var(
+	old_value *Type_var,
+	new_value *Type_var) *Type_var {
+	var output *Type_var = new_value
+	if new_value != old_value {
+		V_release_var(
+			old_value)
+		V_reserve_var(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_var
 func V_reserve_var(
 	value *Type_var) *Type_var {
@@ -16388,7 +19292,7 @@ func V_startup_var() *Type_type {
 		"vx/core",
 		"var",
 		"var",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -16577,6 +19481,18 @@ func F_var(
 	return output
 }
 
+// V_code_var
+func V_code_var(
+	type_scope *Type_scope,
+	indentn int,
+	pathn string,
+	type_var *Type_var) string {
+	var output string = V_code_var_name(
+		type_scope,
+		type_var)
+	return output
+}
+
 // A_code_var
 func A_code_var(
 	type_scope *Type_scope,
@@ -16585,7 +19501,7 @@ func A_code_var(
 	type_any *Type_any) string {
 	var type_var = V_cast_var(
 		type_any)
-	var output = V_code_from_var(
+	var output = V_code_var(
 		type_scope,
 		indent,
 		path,
@@ -16593,23 +19509,7 @@ func A_code_var(
 	return output
 }
 
-// V_code_from_var
-func V_code_from_var(
-	type_scope *Type_scope,
-	indentn int,
-	pathn string,
-	type_var *Type_var) string {
-	var p_pkgname *Type_string = type_var.P_pkgname
-	var pkgnamen string = V_code_pkgnamen(
-		type_scope,
-		p_pkgname.P_stringn)
-	var output string = pkgnamen +
-		V_code_name(
-			type_scope,
-			type_var.P_name)
-	return output
-}
-
+// V_var_property_from_var_propertyn
 func V_var_property_from_var_propertyn(
 	type_var *Type_var,
 	namen string) *Type_var {
@@ -16629,6 +19529,7 @@ func V_var_new_from_name_type(
 	return output
 }
 
+// V_var_new_from_namen_type
 func V_var_new_from_namen_type(
 	namen string,
 	type_type *Type_type) *Type_var {
@@ -16639,6 +19540,7 @@ func V_var_new_from_namen_type(
 	return output
 }
 
+// V_var_new_from_pkgnamen_namen_type
 func V_var_new_from_pkgnamen_namen_type(
 	pkgnamen string,
 	namen string,
@@ -16652,15 +19554,31 @@ func V_var_new_from_pkgnamen_namen_type(
 	return output
 }
 
+// V_var_new_mutable_from_namen_type
 func V_var_new_mutable_from_namen_type(
+	namen string,
+	type_type *Type_type) *Type_var {
+	var output *Type_var = E_var
+	if type_type != E_type {
+		output = V_create_var()
+		output.P_type = type_type
+		output.P_name = V_string_cast_stringn(
+			namen)
+		output.P_mutable = C_true
+	}
+	return output
+}
+
+// V_var_new_mutable_nullable_from_namen_type
+func V_var_new_mutable_nullable_from_namen_type(
 	namen string,
 	type_type *Type_type) *Type_var {
 	var output = V_create_var()
 	output.P_type = type_type
 	output.P_name = V_string_cast_stringn(
 		namen)
-	output.P_mutable = V_boolean_cast_booleann(
-		true)
+	output.P_mutable = C_true
+	output.P_nullable = C_true
 	return output
 }
 
@@ -16671,10 +19589,8 @@ func V_var_new_nullable_from_namen_type(
 	output.P_type = type_type
 	output.P_name = V_string_cast_stringn(
 		namen)
-	output.P_mutable = V_boolean_cast_booleann(
-		true)
-	output.P_nullable = V_boolean_cast_booleann(
-		true)
+	output.P_mutable = C_false
+	output.P_nullable = C_true
 	return output
 }
 
@@ -16690,51 +19606,16 @@ func V_var_new_private_from_namen_type(
 	return output
 }
 
+// V_var_new_public_from_namen_type
 func V_var_new_public_from_namen_type(
 	namen string,
 	type_type *Type_type) *Type_var {
-	var output = V_create_var()
+	var output *Type_var = V_create_var()
 	output.P_type = type_type
 	output.P_name = V_string_cast_stringn(
 		namen)
 	output.P_mutable = C_false
 	output.P_public = C_true
-	return output
-}
-
-func V_t_var_new_private_from_namen_type() *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"var-new-private<-namen-type",
-		"var-new-private<-namen-type",
-		T_var,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				V_var_new_from_namen_type(
-					"namen",
-					T_stringn),
-				V_var_new_from_namen_type(
-					"type-type",
-					T_type)}),
-		E_any)
-	return output
-}
-
-func V_t_var_new_public_from_namen_type() *Type_type {
-	var output *Type_type = V_type_new_func_from_pkgnamen_namen_aliasn_return_varlist_value(
-		"vx/core",
-		"var-new-public<-namen-type",
-		"var-new-public<-namen-type",
-		T_var,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				V_var_new_from_namen_type(
-					"namen",
-					T_stringn),
-				V_var_new_from_namen_type(
-					"type-type",
-					T_type)}),
-		E_any)
 	return output
 }
 
@@ -16748,22 +19629,6 @@ func V_var_new_static_from_namen_type(
 	output.P_mutable = C_false
 	output.P_public = C_true
 	output.P_static = C_true
-	return output
-}
-
-func V_var_from_func_namen(
-	type_func *Type_func,
-	namen string) *Type_var {
-	var output *Type_var = E_var
-	var varlist *Type_varlist = type_func.P_arglist
-	var listproperty []*Type_var = varlist.P_listvar
-	for _, property_var := range listproperty {
-		if V_stringn_cast_string(
-			property_var.P_name) == namen {
-			output = property_var
-			break
-		}
-	}
 	return output
 }
 
@@ -16809,7 +19674,7 @@ func V_startup_var_declare() *Type_type {
 		"vx/core",
 		"var-declare",
 		"var-declare",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -16827,17 +19692,15 @@ func V_startup_var_declare() *Type_type {
 	return output
 }
 
-// A_code_var_declare
-func A_code_var_declare(
+// V_code_var_declare
+func V_code_var_declare(
 	type_scope *Type_scope,
 	indent int,
 	path string,
-	type_any *Type_any) string {
+	type_var_declare *Type_var_declare) string {
 	var output = ""
 	var subpath = path + "/code<-var-declare"
 	var type_lang *Type_lang = type_scope.P_lang
-	var type_var_declare *Type_var_declare = V_cast_var_declare(
-		type_any)
 	var type_var *Type_var = type_var_declare.P_var
 	var var_type *Type_type = type_var.P_type
 	var p_mutable *Type_boolean = type_var.P_mutable
@@ -16856,32 +19719,42 @@ func A_code_var_declare(
 	var typen string = V_code_type_typename(
 		type_scope,
 		var_type)
-	var lineindent = V_code_lineindent(
-		type_scope,
-		subindent)
 	var varnamen string = V_code_name(
 		type_scope,
 		type_var.P_name)
+	switch var_type {
+	case T_global:
+		if varnamen == "global" {
+			switch type_lang {
+			case C_lang_go:
+				varnamen = "G_global"
+			case C_lang_swift:
+				varnamen = "g_global"
+			}
+		}
+	}
+	var lineindent = V_code_lineindent(
+		type_scope,
+		subindent)
 	var valuen string = ""
 	if p_nullable == C_true {
 		switch type_lang {
 		case C_lang_swift:
-			typen += "!"
+			typen += "?"
 		}
-	} else {
-		valuen = V_code_var_value(
-			type_scope,
-			subindent,
-			subpath,
-			type_var,
-			value_any)
-		if V_booleann_from_stringn_startsn(
+	}
+	valuen = V_code_var_value(
+		type_scope,
+		subindent,
+		subpath,
+		type_var,
+		value_any)
+	if V_booleann_from_stringn_startsn(
+		valuen,
+		lineindent) {
+		valuen = V_stringn_from_stringn_aftern(
 			valuen,
-			lineindent) {
-			valuen = V_stringn_from_stringn_aftern(
-				valuen,
-				lineindent)
-		}
+			lineindent)
 	}
 	var operator string = " = "
 	if valuen == "" {
@@ -16916,6 +19789,22 @@ func A_code_var_declare(
 				valuen
 		}
 	}
+	return output
+}
+
+// A_code_var_declare
+func A_code_var_declare(
+	type_scope *Type_scope,
+	indent int,
+	path string,
+	type_any *Type_any) string {
+	var type_var_declare *Type_var_declare = V_cast_var_declare(
+		type_any)
+	var output string = V_code_var_declare(
+		type_scope,
+		indent,
+		path,
+		type_var_declare)
 	return output
 }
 
@@ -17031,7 +19920,7 @@ func V_startup_var_method() *Type_type {
 		"vx/core",
 		"var-method",
 		"var-method",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_var_method
@@ -17207,7 +20096,7 @@ func V_startup_var_property() *Type_type {
 		"vx/core",
 		"var-property",
 		"var-property",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	var type_generic *Type_generic = V_create_generic()
 	type_generic.P_code_funcn = A_code_var_property
@@ -17314,76 +20203,72 @@ func A_code_var_property(
 	type_any *Type_any) string {
 	var type_var_property = V_cast_var_property(
 		type_any)
-	var p_var *Type_var = type_var_property.P_var
-	var p_var_type *Type_type = p_var.P_type
-	var p_property *Type_var = type_var_property.P_property
-	var varnamen string = V_code_name(
-		type_scope,
-		p_var.P_name)
-	if p_var_type == T_global {
-		switch type_scope.P_lang {
-		case C_lang_go:
-			varnamen = "G_" + varnamen
-		default:
-			varnamen = "g_" + varnamen
-		}
-	}
-	var propertyn string = V_stringn_cast_string(
-		p_property.P_name)
-	var codepropertyn string = V_code_namen(
-		type_scope,
-		propertyn)
-	var prefixn = V_prefixn_from_var_property(
-		type_scope,
-		p_var,
-		p_property)
+	var type_var *Type_var = type_var_property.P_var
+	var var_type *Type_type = type_var.P_type
+	var property_var *Type_var = type_var_property.P_property
 	var output string = ""
-	var type_lang *Type_lang = type_scope.P_lang
-	var isnative bool = p_var_type.P_isnative
-	if isnative {
-		switch p_var_type.P_extends {
-		case C_extends_list:
-			switch type_lang {
-			default:
-				output = varnamen +
-					"[" +
-					codepropertyn +
-					"]"
-			}
-		case C_extends_map:
-			var p_container *Type_type = p_var_type.P_container
-			var code_e string = V_code_e(
-				type_scope,
-				p_container)
-			switch type_lang {
-			case C_lang_go:
-				output = "V_get_keyn_orelse(" +
-					varnamen +
-					", " +
-					codepropertyn +
-					", " +
-					code_e +
-					")"
-			case C_lang_swift:
-				output = varnamen +
-					"[" +
-					codepropertyn +
-					", default: " +
-					code_e +
-					"]"
-			default:
-				output = varnamen +
-					"[" +
-					codepropertyn +
-					"] || " +
-					code_e
-			}
-		}
+	var varnamen string = V_code_var_name(
+		type_scope,
+		type_var)
+	var propertyn string = V_stringn_cast_string(
+		property_var.P_name)
+	if var_type == T_any && property_var.P_type == T_any {
+		output = varnamen
 	} else {
-		output = varnamen +
-			type_lang.P_typeref +
-			prefixn +
-			codepropertyn
+		var codepropertyn string = V_code_namen(
+			type_scope,
+			propertyn)
+		var prefixn = V_prefixn_from_var_property(
+			type_scope,
+			type_var,
+			property_var)
+		var type_lang *Type_lang = type_scope.P_lang
+		var isnative bool = var_type.P_isnative
+		if isnative {
+			switch var_type.P_extends {
+			case ":list":
+				switch type_lang {
+				default:
+					output = varnamen +
+						"[" +
+						codepropertyn +
+						"]"
+				}
+			case ":map":
+				var p_container *Type_type = var_type.P_container
+				var code_e string = V_code_e(
+					type_scope,
+					p_container)
+				switch type_lang {
+				case C_lang_go:
+					output = "V_get_keyn_orelse(" +
+						varnamen +
+						", " +
+						codepropertyn +
+						", " +
+						code_e +
+						")"
+				case C_lang_swift:
+					output = varnamen +
+						"[" +
+						codepropertyn +
+						", default: " +
+						code_e +
+						"]"
+				default:
+					output = varnamen +
+						"[" +
+						codepropertyn +
+						"] || " +
+						code_e
+				}
+			}
+		} else {
+			output = varnamen +
+				type_lang.P_typeref +
+				prefixn +
+				codepropertyn
+		}
 	}
 	return output
 }
@@ -17454,7 +20339,6 @@ func A_var_propertyn(
 type Type_var_set struct {
 	P_any      *Type_any
 	P_var      *Type_var
-	P_key      *Type_any
 	P_property *Type_var
 	P_operator *Type_string
 	P_value    *Type_any
@@ -17481,7 +20365,6 @@ func V_var_set_initialize(
 		T_var_set,
 		value)
 	value.P_var = E_var
-	value.P_key = E_any
 	value.P_property = E_var
 	value.P_operator = E_string
 	value.P_value = E_any
@@ -17498,16 +20381,13 @@ func V_startup_var_set() *Type_type {
 		"vx/core",
 		"var-set",
 		"var-set",
-		C_extends_struct,
+		":struct",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
 			V_var_new_public_from_namen_type(
 				"var",
 				T_var),
-			V_var_new_public_from_namen_type(
-				"key",
-				T_any),
 			V_var_new_public_from_namen_type(
 				"property",
 				T_var),
@@ -17587,12 +20467,10 @@ func A_code_var_set(
 	path string,
 	type_any *Type_any) string {
 	var output string = ""
-	var subpath string = path + "/code-var-set"
 	var type_lang *Type_lang = type_scope.P_lang
 	var type_var_set = V_cast_var_set(
 		type_any)
 	var type_var = type_var_set.P_var
-	var p_key *Type_any = type_var_set.P_key
 	var p_property *Type_var = type_var_set.P_property
 	var p_operator *Type_string = type_var_set.P_operator
 	var propertyn = V_code_name(
@@ -17658,7 +20536,7 @@ func A_code_var_set(
 	case "+=":
 		if var_type.P_isnative {
 			switch var_type.P_extends {
-			case C_extends_list:
+			case ":list":
 				switch type_lang {
 				case C_lang_go:
 					output = lineindent +
@@ -17676,6 +20554,33 @@ func A_code_var_set(
 						")"
 				}
 				isfound = true
+			case ":map":
+				switch type_lang {
+				case C_lang_go:
+					output = lineindent +
+						"maps.Copy(" +
+						varnamen +
+						", " +
+						valuen +
+						")"
+				}
+				isfound = true
+			}
+		}
+	default:
+		if propertyn == "" {
+		} else if var_type.P_isnative {
+			switch var_type.P_extends {
+			case ":map":
+				output = lineindent +
+					varnamen +
+					"[" +
+					propertyn +
+					"] " +
+					operatorn +
+					" " +
+					valuen
+				isfound = true
 			}
 		}
 	}
@@ -17690,23 +20595,6 @@ func A_code_var_set(
 				operatorn +
 				" " +
 				valuen
-		} else if p_key != E_any {
-			var keyn string = V_code_any(
-				type_scope,
-				indent,
-				subpath,
-				p_key)
-			switch type_lang {
-			default:
-				output = lineindent +
-					varnamen +
-					"[" +
-					keyn +
-					"] " +
-					operatorn +
-					" " +
-					valuen
-			}
 		} else {
 			output = lineindent +
 				varnamen +
@@ -17737,18 +20625,6 @@ func A_var_set_append(
 	output.P_var = type_var
 	output.P_operator = V_string_cast_stringn(
 		"+=")
-	output.P_value = value_any
-	return output.P_any
-}
-
-// A_var_set_key
-func A_var_set_key(
-	type_var *Type_var,
-	key_any *Type_any,
-	value_any *Type_any) *Type_any {
-	var output = V_var_set_create()
-	output.P_var = type_var
-	output.P_key = key_any
 	output.P_value = value_any
 	return output.P_any
 }
@@ -17867,6 +20743,20 @@ func V_release_varlist(
 	return output
 }
 
+// V_replace_varlist
+func V_replace_varlist(
+	old_value *Type_varlist,
+	new_value *Type_varlist) *Type_varlist {
+	var output *Type_varlist = new_value
+	if new_value != old_value {
+		V_release_varlist(
+			old_value)
+		V_reserve_varlist(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_varlist
 func V_reserve_varlist(
 	value *Type_varlist) *Type_varlist {
@@ -17886,7 +20776,7 @@ func V_shutdown_varlist(
 	value.P_listvar = nil
 	V_shutdown_any(
 		value.P_any)
-	V_release_global()
+	V_global_countdown()
 }
 
 // V_startup_varlist
@@ -17900,7 +20790,7 @@ func V_startup_varlist() *Type_type {
 		"vx/core",
 		"varlist",
 		"varlist",
-		C_extends_list,
+		":list",
 		e_variable.P_any)
 	t_variable.P_container = T_var
 	var type_generic *Type_generic = V_create_generic()
@@ -18086,6 +20976,20 @@ func V_release_varmap(
 	return output
 }
 
+// V_replace_varmap
+func V_replace_varmap(
+	old_value *Type_varmap,
+	new_value *Type_varmap) *Type_varmap {
+	var output *Type_varmap = new_value
+	if new_value != old_value {
+		V_release_varmap(
+			old_value)
+		V_reserve_varmap(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_varmap
 func V_reserve_varmap(
 	value *Type_varmap) *Type_varmap {
@@ -18119,7 +21023,7 @@ func V_startup_varmap() *Type_type {
 		"vx/core",
 		"varmap",
 		"varmap",
-		C_extends_map,
+		":map",
 		e_variable.P_any)
 	t_variable.P_container = T_var
 	var type_generic *Type_generic = V_create_generic()
@@ -18268,64 +21172,10 @@ func F_varmap(
 	return output
 }
 
-// V_varmap_from_listvar
-func V_varmap_from_listvar(
-	listvar []*Type_var) *Type_varmap {
-	var listkey []string = []string{}
-	var mapvalue map[string]*Type_var = map[string]*Type_var{}
-	for _, value := range listvar {
-		var keyn string = V_stringn_cast_string(
-			value.P_name)
-		if keyn != "" {
-			listkey = append(listkey, keyn)
-			mapvalue[keyn] = value
-		}
-	}
-	var output *Type_varmap = V_create_varmap()
-	output.P_listkey = listkey
-	output.P_mapvar = mapvalue
-	return output
-}
-
-// V_varlist_from_varmap
-func V_varlist_from_varmap(
-	value *Type_varmap) *Type_varlist {
-	var listvalue []*Type_var = []*Type_var{}
-	for _, keyn := range value.P_listkey {
-		var value *Type_var = V_get_keyn_varmap(
-			keyn,
-			value)
-		listvalue = append(listvalue, value)
-	}
-	var output *Type_varlist = V_varlist_from_listvar(
-		listvalue)
-	return output
-}
-
-// V_startup_boolean_from_booleann
-func V_startup_boolean_from_booleann() *Type_type {
-	var t_variable *Type_type = T_boolean_from_booleann
-	var e_variable = E_boolean_from_booleann
-	V_initialize_type(
-		e_variable)
-	V_type_t_startup(
-		t_variable,
-		"vx/core",
-		"boolean<-booleann",
-		"boolean<-booleann",
-		C_extends_func,
-		e_variable.P_any)
-	var type_generic *Type_generic = V_create_generic()
-	type_generic.P_func_funcn = V_func_from_type_boolean_from_booleann
-	t_variable.type_generic = type_generic
-	var output *Type_type = t_variable
-	return output
-}
-
 // V_startup_cast_funcn
 func V_startup_cast_funcn() *Type_type {
 	var t_variable *Type_type = T_cast_funcn
-	var e_variable = E_cast_funcn
+	var e_variable *Type_type = E_cast_funcn
 	V_initialize_type(
 		e_variable)
 	V_type_t_startup(
@@ -18333,8 +21183,17 @@ func V_startup_cast_funcn() *Type_type {
 		"vx/core",
 		"cast-funcn",
 		"cast-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-type",
+				T_type),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18350,7 +21209,7 @@ func V_startup_code_funcn() *Type_type {
 		"vx/core",
 		"code-funcn",
 		"code-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -18359,7 +21218,7 @@ func V_startup_code_funcn() *Type_type {
 // V_startup_copy_funcn
 func V_startup_copy_funcn() *Type_type {
 	var t_variable *Type_type = T_copy_funcn
-	var e_variable = E_copy_funcn
+	var e_variable *Type_type = E_copy_funcn
 	V_initialize_type(
 		e_variable)
 	V_type_t_startup(
@@ -18367,8 +21226,17 @@ func V_startup_copy_funcn() *Type_type {
 		"vx/core",
 		"copy-funcn",
 		"copy-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-type",
+				T_type),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18384,71 +21252,14 @@ func V_startup_count_funcn() *Type_type {
 		"vx/core",
 		"count-funcn",
 		"count-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
-	var output *Type_type = t_variable
-	return output
-}
-
-// V_func_from_type_boolean_from_booleann
-func V_func_from_type_boolean_from_booleann(
-	type_type *Type_type) *Type_func {
-	var t_variable *Type_type = T_boolean_from_booleann
-	var var_output_boolean = V_var_new_mutable_from_namen_type(
-		"output",
-		T_boolean)
-	var var_booleann = V_var_new_from_namen_type(
-		"booleann",
-		T_booleann)
-	var output *Type_func = V_func_new_from_type_return_varlist_value(
-		t_variable,
-		T_boolean,
-		V_varlist_from_listvar(
-			[]*Type_var{
-				var_booleann}),
-		A_anylist_from_listany(
-			[]*Type_any{
-				A_var_declare( // var output : Vx_Core.Type_boolean = Vx_Core.c_false
-					var_output_boolean,
-					E_any),
-				A_if_from_if_then( // if booleann {
-					var_booleann.P_any,
-					A_var_set( // output = Vx_Core.c_true
-						var_output_boolean,
-						C_true.P_any))}))
-	return output
-}
-
-// V_startup_func_funcn
-func V_startup_func_funcn() *Type_type {
-	var t_variable *Type_type = T_func_funcn
-	var e_variable = E_func_funcn
-	V_initialize_type(
-		e_variable)
-	V_type_t_startup(
-		t_variable,
-		"vx/core",
-		"func-funcn",
-		"func-funcn",
-		C_extends_func,
-		e_variable.P_any)
-	var output *Type_type = t_variable
-	return output
-}
-
-// V_startup_get_keyn_funcn
-func V_startup_get_keyn_funcn() *Type_type {
-	var t_variable *Type_type = T_get_keyn_funcn
-	var e_variable = E_get_keyn_funcn
-	V_initialize_type(
-		e_variable)
-	V_type_t_startup(
-		t_variable,
-		"vx/core",
-		"get-keyn-funcn",
-		"get-keyn-funcn",
-		C_extends_func,
-		e_variable.P_any)
+	t_variable.P_return_type = T_intn
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18456,7 +21267,7 @@ func V_startup_get_keyn_funcn() *Type_type {
 // V_startup_get_indexn_funcn
 func V_startup_get_indexn_funcn() *Type_type {
 	var t_variable *Type_type = T_get_indexn_funcn
-	var e_variable = E_get_indexn_funcn
+	var e_variable *Type_type = E_get_indexn_funcn
 	V_initialize_type(
 		e_variable)
 	V_type_t_startup(
@@ -18464,8 +21275,43 @@ func V_startup_get_indexn_funcn() *Type_type {
 		"vx/core",
 		"get-indexn-funcn",
 		"get-indexn-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"indexn",
+				T_intn),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_startup_get_keyn_funcn
+func V_startup_get_keyn_funcn() *Type_type {
+	var t_variable *Type_type = T_get_keyn_funcn
+	var e_variable *Type_type = E_get_keyn_funcn
+	V_initialize_type(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"get-keyn-funcn",
+		"get-keyn-funcn",
+		":func",
+		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"keyn",
+				T_stringn),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18473,7 +21319,7 @@ func V_startup_get_indexn_funcn() *Type_type {
 // V_startup_listany_funcn
 func V_startup_listany_funcn() *Type_type {
 	var t_variable *Type_type = T_listany_funcn
-	var e_variable = E_listany_funcn
+	var e_variable *Type_type = E_listany_funcn
 	V_initialize_type(
 		e_variable)
 	V_type_t_startup(
@@ -18481,8 +21327,14 @@ func V_startup_listany_funcn() *Type_type {
 		"vx/core",
 		"listany-funcn",
 		"listany-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = V_t_listany()
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18490,7 +21342,7 @@ func V_startup_listany_funcn() *Type_type {
 // V_startup_listkeyn_funcn
 func V_startup_listkeyn_funcn() *Type_type {
 	var t_variable *Type_type = T_listkeyn_funcn
-	var e_variable = E_listkeyn_funcn
+	var e_variable *Type_type = E_listkeyn_funcn
 	V_initialize_type(
 		e_variable)
 	V_type_t_startup(
@@ -18498,8 +21350,14 @@ func V_startup_listkeyn_funcn() *Type_type {
 		"vx/core",
 		"listkeyn-funcn",
 		"listkeyn-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = V_t_liststringn()
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18515,8 +21373,14 @@ func V_startup_mapany_funcn() *Type_type {
 		"vx/core",
 		"mapany-funcn",
 		"mapany-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = V_t_mapany()
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18532,14 +21396,20 @@ func V_startup_new_funcn() *Type_type {
 		"vx/core",
 		"new-funcn",
 		"new-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-anylist",
+				T_anylist)})
 	var output *Type_type = t_variable
 	return output
 }
 
-// V_startup_startup_run_funcn
-func V_startup_startup_run_funcn() *Type_type {
+// V_startup_run_funcn
+func V_startup_run_funcn() *Type_type {
 	var t_variable *Type_type = T_run_funcn
 	var e_variable = E_run_funcn
 	V_initialize_type(
@@ -18549,7 +21419,7 @@ func V_startup_startup_run_funcn() *Type_type {
 		"vx/core",
 		"run-funcn",
 		"run-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
 	var output *Type_type = t_variable
 	return output
@@ -18566,8 +21436,17 @@ func V_startup_set_anymap_funcn() *Type_type {
 		"vx/core",
 		"set-anymap-funcn",
 		"set-anymap-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-anymap",
+				T_anymap),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18583,8 +21462,20 @@ func V_startup_set_keyn_funcn() *Type_type {
 		"vx/core",
 		"set-keyn-funcn",
 		"set-keyn-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"keyn",
+				T_stringn),
+			V_var_new_public_from_namen_type(
+				"item-any",
+				T_any),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18600,8 +21491,20 @@ func V_startup_set_indexn_funcn() *Type_type {
 		"vx/core",
 		"set-indexn-funcn",
 		"set-indexn-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_return_type = T_any
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"indexn",
+				T_intn),
+			V_var_new_public_from_namen_type(
+				"item-any",
+				T_any),
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18609,7 +21512,7 @@ func V_startup_set_indexn_funcn() *Type_type {
 // V_startup_shutdown_funcn
 func V_startup_shutdown_funcn() *Type_type {
 	var t_variable *Type_type = T_shutdown_funcn
-	var e_variable = E_shutdown_funcn
+	var e_variable *Type_type = E_shutdown_funcn
 	V_initialize_type(
 		e_variable)
 	V_type_t_startup(
@@ -18617,8 +21520,35 @@ func V_startup_shutdown_funcn() *Type_type {
 		"vx/core",
 		"shutdown-funcn",
 		"shutdown-funcn",
-		C_extends_func,
+		":func",
 		e_variable.P_any)
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_startup_value_funcn
+func V_startup_value_funcn() *Type_type {
+	var t_variable *Type_type = T_value_funcn
+	var e_variable *Type_type = E_value_funcn
+	V_initialize_type(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"value-funcn",
+		"value-funcn",
+		":func",
+		e_variable.P_any)
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"type-any",
+				T_any)})
 	var output *Type_type = t_variable
 	return output
 }
@@ -18636,7 +21566,7 @@ func V_const_startup_true() *Type_any {
 	V_initialize_boolean(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	var type_const *Type_const = V_const_from_pkgnamen_namen_aliasn_any(
+	var type_const *Type_const = V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"true",
 		"true",
@@ -18652,85 +21582,21 @@ func V_const_startup_enum_new() *Type_any {
 	V_initialize_enum(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"enum-new",
 		"enum-new",
 		type_any)
-	var output *Type_any = c_variable.P_any
-	return output
-}
-
-func V_const_startup_extends_func() *Type_any {
-	var c_variable = C_extends_func
-	V_initialize_string(
-		c_variable)
-	var type_any *Type_any = c_variable.P_any
-	var type_const *Type_const = V_const_from_pkgnamen_namen_aliasn_any(
-		"vx/core",
-		"extends-func",
-		"extends-func",
-		type_any)
-	type_const.P_isempty = false
-	c_variable.P_stringn = "extends-func"
-	var output *Type_any = c_variable.P_any
-	return output
-}
-
-func V_const_startup_extends_list() *Type_any {
-	var c_variable = C_extends_list
-	V_initialize_string(
-		c_variable)
-	var type_any *Type_any = c_variable.P_any
-	var type_const *Type_const = V_const_from_pkgnamen_namen_aliasn_any(
-		"vx/core",
-		"extends-list",
-		"extends-list",
-		type_any)
-	type_const.P_isempty = false
-	c_variable.P_stringn = "extends-list"
-	var output *Type_any = c_variable.P_any
-	return output
-}
-
-func V_const_startup_extends_map() *Type_any {
-	var c_variable = C_extends_map
-	V_initialize_string(
-		c_variable)
-	var type_any *Type_any = c_variable.P_any
-	var type_const *Type_const = V_const_from_pkgnamen_namen_aliasn_any(
-		"vx/core",
-		"extends-map",
-		"extends-map",
-		type_any)
-	type_const.P_isempty = false
-	c_variable.P_stringn = "extends-map"
-	var output *Type_any = c_variable.P_any
-	return output
-}
-
-func V_const_startup_extends_struct() *Type_any {
-	var c_variable = C_extends_struct
-	V_initialize_string(
-		c_variable)
-	var type_any *Type_any = c_variable.P_any
-	var type_const *Type_const = V_const_from_pkgnamen_namen_aliasn_any(
-		"vx/core",
-		"extends-struct",
-		"extends-struct",
-		type_any)
-	type_const.P_isempty = false
-	c_variable.P_stringn = "extends-struct"
 	var output *Type_any = c_variable.P_any
 	return output
 }
 
 func V_const_startup_lang_c() *Type_any {
-	var c_variable = C_lang_c
+	var c_variable *Type_lang = C_lang_c
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-c",
 		"lang-c",
@@ -18745,11 +21611,11 @@ func V_const_startup_lang_c() *Type_any {
 }
 
 func V_const_startup_lang_cpp() *Type_any {
-	var c_variable = C_lang_cpp
+	var c_variable *Type_lang = C_lang_cpp
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-cpp",
 		"lang-cpp",
@@ -18764,11 +21630,11 @@ func V_const_startup_lang_cpp() *Type_any {
 }
 
 func V_const_startup_lang_csharp() *Type_any {
-	var c_variable = C_lang_csharp
+	var c_variable *Type_lang = C_lang_csharp
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-csharp",
 		"lang-csharp",
@@ -18783,11 +21649,11 @@ func V_const_startup_lang_csharp() *Type_any {
 }
 
 func V_const_startup_lang_go() *Type_any {
-	var c_variable = C_lang_go
+	var c_variable *Type_lang = C_lang_go
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-go",
 		"lang-go",
@@ -18802,11 +21668,11 @@ func V_const_startup_lang_go() *Type_any {
 }
 
 func V_const_startup_lang_java() *Type_any {
-	var c_variable = C_lang_java
+	var c_variable *Type_lang = C_lang_java
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-java",
 		"lang-java",
@@ -18821,11 +21687,11 @@ func V_const_startup_lang_java() *Type_any {
 }
 
 func V_const_startup_lang_js() *Type_any {
-	var c_variable = C_lang_js
+	var c_variable *Type_lang = C_lang_js
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-js",
 		"lang-js",
@@ -18840,11 +21706,11 @@ func V_const_startup_lang_js() *Type_any {
 }
 
 func V_const_startup_lang_kotlin() *Type_any {
-	var c_variable = C_lang_kotlin
+	var c_variable *Type_lang = C_lang_kotlin
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-kotlin",
 		"lang-kotlin",
@@ -18859,11 +21725,11 @@ func V_const_startup_lang_kotlin() *Type_any {
 }
 
 func V_const_startup_lang_py() *Type_any {
-	var c_variable = C_lang_py
+	var c_variable *Type_lang = C_lang_py
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-py",
 		"lang-py",
@@ -18876,11 +21742,11 @@ func V_const_startup_lang_py() *Type_any {
 }
 
 func V_const_startup_lang_rust() *Type_any {
-	var c_variable = C_lang_rust
+	var c_variable *Type_lang = C_lang_rust
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-rust",
 		"lang-rust",
@@ -18893,11 +21759,11 @@ func V_const_startup_lang_rust() *Type_any {
 }
 
 func V_const_startup_lang_swift() *Type_any {
-	var c_variable = C_lang_swift
+	var c_variable *Type_lang = C_lang_swift
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-swift",
 		"lang-swift",
@@ -18912,11 +21778,11 @@ func V_const_startup_lang_swift() *Type_any {
 }
 
 func V_const_startup_lang_ts() *Type_any {
-	var c_variable = C_lang_ts
+	var c_variable *Type_lang = C_lang_ts
 	V_initialize_lang(
 		c_variable)
 	var type_any *Type_any = c_variable.P_any
-	V_const_from_pkgnamen_namen_aliasn_any(
+	V_const_new_from_pkgnamen_namen_aliasn_any(
 		"vx/core",
 		"lang-ts",
 		"lang-ts",
@@ -18954,8 +21820,10 @@ var T_intn *Type_type = V_constructor_type()
 var T_lang *Type_type = V_constructor_type()
 var T_list *Type_type = V_constructor_type()
 var T_map *Type_type = V_constructor_type()
+var T_mixin *Type_type = V_constructor_type()
 var T_msg *Type_type = V_constructor_type()
 var T_msgblock *Type_type = V_constructor_type()
+var T_native *Type_type = V_constructor_type()
 var T_package *Type_type = V_constructor_type()
 var T_packagemap *Type_type = V_constructor_type()
 var T_project *Type_type = V_constructor_type()
@@ -18976,12 +21844,13 @@ var T_varlist *Type_type = V_constructor_type()
 var T_varmap *Type_type = V_constructor_type()
 var T_plus *Type_type = V_constructor_type()
 var T_minus *Type_type = V_constructor_type()
+var T_eq *Type_type = V_constructor_type()
 var T_eqeq *Type_type = V_constructor_type()
+var T_noteq *Type_type = V_constructor_type()
 var T_noteqeq *Type_type = V_constructor_type()
 var T_lt *Type_type = V_constructor_type()
 var T_le *Type_type = V_constructor_type()
 var T_gt *Type_type = V_constructor_type()
-var T_boolean_from_booleann *Type_type = V_constructor_type()
 var T_const_declare *Type_type = V_constructor_type()
 var T_copy *Type_type = V_constructor_type()
 var T_empty *Type_type = V_constructor_type()
@@ -18989,6 +21858,7 @@ var T_func_call *Type_type = V_constructor_type()
 var T_func_declare *Type_type = V_constructor_type()
 var T_global *Type_type = V_constructor_type()
 var T_if *Type_type = V_constructor_type()
+var T_is_empty *Type_type = V_constructor_type()
 var T_length_1 *Type_type = V_constructor_type()
 var T_log_stringn *Type_type = V_constructor_type()
 var T_new *Type_type = V_constructor_type()
@@ -19001,7 +21871,6 @@ var T_var_set *Type_type = V_constructor_type()
 var T_cast_funcn *Type_type = V_constructor_type()
 var T_code_funcn *Type_type = V_constructor_type()
 var T_copy_funcn *Type_type = V_constructor_type()
-var T_func_funcn *Type_type = V_constructor_type()
 var T_count_funcn *Type_type = V_constructor_type()
 var T_get_keyn_funcn *Type_type = V_constructor_type()
 var T_get_indexn_funcn *Type_type = V_constructor_type()
@@ -19014,7 +21883,7 @@ var T_set_anymap_funcn *Type_type = V_constructor_type()
 var T_set_keyn_funcn *Type_type = V_constructor_type()
 var T_set_indexn_funcn *Type_type = V_constructor_type()
 var T_shutdown_funcn *Type_type = V_constructor_type()
-var T_any_from_type_backref *Type_type = nil
+var T_value_funcn *Type_type = V_constructor_type()
 
 var E_any *Type_any = V_constructor_any()
 var E_anylist *Type_anylist = V_constructor_anylist()
@@ -19029,18 +21898,18 @@ var E_float *Type_float = V_constructor_float()
 var E_floatn *Type_floatn = V_constructor_floatn()
 var E_fn *Type_fn = V_constructor_fn()
 var E_for *Type_for = V_constructor_for()
-var E_func *Type_func = V_constructor_func()
 var E_generic *Type_generic = V_constructor_generic()
 var E_global *Type_global = V_constructor_global()
-var E_if *Type_if = V_constructor_if()
 var E_int *Type_int = V_constructor_int()
 var E_intn *Type_intn = V_constructor_intn()
 var E_lang *Type_lang = V_constructor_lang()
 var E_length_1 *Type_length_1 = V_constructor_length_1()
 var E_list *Type_list = V_constructor_list()
 var E_map *Type_map = V_constructor_map()
+var E_mixin *Type_mixin = V_constructor_mixin()
 var E_msg *Type_msg = V_constructor_msg()
 var E_msgblock *Type_msgblock = V_constructor_msgblock()
+var E_native *Type_native = V_constructor_native()
 var E_package *Type_package = V_constructor_package()
 var E_packagemap *Type_packagemap = V_constructor_packagemap()
 var E_project *Type_project = V_constructor_project()
@@ -19061,16 +21930,19 @@ var E_varlist *Type_varlist = V_constructor_varlist()
 var E_varmap *Type_varmap = V_constructor_varmap()
 var E_plus *Type_plus = V_constructor_plus()
 var E_minus *Type_minus = V_constructor_minus()
+var E_eq *Type_eq = V_constructor_eq()
 var E_eqeq *Type_eqeq = V_constructor_eqeq()
+var E_noteq *Type_noteq = V_constructor_noteq()
 var E_noteqeq *Type_noteqeq = V_constructor_noteqeq()
 var E_lt *Type_lt = V_constructor_lt()
 var E_le *Type_le = V_constructor_le()
 var E_gt *Type_gt = V_constructor_gt()
-var E_boolean_from_booleann *Type_type = V_constructor_type()
 var E_const_declare *Type_const_declare = V_constructor_const_declare()
 var E_copy *Type_copy = V_constructor_copy()
 var E_func_call *Type_func_call = V_constructor_func_call()
 var E_func_declare *Type_func_declare = V_constructor_func_declare()
+var E_if *Type_if = V_constructor_if()
+var E_is_empty *Type_is_empty = V_constructor_is_empty()
 var E_log_stringn *Type_log_stringn = V_constructor_log_stringn()
 var E_new *Type_new = V_constructor_new()
 var E_package_declare *Type_package_declare = V_constructor_package_declare()
@@ -19083,7 +21955,6 @@ var E_cast_funcn *Type_type = V_constructor_type()
 var E_code_funcn *Type_type = V_constructor_type()
 var E_copy_funcn *Type_type = V_constructor_type()
 var E_count_funcn *Type_type = V_constructor_type()
-var E_func_funcn *Type_type = V_constructor_type()
 var E_get_keyn_funcn *Type_type = V_constructor_type()
 var E_get_indexn_funcn *Type_type = V_constructor_type()
 var E_listany_funcn *Type_type = V_constructor_type()
@@ -19095,13 +21966,10 @@ var E_set_anymap_funcn *Type_type = V_constructor_type()
 var E_set_keyn_funcn *Type_type = V_constructor_type()
 var E_set_indexn_funcn *Type_type = V_constructor_type()
 var E_shutdown_funcn *Type_type = V_constructor_type()
+var E_value_funcn *Type_type = V_constructor_type()
 
 var C_false *Type_boolean = V_constructor_boolean()
 var C_true *Type_boolean = V_constructor_boolean()
-var C_extends_func *Type_string = V_constructor_string()
-var C_extends_list *Type_string = V_constructor_string()
-var C_extends_map *Type_string = V_constructor_string()
-var C_extends_struct *Type_string = V_constructor_string()
 var C_lang_c *Type_lang = V_constructor_lang()
 var C_lang_cpp *Type_lang = V_constructor_lang()
 var C_lang_csharp *Type_lang = V_constructor_lang()
@@ -19147,9 +22015,6 @@ var isregistered bool = V_global_register_from_pathn_listtype_listconst(
 		V_startup_float(),
 		V_startup_floatn(),
 		V_startup_fn(),
-		V_startup_func(),
-		V_startup_func_call(),
-		V_startup_func_declare(),
 		V_startup_generic(),
 		V_startup_int(),
 		V_startup_intn(),
@@ -19157,8 +22022,10 @@ var isregistered bool = V_global_register_from_pathn_listtype_listconst(
 		V_startup_length_1(),
 		V_startup_list(),
 		V_startup_map(),
+		V_startup_mixin(),
 		V_startup_msg(),
 		V_startup_msgblock(),
+		V_startup_native(),
 		V_startup_package(),
 		V_startup_packagemap(),
 		V_startup_project(),
@@ -19178,24 +22045,27 @@ var isregistered bool = V_global_register_from_pathn_listtype_listconst(
 		V_startup_varmap(),
 		V_startup_plus(),
 		V_startup_minus(),
+		V_startup_eq(),
 		V_startup_eqeq(),
+		V_startup_noteq(),
 		V_startup_noteqeq(),
 		V_startup_lt(),
 		V_startup_le(),
 		V_startup_gt(),
-		V_startup_boolean_from_booleann(),
 		V_startup_const_declare(),
 		V_startup_copy(),
+		V_startup_func_call(),
+		V_startup_func_declare(),
 		V_startup_log_stringn(),
 		V_startup_new(),
 		V_startup_cast_funcn(),
 		V_startup_code_funcn(),
 		V_startup_copy_funcn(),
 		V_startup_for(),
-		V_startup_func_funcn(),
 		V_startup_get_keyn_funcn(),
 		V_startup_get_indexn_funcn(),
 		V_startup_if(),
+		V_startup_is_empty(),
 		V_startup_package_declare(),
 		V_startup_switch(),
 		V_startup_type_declare(),
@@ -19208,19 +22078,16 @@ var isregistered bool = V_global_register_from_pathn_listtype_listconst(
 		V_startup_listkeyn_funcn(),
 		V_startup_mapany_funcn(),
 		V_startup_new_funcn(),
-		V_startup_startup_run_funcn(),
+		V_startup_run_funcn(),
 		V_startup_set_anymap_funcn(),
 		V_startup_set_indexn_funcn(),
 		V_startup_set_keyn_funcn(),
-		V_startup_shutdown_funcn()},
+		V_startup_shutdown_funcn(),
+		V_startup_value_funcn()},
 	[]*Type_any{
 		V_const_startup_false(),
 		V_const_startup_true(),
 		V_const_startup_enum_new(),
-		V_const_startup_extends_func(),
-		V_const_startup_extends_list(),
-		V_const_startup_extends_map(),
-		V_const_startup_extends_struct(),
 		V_const_startup_lang_c(),
 		V_const_startup_lang_cpp(),
 		V_const_startup_lang_csharp(),

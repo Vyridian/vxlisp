@@ -1,35 +1,40 @@
 
   // (type any)
-  public class Type_any {
+  public class Type_any : Equatable {
     var backref : AnyObject?
-    var refcount : Int
+    var refcount : Int = 0
+    var p_mixin : Vx_Core.Type_mixin!
     var p_type : Vx_Core.Type_type!
-    var p_const : Vx_Core.Type_const!
-    var p_msgblock : Vx_Core.Type_msgblock!
-    var p_delta : Vx_Core.Type_delta!
-    var p_isrun : Bool
     public init() {}
+    public static func == (value1 : Type_any, value2 : Type_any) -> Bool {
+      return value1 === value2
+    }
   }
 
   // (type boolean)
-  public class Type_boolean {
+  public class Type_boolean : Equatable {
     var p_any : Vx_Core.Type_any!
-    var p_booleann : Bool
+    var p_booleann : Bool = false
     public init() {}
+    public static func == (value1 : Type_boolean, value2 : Type_boolean) -> Bool {
+      return value1 === value2
+    }
   }
 
   // (type float)
-  public class Type_float {
+  public class Type_float : Equatable {
     var p_any : Vx_Core.Type_any!
-    var p_floatn : Float
+    var p_floatn : Float = 0.0
     public init() {}
+    public static func == (value1 : Type_float, value2 : Type_float) -> Bool {
+      return value1 === value2
+    }
   }
 
   typealias Type_cast_funcn = (Vx_Core.Type_type, Vx_Core.Type_any) -> Vx_Core.Type_any
   typealias Type_code_funcn = (Vx_Core.Type_scope, Int, String, Vx_Core.Type_any) -> String
   typealias Type_copy_funcn = (Vx_Core.Type_anylist, Vx_Core.Type_any) -> Vx_Core.Type_any
   typealias Type_count_funcn = (Vx_Core.Type_any) -> Int
-  typealias Type_func_funcn = (Vx_Core.Type_type) -> Vx_Core.Type_func
   typealias Type_get_keyn_funcn = (String, Vx_Core.Type_any) -> Vx_Core.Type_any
   typealias Type_get_indexn_funcn = (Int, Vx_Core.Type_any) -> Vx_Core.Type_any
   typealias Type_listany_funcn = (Vx_Core.Type_any) -> [Vx_Core.Type_any]
@@ -40,60 +45,74 @@
   typealias Type_set_anymap_funcn = (Vx_Core.Type_anymap, Vx_Core.Type_any) -> Vx_Core.Type_any
   typealias Type_set_keyn_funcn = (String, Vx_Core.Type_any, Vx_Core.Type_any) -> Vx_Core.Type_any
   typealias Type_set_indexn_funcn = (Int, Vx_Core.Type_any, Vx_Core.Type_any) -> Vx_Core.Type_any
-  typealias Type_shutdown_funcn = (Vx_Core.Type_any)
+  typealias Type_shutdown_funcn = (Vx_Core.Type_any) -> Void
+  typealias Type_value_funcn = (Vx_Core.Type_scope, Vx_Core.Type_type) -> Vx_Core.Type_any
 
   // (type generic)
-  public class Type_generic {
+  public class Type_generic : Equatable {
     var p_any : Vx_Core.Type_any!
-    var p_cast_funcn : Vx_Core.Type_cast_funcn
-    var p_code_funcn : Vx_Core.Type_code_funcn
-    var p_copy_funcn : Vx_Core.Type_copy_funcn
-    var p_count_funcn : Vx_Core.Type_count_funcn
-    var p_func_funcn : Vx_Core.Type_func_funcn
-    var p_get_keyn_funcn : Vx_Core.Type_get_keyn_funcn
-    var p_get_indexn_funcn : Vx_Core.Type_get_indexn_funcn
-    var p_listany_funcn : Vx_Core.Type_listany_funcn
-    var p_listkey_funcn : Vx_Core.Type_listkey_funcn
-    var p_mapany_funcn : Vx_Core.Type_mapany_funcn
-    var p_new_funcn : Vx_Core.Type_new_funcn
-    var p_run_funcn : Vx_Core.Type_run_funcn
-    var p_set_anymap_funcn : Vx_Core.Type_set_anymap_funcn
-    var p_set_keyn_funcn : Vx_Core.Type_set_keyn_funcn
-    var p_set_indexn_funcn : Vx_Core.Type_set_indexn_funcn
-    var p_shutdown_funcn : Vx_Core.Type_shutdown_funcn
+    var p_cast_funcn : Vx_Core.Type_cast_funcn!
+    var p_code_funcn : Vx_Core.Type_code_funcn!
+    var p_copy_funcn : Vx_Core.Type_copy_funcn!
+    var p_count_funcn : Vx_Core.Type_count_funcn!
+    var p_get_keyn_funcn : Vx_Core.Type_get_keyn_funcn!
+    var p_get_indexn_funcn : Vx_Core.Type_get_indexn_funcn!
+    var p_listany_funcn : Vx_Core.Type_listany_funcn!
+    var p_listkey_funcn : Vx_Core.Type_listkey_funcn!
+    var p_mapany_funcn : Vx_Core.Type_mapany_funcn!
+    var p_new_funcn : Vx_Core.Type_new_funcn!
+    var p_run_funcn : Vx_Core.Type_run_funcn!
+    var p_set_anymap_funcn : Vx_Core.Type_set_anymap_funcn!
+    var p_set_keyn_funcn : Vx_Core.Type_set_keyn_funcn!
+    var p_set_indexn_funcn : Vx_Core.Type_set_indexn_funcn!
+    var p_shutdown_funcn : Vx_Core.Type_shutdown_funcn!
+    var p_value_funcn : Vx_Core.Type_value_funcn!
     public init() {}
+    public static func == (value1 : Type_generic, value2 : Type_generic) -> Bool {
+      return value1 === value2
+    }
   }
 
   // (type int)
-  public class Type_int {
+  public class Type_int : Equatable {
     var p_any : Vx_Core.Type_any!
-    var p_intn : Int
+    var p_intn : Int = 0
     public init() {}
+    public static func == (value1 : Type_int, value2 : Type_int) -> Bool {
+      return value1 === value2
+    }
   }
 
   // (type string)
-  public class Type_string {
+  public class Type_string : Equatable {
     var p_any : Vx_Core.Type_any!
-    var p_stringn : String
+    var p_stringn : String = ""
     public init() {}
+    public static func == (value1 : Type_string, value2 : Type_string) -> Bool {
+      return value1 === value2
+    }
   }
 
   // (type type)
-  public class Type_type {
+  public class Type_type : Equatable {
     var p_any : Vx_Core.Type_any!
     var type_generic : Vx_Core.Type_generic!
-    var p_path : String
-    var p_pkgname : String
-    var p_name : String
-    var p_alias : String
-    var p_idx : Int
-    var p_extends : Vx_Core.Type_string!
+    var p_path : String = ""
+    var p_pkgname : String = ""
+    var p_name : String = ""
+    var p_alias : String = ""
+    var p_idx : Int = 0
+    var p_extends : String = ""
     var p_empty : Vx_Core.Type_any!
     var p_propertymap : Vx_Core.Type_varmap!
     var p_container : Vx_Core.Type_type!
     var p_allowtypes : Vx_Core.Type_typelist!
-    var p_func : Vx_Core.Type_func!
-    var p_isnative : Bool
-    var p_prefix : String
+    var p_return_type : Vx_Core.Type_type!
+    var p_value : Vx_Core.Type_any!
+    var p_isnative : Bool = false
+    var p_prefix : String = ""
     public init() {}
+    public static func == (value1 : Type_type, value2 : Type_type) -> Bool {
+      return value1 === value2
+    }
   }

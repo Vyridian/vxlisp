@@ -1,0 +1,333 @@
+
+  // (type var)
+  public class Type_var : Equatable {
+    var p_any : Vx_Core.Type_any!
+    var p_pkgname : Vx_Core.Type_string!
+    var p_name : Vx_Core.Type_string!
+    var p_type : Vx_Core.Type_type!
+    var p_value : Vx_Core.Type_any!
+    var p_mutable : Vx_Core.Type_boolean!
+    var p_nullable : Vx_Core.Type_boolean!
+    var p_private : Vx_Core.Type_boolean!
+    var p_public : Vx_Core.Type_boolean!
+    var p_static : Vx_Core.Type_boolean!
+    public init() {}
+    public static func == (value1 : Type_var, value2 : Type_var) -> Bool {
+      return value1 === value2
+    }
+  }
+
+  // v_constructor_var
+  public static func v_constructor_var(
+  ) -> Vx_Core.Type_var {
+    Vx_Core.v_global_countup()
+    let output : Vx_Core.Type_var = Vx_Core.Type_var()
+    return output
+  }
+
+  // v_create_var
+  public static func v_create_var(
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = Vx_Core.v_constructor_var()
+    Vx_Core.v_initialize_var(
+      output)
+    return output
+  }
+
+  // v_initialize_var
+  public static func v_initialize_var(
+    _ value : Vx_Core.Type_var
+  ) {
+    value.p_any = Vx_Core.v_any_from_type_backref(
+      Vx_Core.t_var,
+      value)
+    value.p_pkgname = Vx_Core.e_string
+    value.p_name = Vx_Core.e_string
+    value.p_type = Vx_Core.e_type
+    value.p_value = Vx_Core.e_any
+    value.p_mutable = Vx_Core.c_false
+    value.p_nullable = Vx_Core.c_false
+    value.p_private = Vx_Core.c_false
+    value.p_public = Vx_Core.c_false
+    value.p_static = Vx_Core.c_false
+  }
+
+  // v_release_var
+  public static func v_release_var(
+    _ value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_var {
+    if value !== Vx_Core.e_var {
+      Vx_Core.v_release_any(
+        value.p_any)
+    }
+    let output : Vx_Core.Type_var = Vx_Core.e_var
+    return output
+  }
+
+  // v_replace_var
+  public static func v_replace_var(
+    _ old_value : Vx_Core.Type_var,
+    _ new_value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = new_value
+    if new_value !== old_value {
+      Vx_Core.v_release_var(
+        old_value)
+      Vx_Core.v_reserve_var(
+        new_value)
+    }
+    return output
+  }
+
+  // v_reserve_var
+  public static func v_reserve_var(
+    _ value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_var {
+    Vx_Core.v_reserve_any(
+      value.p_any)
+    let output : Vx_Core.Type_var = value
+    return output
+  }
+
+  // v_shutdown_var
+  public static func v_shutdown_var(
+    _ value : Vx_Core.Type_var
+  ) {
+    value.p_pkgname = Vx_Core.v_release_string(
+      value.p_pkgname)
+    value.p_name = Vx_Core.v_release_string(
+      value.p_name)
+    value.p_type = Vx_Core.e_type
+    value.p_value = Vx_Core.v_release_any(
+      value.p_value)
+    value.p_mutable = Vx_Core.v_release_boolean(
+      value.p_mutable)
+    value.p_nullable = Vx_Core.v_release_boolean(
+      value.p_nullable)
+    value.p_private = Vx_Core.v_release_boolean(
+      value.p_private)
+    value.p_public = Vx_Core.v_release_boolean(
+      value.p_public)
+    value.p_static = Vx_Core.v_release_boolean(
+      value.p_static)
+    Vx_Core.v_shutdown_any(
+      value.p_any)
+    Vx_Core.v_global_countdown()
+  }
+
+  // v_startup_var
+  public static func v_startup_var(
+  ) -> Vx_Core.Type_type {
+    var t_variable : Vx_Core.Type_type = Vx_Core.t_var
+    var e_variable : Vx_Core.Type_var = Vx_Core.e_var
+    Vx_Core.v_initialize_var(
+      e_variable)
+    Vx_Core.v_type_t_startup(
+      t_variable,
+      "vx/core",
+      "var",
+      "var",
+      ":struct",
+      e_variable.p_any)
+    t_variable.p_propertymap = Vx_Core.v_varmap_from_listvar(
+      [
+        Vx_Core.v_var_new_public_from_namen_type(
+          "pkgname",
+          Vx_Core.t_string),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "name",
+          Vx_Core.t_string),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "type",
+          Vx_Core.t_type),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "value",
+          Vx_Core.t_any),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "mutable",
+          Vx_Core.t_boolean),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "nullable",
+          Vx_Core.t_boolean),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "private",
+          Vx_Core.t_boolean),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "public",
+          Vx_Core.t_boolean),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "static",
+          Vx_Core.t_boolean)
+      ])
+    var type_generic : Vx_Core.Type_generic = Vx_Core.v_create_generic()
+    type_generic.p_copy_funcn = Vx_Core.a_copy_var
+    type_generic.p_new_funcn = Vx_Core.a_new_var
+    type_generic.p_get_keyn_funcn = Vx_Core.a_get_keyn_var
+    type_generic.p_mapany_funcn = Vx_Core.a_mapany_var
+    t_variable.type_generic = type_generic
+    let output : Vx_Core.Type_type = t_variable
+    return output
+  }
+
+  // v_cast_var
+  public static func v_cast_var(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = Vx_Core.e_var
+    if type_any.p_type === Vx_Core.t_var {
+      output = unsafeBitCast(type_any.backref, to: Vx_Core.Type_var.self)
+    }
+    return output
+  }
+
+  // a_cast_var
+  public static func a_cast_var(
+    _ value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_any {
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_clone_var
+  public static func v_clone_var(
+    _ value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = Vx_Core.v_create_var()
+    return output
+  }
+
+  // v_copy_var
+  public static func v_copy_var(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_var {
+    let output : Vx_Core.Type_var = Vx_Core.e_var
+    return output
+  }
+
+  // a_copy_var
+  public static func a_copy_var(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_var = Vx_Core.v_cast_var(
+      type_any)
+    let copy_value : Vx_Core.Type_var = Vx_Core.v_copy_var(
+      type_anylist,
+      value)
+    let output : Vx_Core.Type_any = copy_value.p_any
+    return output
+  }
+
+  // v_new_var
+  public static func v_new_var(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_var {
+    let output : Vx_Core.Type_var = Vx_Core.v_copy_var(
+      type_anylist,
+      Vx_Core.e_var)
+    return output
+  }
+
+  // a_new_var
+  public static func a_new_var(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_var = Vx_Core.v_new_var(
+      type_anylist)
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_get_keyn_var
+  public static func v_get_keyn_var(
+    _ keyn : String,
+    _ value : Vx_Core.Type_var
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    switch keyn {
+    case "pkgname":
+      output = Vx_Core.a_cast_string(
+        value.p_pkgname)
+    case "name":
+      output = Vx_Core.a_cast_string(
+        value.p_name)
+    case "type":
+      output = Vx_Core.a_cast_type(
+        value.p_type)
+    case "value":
+      output = value.p_value
+    case "mutable":
+      output = Vx_Core.a_cast_boolean(
+        value.p_mutable)
+    case "nullable":
+      output = Vx_Core.a_cast_boolean(
+        value.p_nullable)
+    case "private":
+      output = Vx_Core.a_cast_boolean(
+        value.p_private)
+    case "public":
+      output = Vx_Core.a_cast_boolean(
+        value.p_public)
+    case "static":
+      output = Vx_Core.a_cast_boolean(
+        value.p_static)
+    default:
+      break
+    }
+    return output
+  }
+
+  // a_get_keyn_var
+  public static func a_get_keyn_var(
+    _ keyn : String,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_var = Vx_Core.v_cast_var(
+      type_any)
+    let output : Vx_Core.Type_any = Vx_Core.v_get_keyn_var(
+      keyn,
+      value)
+    return output
+  }
+
+  // v_mapany_var
+  public static func v_mapany_var(
+    _ value : Vx_Core.Type_var
+  ) -> [String:Vx_Core.Type_any] {
+    var output : [String:Vx_Core.Type_any] = [:]
+    let listkey : [String] = Vx_Core.a_listkey_any(
+      value.p_any)
+    for keyn in listkey {
+      let item_value : Vx_Core.Type_any = Vx_Core.v_get_keyn_var(
+        keyn,
+        value)
+      if item_value !== Vx_Core.e_any {
+        output[keyn] = item_value
+      }
+    }
+    return output
+  }
+
+  // a_mapany_var
+  public static func a_mapany_var(
+    _ type_any : Vx_Core.Type_any
+  ) -> [String:Vx_Core.Type_any] {
+    let value : Vx_Core.Type_var = Vx_Core.v_cast_var(
+      type_any)
+    let output : [String:Vx_Core.Type_any] = Vx_Core.v_mapany_var(
+      value)
+    return output
+  }
+
+  // f_var
+  public static func f_var(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_var {
+    let output : Vx_Core.Type_var = Vx_Core.v_new_var(
+      type_anylist)
+    return output
+  }
+
+  public static let t_var : Vx_Core.Type_type = Vx_Core.v_constructor_type()
+  public static let e_var : Vx_Core.Type_var = Vx_Core.v_constructor_var()

@@ -27,7 +27,7 @@ func Test_stringn_display_from_any(
 	var type_packagemap *Type_packagemap = V_packagemap_from_listpackage(
 		[]*Type_package{
 			type_package})
-	var type_project *Type_project = V_project_create()
+	var type_project *Type_project = V_create_project()
 	type_project.P_packagemap = type_packagemap
 	var listany []*Type_any = []*Type_any{
 		T_any.P_any,
@@ -65,11 +65,7 @@ func Test_stringn_display_from_any(
 		A_cast_var(
 			V_var_new_from_namen_type(
 				"myvar",
-				T_string)),
-		A_func_from_type(
-			T_boolean_from_booleann),
-		A_func_declare(
-			T_boolean_from_booleann)}
+				T_string))}
 	var actualn = ""
 	for _, type_any := range listany {
 		var type_type = V_type_from_any(type_any)
@@ -134,43 +130,6 @@ func Test_const_declare_false(
 		t,
 		path,
 		mapactualn)
-}
-
-func Test_func_declare_v(
-	t *testing.T) {
-	var path string = "func-declare-v"
-	var listlang = []*Type_lang{
-		C_lang_go,
-		C_lang_swift}
-	var type_package *Type_package = V_create_package()
-	type_package.P_path = "vx/core"
-	var type_scope *Type_scope = V_create_scope()
-	type_scope.P_package = type_package
-	var actualn string = ""
-	var index int = 0
-	for _, type_lang := range listlang {
-		type_scope.P_lang = type_lang
-		switch type_lang {
-		case C_lang_go:
-			index = 0
-		default:
-			index = 1
-		}
-		var type_any = A_func_declare(
-			T_boolean_from_booleann)
-		actualn += "" +
-			"\n// :" + V_namen_from_lang(
-			type_lang) +
-			V_code_any(
-				type_scope,
-				index,
-				"",
-				type_any)
-	}
-	V_test_from_file(
-		t,
-		path,
-		actualn)
 }
 
 func Test_if_from_type_if_then(
@@ -440,7 +399,7 @@ func Test_var_declare(
 	var default_any_var = V_var_new_mutable_from_namen_type(
 		"default_any",
 		T_any)
-	var nullable_any_var = V_var_new_nullable_from_namen_type(
+	var nullable_any_var = V_var_new_mutable_nullable_from_namen_type(
 		"nullable_any",
 		T_any)
 	var listany []*Type_any = []*Type_any{
@@ -455,7 +414,7 @@ func Test_var_declare(
 			E_any),
 		A_var_declare(
 			nullable_any_var,
-			E_any)}
+			E_type.P_any)}
 	var actualn = ""
 	for _, type_lang := range listlang {
 		type_scope.P_lang = type_lang
@@ -484,6 +443,28 @@ func Test_type_declare_any(
 		mapactualn)
 }
 
+func Test_type_declare_generic(
+	t *testing.T) {
+	var path string = "type-declare-generic"
+	var mapactualn map[string]string = A_type_declare_x(
+		T_generic)
+	V_test_file_from_testnamen_mapactualn(
+		t,
+		path,
+		mapactualn)
+}
+
+func Test_type_declare_global(
+	t *testing.T) {
+	var path string = "type-declare-global"
+	var mapactualn map[string]string = A_type_declare_x(
+		T_global)
+	V_test_file_from_testnamen_mapactualn(
+		t,
+		path,
+		mapactualn)
+}
+
 func Test_type_declare_string(
 	t *testing.T) {
 	var path string = "type-declare-string"
@@ -500,6 +481,39 @@ func Test_type_declare_type(
 	var path string = "type-declare-type"
 	var mapactualn map[string]string = A_type_declare_x(
 		T_type)
+	V_test_file_from_testnamen_mapactualn(
+		t,
+		path,
+		mapactualn)
+}
+
+func Test_type_declare_var(
+	t *testing.T) {
+	var path string = "type-declare-var"
+	var mapactualn map[string]string = A_type_declare_x(
+		T_var)
+	V_test_file_from_testnamen_mapactualn(
+		t,
+		path,
+		mapactualn)
+}
+
+func Test_type_declare_varlist(
+	t *testing.T) {
+	var path string = "type-declare-varlist"
+	var mapactualn map[string]string = A_type_declare_x(
+		T_varlist)
+	V_test_file_from_testnamen_mapactualn(
+		t,
+		path,
+		mapactualn)
+}
+
+func Test_type_declare_varmap(
+	t *testing.T) {
+	var path string = "type-declare-varmap"
+	var mapactualn map[string]string = A_type_declare_x(
+		T_varmap)
 	V_test_file_from_testnamen_mapactualn(
 		t,
 		path,

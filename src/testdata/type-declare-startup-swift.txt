@@ -11,7 +11,7 @@
       "vx/core",
       "any",
       "any",
-      Vx_Core.e_string,
+      "",
       e_variable)
     t_variable.p_propertymap = Vx_Core.v_varmap_from_listvar(
       [
@@ -22,20 +22,11 @@
           "refcount",
           Vx_Core.t_intn),
         Vx_Core.v_var_new_public_from_namen_type(
+          "mixin",
+          Vx_Core.t_mixin),
+        Vx_Core.v_var_new_public_from_namen_type(
           "type",
-          Vx_Core.t_type),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "const",
-          Vx_Core.t_const),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "msgblock",
-          Vx_Core.t_msgblock),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "delta",
-          Vx_Core.t_delta),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "isrun",
-          Vx_Core.t_booleann)
+          Vx_Core.t_type)
       ])
     let output : Vx_Core.Type_type = t_variable
     return output

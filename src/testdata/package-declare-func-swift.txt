@@ -1,4 +1,27 @@
 
+  // v_any_from_type_backref
+  public static func v_any_from_type_backref(
+    _ type_type : Vx_Core.Type_type,
+    _ backref : AnyObject
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.v_create_any()
+    output.p_type = type_type
+    output.backref = backref
+    return output
+  }
+
+  // v_anylist_from_listany
+  public static func v_anylist_from_listany(
+    _ listany : [Vx_Core.Type_any]
+  ) -> Vx_Core.Type_anylist {
+    var output : Vx_Core.Type_anylist = Vx_Core.e_anylist
+    if listany.count > 0 {
+      output = Vx_Core.v_create_anylist()
+      output.p_listany = listany
+    }
+    return output
+  }
+
   // v_anymap_from_listkey_listany
   public static func v_anymap_from_listkey_listany(
     _ listkey : [String],
@@ -31,16 +54,81 @@
     return output
   }
 
+  // v_boolean_cast_booleann
+  public static func v_boolean_cast_booleann(
+    _ value : Bool
+  ) -> Vx_Core.Type_boolean {
+    var output : Vx_Core.Type_boolean = Vx_Core.c_false
+    if value {
+      output = Vx_Core.c_true
+    }
+    return output
+  }
+
+  // a_cast_any
+  public static func a_cast_any(
+    _ type_type : Vx_Core.Type_type,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_type(
+      type_type)
+    let output : Vx_Core.Type_any = Vx_Core.v_cast_from_generic(
+      type_type,
+      type_any,
+      type_generic)
+    return output
+  }
+
+  // v_cast_from_generic
+  public static func v_cast_from_generic(
+    _ type_type : Vx_Core.Type_type,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_cast_funcn? = type_generic.p_cast_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_type,
+        type_any)
+    }
+    return output
+  }
+
   // v_const_from_any
   public static func v_const_from_any(
     _ type_any : Vx_Core.Type_any
   ) -> Vx_Core.Type_const {
-    let output : Vx_Core.Type_const = type_any.p_const
+    let type_mixin : Vx_Core.Type_mixin = Vx_Core.v_mixin_from_any(
+      type_any)
+    let output : Vx_Core.Type_const = type_mixin.p_const
     return output
   }
 
-  // v_const_from_pkgnamen_namen_aliasn_any
-  public static func v_const_from_pkgnamen_namen_aliasn_any(
+  // v_const_new_empty
+  public static func v_const_new_empty(
+    _ type_type : Vx_Core.Type_type
+  ) -> Vx_Core.Type_const {
+    var output : Vx_Core.Type_const = Vx_Core.v_create_const()
+    switch type_type {
+    case Vx_Core.t_boolean:
+      output.p_name = "false"
+      output.p_alias = "false"
+    default:
+      output.p_name = type_type.p_name
+      output.p_alias = type_type.p_alias
+    }
+    output.p_pkgname = type_type.p_pkgname
+    output.p_type = type_type
+    output.p_path = output.p_pkgname +
+      "/" +
+      output.p_name
+    output.p_isempty = true
+    return output
+  }
+
+  // v_const_new_from_pkgnamen_namen_aliasn_any
+  public static func v_const_new_from_pkgnamen_namen_aliasn_any(
     _ pkgnamen : String,
     _ namen : String,
     _ aliasn : String,
@@ -58,7 +146,88 @@
     output.p_name = namen
     output.p_alias = aliasn
     output.p_type = type_any.p_type
-    type_any.p_const = output
+    type_any.p_mixin = Vx_Core.v_mixin_new_from_const(
+      output)
+    return output
+  }
+
+  // v_const_new_from_type
+  public static func v_const_new_from_type(
+    _ type_type : Vx_Core.Type_type
+  ) -> Vx_Core.Type_const {
+    var output : Vx_Core.Type_const = Vx_Core.v_create_const()
+    output.p_path = type_type.p_path
+    output.p_pkgname = type_type.p_pkgname
+    output.p_name = type_type.p_name
+    output.p_alias = type_type.p_alias
+    output.p_type = type_type
+    output.p_istype = true
+    return output
+  }
+
+  // v_constmap_from_listconst
+  public static func v_constmap_from_listconst(
+    _ listconst : [Vx_Core.Type_const]
+  ) -> Vx_Core.Type_constmap {
+    var listkey : [String] = []
+    var mapvalue : [String:Vx_Core.Type_const] = [:]
+    for value in listconst {
+      let keyn : String = value.p_path
+      if keyn != "" {
+        listkey.append(keyn)
+        mapvalue[keyn] = value
+      }
+    }
+    var output : Vx_Core.Type_constmap = Vx_Core.e_constmap
+    if listkey.count > 0 {
+      output = Vx_Core.v_create_constmap()
+      output.p_listkey = listkey
+      output.p_mapconst = mapvalue
+    }
+    return output
+  }
+
+  // v_copy_from_generic
+  public static func v_copy_from_generic(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_copy_funcn? = type_generic.p_copy_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_anylist,
+        type_any)
+    }
+    return output
+  }
+
+  // v_count_from_generic
+  public static func v_count_from_generic(
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Int {
+    var output : Int = 0
+    let call_funcn : Vx_Core.Type_count_funcn? = type_generic.p_count_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_any)
+    } else {
+      let type_type : Vx_Core.Type_type = type_any.p_type
+      switch type_type.p_extends {
+      case ":list":
+        let listany : [Vx_Core.Type_any] = Vx_Core.a_listany_any(
+          type_any)
+        output = listany.count
+      case ":map", ":struct", ":func":
+        let listkey : [String] = Vx_Core.a_listkey_any(
+          type_any)
+        output = listkey.count
+      default:
+        break
+      }
+    }
     return output
   }
 
@@ -77,6 +246,78 @@
     let type_type : Vx_Core.Type_type = type_any.p_type
     let output : Vx_Core.Type_any = type_type.p_empty
     return output
+  }
+
+  // v_generic_from_any
+  public static func v_generic_from_any(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_generic {
+    let type_type : Vx_Core.Type_type = Vx_Core.v_type_from_any(
+      type_any)
+    let output : Vx_Core.Type_generic = Vx_Core.v_generic_from_type(
+      type_type)
+    return output
+  }
+
+  // v_generic_from_type
+  public static func v_generic_from_type(
+    _ type_type : Vx_Core.Type_type
+  ) -> Vx_Core.Type_generic {
+    let output : Vx_Core.Type_generic = type_type.type_generic
+    return output
+  }
+
+  // v_get_indexn_from_generic
+  public static func v_get_indexn_from_generic(
+    _ indexn : Int,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_get_indexn_funcn? = type_generic.p_get_indexn_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        indexn,
+        type_any)
+    }
+    return output
+  }
+
+  // v_get_keyn_from_generic
+  public static func v_get_keyn_from_generic(
+    _ keyn : String,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_get_keyn_funcn? = type_generic.p_get_keyn_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        keyn,
+        type_any)
+    }
+    return output
+  }
+
+  // v_global_core
+  public static func v_global_core(
+  ) -> Vx_Core.Type_global {
+    Vx_Core.v_startup_global()
+    let output : Vx_Core.Type_global = Vx_Core.v_create_global()
+    output.p_project = Vx_Core.v_create_project()
+    return output
+  }
+
+  // v_global_countdown
+  public static func v_global_countdown(
+  ) {
+    Vx_Core.g_global.p_refcount -= 1
+  }
+
+  // v_global_countup
+  public static func v_global_countup(
+  ) {
+    Vx_Core.g_global.p_refcount += 1
   }
 
   // v_global_register_from_pathn_listtype_listconst
@@ -113,7 +354,7 @@
       constmap)
     type_package.p_typemap = Vx_Core.v_reserve_typemap(
       typemap)
-    var type_project : Vx_Core.Type_project = g_global.p_project
+    var type_project : Vx_Core.Type_project = Vx_Core.g_global.p_project
     let type_packagemap : Vx_Core.Type_packagemap = type_project.p_packagemap
     type_project.p_packagemap = Vx_Core.v_replace_packagemap(
       type_packagemap,
@@ -129,13 +370,267 @@
     return output
   }
 
+  // v_global_shutdown
+  public static func v_global_shutdown(
+  ) {
+    Vx_Core.v_shutdown_global(
+      Vx_Core.g_global)
+  }
+
+  // v_int_cast_intn
+  public static func v_int_cast_intn(
+    _ value : Int
+  ) -> Vx_Core.Type_int {
+    var output : Vx_Core.Type_int = Vx_Core.e_int
+    if value != 0 {
+      output = Vx_Core.v_create_int()
+      output.p_intn = value
+    }
+    return output
+  }
+
+  // v_is_empty
+  public static func v_is_empty(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_boolean {
+    var output : Vx_Core.Type_boolean = Vx_Core.c_false
+    if type_any == Vx_Core.e_any {
+      output = Vx_Core.c_true
+    } else {
+      let type_const : Vx_Core.Type_const = Vx_Core.v_const_from_any(
+        type_any)
+      if type_const == Vx_Core.e_const {
+      } else if type_const.p_isempty {
+        output = Vx_Core.c_true
+      }
+    }
+    return output
+  }
+
+  // v_listany_from_generic
+  public static func v_listany_from_generic(
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> [Vx_Core.Type_any] {
+    var output : [Vx_Core.Type_any] = []
+    let call_funcn : Vx_Core.Type_listany_funcn? = type_generic.p_listany_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_any)
+    }
+    return output
+  }
+
+  // v_listkey_from_generic
+  public static func v_listkey_from_generic(
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> [String] {
+    var output : [String] = []
+    let call_funcn : Vx_Core.Type_listkey_funcn? = type_generic.p_listkey_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_any)
+    } else {
+      let type_type : Vx_Core.Type_type = type_any.p_type
+      let type_varmap : Vx_Core.Type_varmap = type_type.p_propertymap
+      output = Vx_Core.v_listkey_varmap(
+        type_varmap)
+    }
+    return output
+  }
+
+  // v_log_stringn
+  public static func v_log_stringn(
+    _ stringn : String
+  ) {
+    print(stringn)
+  }
+
+  // v_mapany_from_generic
+  public static func v_mapany_from_generic(
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> [String:Vx_Core.Type_any] {
+    var output : [String:Vx_Core.Type_any] = [:]
+    let call_funcn : Vx_Core.Type_mapany_funcn? = type_generic.p_mapany_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_any)
+    } else {
+      let listkey : [String] = Vx_Core.v_listkey_from_generic(
+        type_any,
+        type_generic)
+      if listkey.count > 0 {
+        for keyn in listkey {
+          if keyn != "" {
+            let value_any : Vx_Core.Type_any = Vx_Core.v_get_keyn_from_generic(
+              keyn,
+              type_any,
+              type_generic)
+            if Vx_Core.v_is_empty(
+              value_any) == Vx_Core.c_false {
+              output[keyn] = value_any
+            }
+          }
+        }
+      }
+    }
+    return output
+  }
+
+  // v_mixin_from_any
+  public static func v_mixin_from_any(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_mixin {
+    let output : Vx_Core.Type_mixin = type_any.p_mixin
+    return output
+  }
+
+  // v_mixin_new_from_const
+  public static func v_mixin_new_from_const(
+    _ type_const : Vx_Core.Type_const
+  ) -> Vx_Core.Type_mixin {
+    var output : Vx_Core.Type_mixin = Vx_Core.v_create_mixin()
+    output.p_const = type_const
+    return output
+  }
+
+  // v_new_from_generic
+  public static func v_new_from_generic(
+    _ type_type : Vx_Core.Type_type,
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_new_funcn? = type_generic.p_new_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_anylist)
+    }
+    return output
+  }
+
+  // v_release_listany
+  public static func v_release_listany(
+    _ listany : [Vx_Core.Type_any]
+  ) {
+    for type_any in listany {
+      Vx_Core.v_release_any(
+        type_any)
+    }
+  }
+
+  // v_set_anymap_from_generic
+  public static func v_set_anymap_from_generic(
+    _ type_anymap : Vx_Core.Type_anymap,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_set_anymap_funcn? = type_generic.p_set_anymap_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        type_anymap,
+        type_any)
+    }
+    return output
+  }
+
+  // v_set_indexn_from_generic
+  public static func v_set_indexn_from_generic(
+    _ indexn : Int,
+    _ item_any : Vx_Core.Type_any,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_set_indexn_funcn? = type_generic.p_set_indexn_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        indexn,
+        item_any,
+        type_any)
+    }
+    return output
+  }
+
+  // v_set_keyn_from_generic
+  public static func v_set_keyn_from_generic(
+    _ keyn : String,
+    _ item_any : Vx_Core.Type_any,
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    let call_funcn : Vx_Core.Type_set_keyn_funcn? = type_generic.p_set_keyn_funcn
+    if let call_funcn = call_funcn {
+      output = call_funcn(
+        keyn,
+        item_any,
+        type_any)
+    }
+    return output
+  }
+
+  // v_shutdown_from_generic
+  public static func v_shutdown_from_generic(
+    _ type_any : Vx_Core.Type_any,
+    _ type_generic : Vx_Core.Type_generic
+  ) {
+    let call_funcn : Vx_Core.Type_shutdown_funcn? = type_generic.p_shutdown_funcn
+    if let call_funcn = call_funcn {
+      call_funcn(
+        type_any)
+    }
+  }
+
+  // v_string_cast_stringn
+  public static func v_string_cast_stringn(
+    _ value : String
+  ) -> Vx_Core.Type_string {
+    var output : Vx_Core.Type_string = Vx_Core.e_string
+    if value != "" {
+      output = Vx_Core.v_create_string()
+      output.p_stringn = value
+    }
+    return output
+  }
+
+  // a_string_cast_stringn
+  public static func a_string_cast_stringn(
+    _ value : String
+  ) -> Vx_Core.Type_any {
+    let type_string : Vx_Core.Type_string = Vx_Core.v_string_cast_stringn(
+      value)
+    let output : Vx_Core.Type_any = Vx_Core.a_cast_string(
+      type_string)
+    return output
+  }
+
+  // v_stringn_cast_string
+  public static func v_stringn_cast_string(
+    _ value : Vx_Core.Type_string
+  ) -> String {
+    let output : String = value.p_stringn
+    return output
+  }
+
+  // v_type_from_any
+  public static func v_type_from_any(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_type {
+    let output : Vx_Core.Type_type = type_any.p_type
+    return output
+  }
+
   // v_type_t_startup
   public static func v_type_t_startup(
     _ type_type : Vx_Core.Type_type,
     _ pkgnamen : String,
     _ namen : String,
     _ aliasn : String,
-    _ extends_string : Vx_Core.Type_string,
+    _ extendsn : String,
     _ empty_any : Vx_Core.Type_any
   ) {
     Vx_Core.v_initialize_type(
@@ -153,14 +648,107 @@
     type_type.p_pkgname = pkgnamen
     type_type.p_name = namen
     type_type.p_alias = aliasn
-    type_type.p_extends = extends_string
+    type_type.p_extends = extendsn
     type_type.p_empty = empty_any
     var type_any : Vx_Core.Type_any = Vx_Core.v_any_from_type_backref(
       type_type,
       type_type)
-    type_any.p_const = Vx_Core.v_const_from_type(
-      type_type)
+    type_any.p_mixin = Vx_Core.v_mixin_new_from_const(
+      Vx_Core.v_const_new_from_type(
+        type_type))
     type_type.p_any = type_any
-    empty_any.p_const = Vx_Core.v_const_empty(
-      type_type)
+    empty_any.p_mixin = Vx_Core.v_mixin_new_from_const(
+      Vx_Core.v_const_new_empty(
+        type_type))
+  }
+
+  // v_typemap_from_listtype
+  public static func v_typemap_from_listtype(
+    _ listtype : [Vx_Core.Type_type]
+  ) -> Vx_Core.Type_typemap {
+    var listkey : [String] = []
+    var mapvalue : [String:Vx_Core.Type_type] = [:]
+    for value in listtype {
+      let keyn : String = value.p_path
+      if keyn != "" {
+        listkey.append(keyn)
+        mapvalue[keyn] = value
+      }
+    }
+    var output : Vx_Core.Type_typemap = Vx_Core.e_typemap
+    if listkey.count > 0 {
+      output = Vx_Core.v_create_typemap()
+      output.p_listkey = listkey
+      output.p_maptype = mapvalue
+    }
+    return output
+  }
+
+  // v_typenamen_from_any
+  public static func v_typenamen_from_any(
+    _ type_any : Vx_Core.Type_any
+  ) -> String {
+    let output : String = Vx_Core.v_typenamen_from_type(
+      Vx_Core.v_type_from_any(
+        type_any))
+    return output
+  }
+
+  // v_typenamen_from_type
+  public static func v_typenamen_from_type(
+    _ type_type : Vx_Core.Type_type
+  ) -> String {
+    let output : String = type_type.p_alias
+    return output
+  }
+
+  // v_var_new_private_from_namen_type
+  public static func v_var_new_private_from_namen_type(
+    _ namen : String,
+    _ type_type : Vx_Core.Type_type
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = Vx_Core.v_create_var()
+    output.p_type = type_type
+    output.p_name = Vx_Core.v_string_cast_stringn(
+      namen)
+    output.p_mutable = Vx_Core.c_false
+    output.p_public = Vx_Core.c_false
+    return output
+  }
+
+  // v_var_new_public_from_namen_type
+  public static func v_var_new_public_from_namen_type(
+    _ namen : String,
+    _ type_type : Vx_Core.Type_type
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = Vx_Core.v_create_var()
+    output.p_type = type_type
+    output.p_name = Vx_Core.v_string_cast_stringn(
+      namen)
+    output.p_mutable = Vx_Core.c_false
+    output.p_public = Vx_Core.c_true
+    return output
+  }
+
+  // v_varmap_from_listvar
+  public static func v_varmap_from_listvar(
+    _ listvar : [Vx_Core.Type_var]
+  ) -> Vx_Core.Type_varmap {
+    var listkey : [String] = []
+    var mapvalue : [String:Vx_Core.Type_var] = [:]
+    for value in listvar {
+      let keyn : String = Vx_Core.v_stringn_cast_string(
+        value.p_name)
+      if keyn != "" {
+        listkey.append(keyn)
+        mapvalue[keyn] = value
+      }
+    }
+    var output : Vx_Core.Type_varmap = Vx_Core.e_varmap
+    if listkey.count > 0 {
+      output = Vx_Core.v_create_varmap()
+      output.p_listkey = listkey
+      output.p_mapvar = mapvalue
+    }
+    return output
   }

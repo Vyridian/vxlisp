@@ -8,12 +8,13 @@ type Type_type struct {
 	P_name        string
 	P_alias       string
 	P_idx         int
-	P_extends     *Type_string
+	P_extends     string
 	P_empty       *Type_any
 	P_propertymap *Type_varmap
 	P_container   *Type_type
 	P_allowtypes  *Type_typelist
-	P_func        *Type_func
+	P_return_type *Type_type
+	P_value       *Type_any
 	P_isnative    bool
 	P_prefix      string
 }
@@ -44,12 +45,13 @@ func V_initialize_type(
 	value.P_name = ""
 	value.P_alias = ""
 	value.P_idx = 0
-	value.P_extends = E_string
+	value.P_extends = ""
 	value.P_empty = E_any
 	value.P_propertymap = E_varmap
 	value.P_container = E_type
 	value.P_allowtypes = E_typelist
-	value.P_func = E_func
+	value.P_return_type = E_type
+	value.P_value = E_any
 	value.P_isnative = false
 	value.P_prefix = ""
 }
@@ -62,6 +64,20 @@ func V_release_type(
 			value.P_any)
 	}
 	var output *Type_type = E_type
+	return output
+}
+
+// V_replace_type
+func V_replace_type(
+	old_value *Type_type,
+	new_value *Type_type) *Type_type {
+	var output *Type_type = new_value
+	if new_value != old_value {
+		V_release_type(
+			old_value)
+		V_reserve_type(
+			new_value)
+	}
 	return output
 }
 
@@ -84,8 +100,7 @@ func V_shutdown_type(
 	value.P_name = ""
 	value.P_alias = ""
 	value.P_idx = 0
-	value.P_extends = V_release_string(
-		value.P_extends)
+	value.P_extends = ""
 	value.P_empty = V_release_any(
 		value.P_empty)
 	value.P_propertymap = V_release_varmap(
@@ -93,8 +108,9 @@ func V_shutdown_type(
 	value.P_container = E_type
 	value.P_allowtypes = V_release_typelist(
 		value.P_allowtypes)
-	value.P_func = V_release_func(
-		value.P_func)
+	value.P_return_type = E_type
+	value.P_value = V_release_any(
+		value.P_value)
 	value.P_isnative = false
 	value.P_prefix = ""
 	V_shutdown_any(
@@ -112,7 +128,7 @@ func V_startup_type() *Type_type {
 		"vx/core",
 		"type",
 		"type",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -136,7 +152,7 @@ func V_startup_type() *Type_type {
 				T_intn),
 			V_var_new_public_from_namen_type(
 				"extends",
-				T_string),
+				T_stringn),
 			V_var_new_public_from_namen_type(
 				"empty",
 				T_any),
@@ -150,8 +166,11 @@ func V_startup_type() *Type_type {
 				"allowtypes",
 				T_typelist),
 			V_var_new_public_from_namen_type(
-				"func",
-				T_func),
+				"return-type",
+				T_type),
+			V_var_new_public_from_namen_type(
+				"value",
+				T_any),
 			V_var_new_public_from_namen_type(
 				"isnative",
 				T_booleann),

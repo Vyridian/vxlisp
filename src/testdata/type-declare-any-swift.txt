@@ -1,20 +1,20 @@
 
   // (type any)
-  public class Type_any {
+  public class Type_any : Equatable {
     var backref : AnyObject?
-    var refcount : Int
+    var refcount : Int = 0
+    var p_mixin : Vx_Core.Type_mixin!
     var p_type : Vx_Core.Type_type!
-    var p_const : Vx_Core.Type_const!
-    var p_msgblock : Vx_Core.Type_msgblock!
-    var p_delta : Vx_Core.Type_delta!
-    var p_isrun : Bool
     public init() {}
+    public static func == (value1 : Type_any, value2 : Type_any) -> Bool {
+      return value1 === value2
+    }
   }
 
   // v_constructor_any
   public static func v_constructor_any(
   ) -> Vx_Core.Type_any {
-    Vx_Core.v_reserve_global()
+    Vx_Core.v_global_countup()
     let output : Vx_Core.Type_any = Vx_Core.Type_any()
     return output
   }
@@ -32,8 +32,10 @@
   public static func v_initialize_any(
     _ value : Vx_Core.Type_any
   ) {
-    value.p_type = Vx_Core.t_any
     value.backref = value
+    value.refcount = 0
+    value.p_mixin = Vx_Core.e_mixin
+    value.p_type = Vx_Core.t_any
   }
 
   // v_release_any
@@ -55,25 +57,43 @@
     return output
   }
 
+  // v_replace_any
+  public static func v_replace_any(
+    _ old_value : Vx_Core.Type_any,
+    _ new_value : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = new_value
+    if new_value !== old_value {
+      Vx_Core.v_release_any(
+        old_value)
+      Vx_Core.v_reserve_any(
+        new_value)
+    }
+    return output
+  }
+
+  // v_reserve_any
+  public static func v_reserve_any(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    type_any.refcount += 1
+    let output : Vx_Core.Type_any = type_any
+    return output
+  }
+
   // v_shutdown_any
   public static func v_shutdown_any(
     _ value : Vx_Core.Type_any
   ) {
     value.backref = nil
-    let type_msgblock : Vx_Core.Type_msgblock = value.p_msgblock
-    if type_msgblock !== Vx_Core.e_msgblock {
-      value.p_msgblock = Vx_Core.e_msgblock
-      Vx_Core.v_release_any(
-        type_msgblock.p_any)
-    }
-    let type_const : Vx_Core.Type_const = value.p_const
-    if type_const !== Vx_Core.e_const {
-      value.p_const = Vx_Core.e_const
-      Vx_Core.v_release_any(
-        type_const.p_any)
+    value.refcount = 0
+    let type_mixin : Vx_Core.Type_mixin = value.p_mixin
+    if type_mixin !== Vx_Core.e_mixin {
+      value.p_mixin = Vx_Core.v_release_mixin(
+        type_mixin)
     }
     value.p_type = Vx_Core.e_type
-    Vx_Core.v_release_global()
+    Vx_Core.v_global_countdown()
   }
 
   // v_startup_any
@@ -88,7 +108,7 @@
       "vx/core",
       "any",
       "any",
-      Vx_Core.e_string,
+      "",
       e_variable)
     t_variable.p_propertymap = Vx_Core.v_varmap_from_listvar(
       [
@@ -99,47 +119,13 @@
           "refcount",
           Vx_Core.t_intn),
         Vx_Core.v_var_new_public_from_namen_type(
+          "mixin",
+          Vx_Core.t_mixin),
+        Vx_Core.v_var_new_public_from_namen_type(
           "type",
-          Vx_Core.t_type),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "const",
-          Vx_Core.t_const),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "msgblock",
-          Vx_Core.t_msgblock),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "delta",
-          Vx_Core.t_delta),
-        Vx_Core.v_var_new_public_from_namen_type(
-          "isrun",
-          Vx_Core.t_booleann)
+          Vx_Core.t_type)
       ])
     let output : Vx_Core.Type_type = t_variable
-    return output
-  }
-
-  // v_any_from_type_backref
-  public static func v_any_from_type_backref(
-    _ type_type : Vx_Core.Type_type,
-    _ backref : AnyObject
-  ) -> Vx_Core.Type_any {
-    var output : Vx_Core.Type_any = Vx_Core.v_create_any()
-    output.p_type = type_type
-    output.backref = backref
-    return output
-  }
-
-  // v_cast_any
-  public static func v_cast_any(
-    _ type_type : Vx_Core.Type_type,
-    _ type_any : Vx_Core.Type_any
-  ) -> Vx_Core.Type_any {
-    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_type(
-      type_type)
-    let output : Vx_Core.Type_any = Vx_Core.v_cast_generic(
-      type_generic,
-      type_type,
-      type_any)
     return output
   }
 
@@ -150,62 +136,62 @@
   ) -> Vx_Core.Type_any {
     let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
       type_any)
-    let output : Vx_Core.Type_any = Vx_Core.v_copy_generic(
-      type_generic,
-      type_any,
-      type_anylist)
-    return output
-  }
-
-  // v_new_any
-  public static func v_new_any(
-    _ type_type : Vx_Core.Type_type,
-    _ type_anylist : Vx_Core.Type_anylist
-  ) -> Vx_Core.Type_any {
-    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_type(
-      type_type)
-    let output : Vx_Core.Type_any = Vx_Core.v_new_generic(
-      type_generic,
-      type_type,
-      type_anylist)
-    return output
-  }
-
-  // v_count_any
-  public static func v_count_any(
-    _ type_any : Vx_Core.Type_any
-  ) -> Int {
-    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
-      type_any)
-    let output : Int = Vx_Core.v_count_generic(
-      type_generic,
-      type_any)
-    return output
-  }
-
-  // v_get_keyn_any
-  public static func v_get_keyn_any(
-    _ keyn : String,
-    _ type_any : Vx_Core.Type_any
-  ) -> Vx_Core.Type_any {
-    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
-      type_any)
-    let output : Vx_Core.Type_any = Vx_Core.v_get_keyn_generic(
-      keyn,
+    let output : Vx_Core.Type_any = Vx_Core.v_copy_from_generic(
+      type_anylist,
       type_any,
       type_generic)
     return output
   }
 
-  // v_get_indexn_any
-  public static func v_get_indexn_any(
+  // a_new_any
+  public static func a_new_any(
+    _ type_type : Vx_Core.Type_type,
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_any {
+    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_type(
+      type_type)
+    let output : Vx_Core.Type_any = Vx_Core.v_new_from_generic(
+      type_type,
+      type_anylist,
+      type_generic)
+    return output
+  }
+
+  // a_count_any
+  public static func a_count_any(
+    _ type_any : Vx_Core.Type_any
+  ) -> Int {
+    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
+      type_any)
+    let output : Int = Vx_Core.v_count_from_generic(
+      type_any,
+      type_generic)
+    return output
+  }
+
+  // a_get_indexn_any
+  public static func a_get_indexn_any(
     _ indexn : Int,
     _ type_any : Vx_Core.Type_any
   ) -> Vx_Core.Type_any {
     let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
       type_any)
-    let output : Vx_Core.Type_any = Vx_Core.v_get_indexn_generic(
+    let output : Vx_Core.Type_any = Vx_Core.v_get_indexn_from_generic(
       indexn,
+      type_any,
+      type_generic)
+    return output
+  }
+
+  // a_get_keyn_any
+  public static func a_get_keyn_any(
+    _ keyn : String,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
+      type_any)
+    let output : Vx_Core.Type_any = Vx_Core.v_get_keyn_from_generic(
+      keyn,
       type_any,
       type_generic)
     return output
@@ -217,7 +203,7 @@
   ) -> [Vx_Core.Type_any] {
     let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
       type_any)
-    let output : [Vx_Core.Type_any] = Vx_Core.v_listany_generic(
+    let output : [Vx_Core.Type_any] = Vx_Core.v_listany_from_generic(
       type_any,
       type_generic)
     return output
@@ -229,7 +215,7 @@
   ) -> [String] {
     let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
       type_any)
-    let output : [String] = Vx_Core.v_listkey_generic(
+    let output : [String] = Vx_Core.v_listkey_from_generic(
       type_any,
       type_generic)
     return output
@@ -241,18 +227,9 @@
   ) -> [String:Vx_Core.Type_any] {
     let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
       type_any)
-    let output : [String:Vx_Core.Type_any] = Vx_Core.v_mapany_generic(
+    let output : [String:Vx_Core.Type_any] = Vx_Core.v_mapany_from_generic(
       type_any,
       type_generic)
-    return output
-  }
-
-  // v_reserve_any
-  public static func v_reserve_any(
-    _ type_any : Vx_Core.Type_any
-  ) -> Vx_Core.Type_any {
-    type_any.refcount += 1
-    let output : Vx_Core.Type_any = type_any
     return output
   }
 
@@ -260,11 +237,11 @@
   public static func a_shutdown_any(
     _ type_any : Vx_Core.Type_any
   ) {
-    var type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
+    let type_generic : Vx_Core.Type_generic = Vx_Core.v_generic_from_any(
       type_any)
     Vx_Core.v_shutdown_from_generic(
-      type_generic,
-      type_any)
+      type_any,
+      type_generic)
   }
 
   // f_any
@@ -272,7 +249,7 @@
     _ type_type : Vx_Core.Type_type,
     _ type_anylist : Vx_Core.Type_anylist
   ) -> Vx_Core.Type_any {
-    let output : Vx_Core.Type_any = Vx_Core.v_new_any(
+    let output : Vx_Core.Type_any = Vx_Core.a_new_any(
       type_type,
       type_anylist)
     return output

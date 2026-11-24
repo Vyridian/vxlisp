@@ -10,7 +10,7 @@ func V_startup_any() *Type_type {
 		"vx/core",
 		"any",
 		"any",
-		E_string,
+		"",
 		e_variable)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -21,20 +21,11 @@ func V_startup_any() *Type_type {
 				"refcount",
 				T_intn),
 			V_var_new_public_from_namen_type(
+				"mixin",
+				T_mixin),
+			V_var_new_public_from_namen_type(
 				"type",
-				T_type),
-			V_var_new_public_from_namen_type(
-				"const",
-				T_const),
-			V_var_new_public_from_namen_type(
-				"msgblock",
-				T_msgblock),
-			V_var_new_public_from_namen_type(
-				"delta",
-				T_delta),
-			V_var_new_public_from_namen_type(
-				"isrun",
-				T_booleann)})
+				T_type)})
 	var output *Type_type = t_variable
 	return output
 }

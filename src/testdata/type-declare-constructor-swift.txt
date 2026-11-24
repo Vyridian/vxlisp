@@ -2,7 +2,7 @@
   // v_constructor_any
   public static func v_constructor_any(
   ) -> Vx_Core.Type_any {
-    Vx_Core.v_reserve_global()
+    Vx_Core.v_global_countup()
     let output : Vx_Core.Type_any = Vx_Core.Type_any()
     return output
   }

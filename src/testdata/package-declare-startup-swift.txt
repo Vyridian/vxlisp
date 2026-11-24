@@ -1,4 +1,5 @@
 
+  public static let g_global : Vx_Core.Type_global = Vx_Core.v_global_core()
   public static let isregistered : Bool = Vx_Core.v_global_register_from_pathn_listtype_listconst(
     "vx/core",
     [

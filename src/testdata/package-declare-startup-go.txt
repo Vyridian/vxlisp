@@ -1,4 +1,5 @@
 
+var G_global *Type_global = V_global_core()
 var isregistered bool = V_global_register_from_pathn_listtype_listconst(
 	"vx/core",
 	[]*Type_type{

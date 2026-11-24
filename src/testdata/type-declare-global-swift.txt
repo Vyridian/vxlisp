@@ -1,0 +1,265 @@
+
+  // (type global)
+  public class Type_global : Equatable {
+    var p_any : Vx_Core.Type_any!
+    var p_refcount : Int = 0
+    var p_project : Vx_Core.Type_project!
+    public init() {}
+    public static func == (value1 : Type_global, value2 : Type_global) -> Bool {
+      return value1 === value2
+    }
+  }
+
+  // v_constructor_global
+  public static func v_constructor_global(
+  ) -> Vx_Core.Type_global {
+    Vx_Core.v_global_countup()
+    let output : Vx_Core.Type_global = Vx_Core.Type_global()
+    return output
+  }
+
+  // v_create_global
+  public static func v_create_global(
+  ) -> Vx_Core.Type_global {
+    var output : Vx_Core.Type_global = Vx_Core.v_constructor_global()
+    Vx_Core.v_initialize_global(
+      output)
+    return output
+  }
+
+  // v_initialize_global
+  public static func v_initialize_global(
+    _ value : Vx_Core.Type_global
+  ) {
+    value.p_any = Vx_Core.v_any_from_type_backref(
+      Vx_Core.t_global,
+      value)
+    value.p_refcount = 0
+    value.p_project = Vx_Core.e_project
+  }
+
+  // v_release_global
+  public static func v_release_global(
+    _ value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_global {
+    if value !== Vx_Core.e_global {
+      Vx_Core.v_release_any(
+        value.p_any)
+    }
+    let output : Vx_Core.Type_global = Vx_Core.e_global
+    return output
+  }
+
+  // v_replace_global
+  public static func v_replace_global(
+    _ old_value : Vx_Core.Type_global,
+    _ new_value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_global {
+    var output : Vx_Core.Type_global = new_value
+    if new_value !== old_value {
+      Vx_Core.v_release_global(
+        old_value)
+      Vx_Core.v_reserve_global(
+        new_value)
+    }
+    return output
+  }
+
+  // v_reserve_global
+  public static func v_reserve_global(
+    _ value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_global {
+    Vx_Core.v_reserve_any(
+      value.p_any)
+    let output : Vx_Core.Type_global = value
+    return output
+  }
+
+  // v_shutdown_global
+  public static func v_shutdown_global(
+    _ value : Vx_Core.Type_global
+  ) {
+    value.p_refcount = 0
+    value.p_project = Vx_Core.v_release_project(
+      value.p_project)
+    Vx_Core.v_shutdown_any(
+      value.p_any)
+    Vx_Core.v_global_countdown()
+  }
+
+  // v_startup_global
+  public static func v_startup_global(
+  ) -> Vx_Core.Type_type {
+    var t_variable : Vx_Core.Type_type = Vx_Core.t_global
+    var e_variable : Vx_Core.Type_global = Vx_Core.e_global
+    Vx_Core.v_initialize_global(
+      e_variable)
+    Vx_Core.v_type_t_startup(
+      t_variable,
+      "vx/core",
+      "global",
+      "global",
+      ":struct",
+      e_variable.p_any)
+    t_variable.p_propertymap = Vx_Core.v_varmap_from_listvar(
+      [
+        Vx_Core.v_var_new_public_from_namen_type(
+          "refcount",
+          Vx_Core.t_intn),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "project",
+          Vx_Core.t_project)
+      ])
+    var type_generic : Vx_Core.Type_generic = Vx_Core.v_create_generic()
+    type_generic.p_copy_funcn = Vx_Core.a_copy_global
+    type_generic.p_new_funcn = Vx_Core.a_new_global
+    type_generic.p_get_keyn_funcn = Vx_Core.a_get_keyn_global
+    type_generic.p_mapany_funcn = Vx_Core.a_mapany_global
+    t_variable.type_generic = type_generic
+    let output : Vx_Core.Type_type = t_variable
+    return output
+  }
+
+  // v_cast_global
+  public static func v_cast_global(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_global {
+    var output : Vx_Core.Type_global = Vx_Core.e_global
+    if type_any.p_type === Vx_Core.t_global {
+      output = unsafeBitCast(type_any.backref, to: Vx_Core.Type_global.self)
+    }
+    return output
+  }
+
+  // a_cast_global
+  public static func a_cast_global(
+    _ value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_any {
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_clone_global
+  public static func v_clone_global(
+    _ value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_global {
+    var output : Vx_Core.Type_global = Vx_Core.v_create_global()
+    return output
+  }
+
+  // v_copy_global
+  public static func v_copy_global(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_global {
+    let output : Vx_Core.Type_global = Vx_Core.e_global
+    return output
+  }
+
+  // a_copy_global
+  public static func a_copy_global(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_global = Vx_Core.v_cast_global(
+      type_any)
+    let copy_value : Vx_Core.Type_global = Vx_Core.v_copy_global(
+      type_anylist,
+      value)
+    let output : Vx_Core.Type_any = copy_value.p_any
+    return output
+  }
+
+  // v_new_global
+  public static func v_new_global(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_global {
+    let output : Vx_Core.Type_global = Vx_Core.v_copy_global(
+      type_anylist,
+      Vx_Core.e_global)
+    return output
+  }
+
+  // a_new_global
+  public static func a_new_global(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_global = Vx_Core.v_new_global(
+      type_anylist)
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_get_keyn_global
+  public static func v_get_keyn_global(
+    _ keyn : String,
+    _ value : Vx_Core.Type_global
+  ) -> Vx_Core.Type_any {
+    var output : Vx_Core.Type_any = Vx_Core.e_any
+    switch keyn {
+    case "refcount":
+      output = Vx_Core.a_cast_int(
+        Vx_Core.v_int_cast_intn(
+          value.p_refcount))
+    case "project":
+      output = Vx_Core.a_cast_project(
+        value.p_project)
+    default:
+      break
+    }
+    return output
+  }
+
+  // a_get_keyn_global
+  public static func a_get_keyn_global(
+    _ keyn : String,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_global = Vx_Core.v_cast_global(
+      type_any)
+    let output : Vx_Core.Type_any = Vx_Core.v_get_keyn_global(
+      keyn,
+      value)
+    return output
+  }
+
+  // v_mapany_global
+  public static func v_mapany_global(
+    _ value : Vx_Core.Type_global
+  ) -> [String:Vx_Core.Type_any] {
+    var output : [String:Vx_Core.Type_any] = [:]
+    let listkey : [String] = Vx_Core.a_listkey_any(
+      value.p_any)
+    for keyn in listkey {
+      let item_value : Vx_Core.Type_any = Vx_Core.v_get_keyn_global(
+        keyn,
+        value)
+      if item_value !== Vx_Core.e_any {
+        output[keyn] = item_value
+      }
+    }
+    return output
+  }
+
+  // a_mapany_global
+  public static func a_mapany_global(
+    _ type_any : Vx_Core.Type_any
+  ) -> [String:Vx_Core.Type_any] {
+    let value : Vx_Core.Type_global = Vx_Core.v_cast_global(
+      type_any)
+    let output : [String:Vx_Core.Type_any] = Vx_Core.v_mapany_global(
+      value)
+    return output
+  }
+
+  // f_global
+  public static func f_global(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_global {
+    let output : Vx_Core.Type_global = Vx_Core.v_new_global(
+      type_anylist)
+    return output
+  }
+
+  public static let t_global : Vx_Core.Type_type = Vx_Core.v_constructor_type()
+  public static let e_global : Vx_Core.Type_global = Vx_Core.v_constructor_global()

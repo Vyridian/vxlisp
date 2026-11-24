@@ -1,13 +1,10 @@
 
 // (type any)
 type Type_any struct {
-	backref    any
-	refcount   int
-	P_type     *Type_type
-	P_const    *Type_const
-	P_msgblock *Type_msgblock
-	P_delta    *Type_delta
-	P_isrun    bool
+	backref  any
+	refcount int
+	P_mixin  *Type_mixin
+	P_type   *Type_type
 }
 
 // V_constructor_any
@@ -27,8 +24,10 @@ func V_create_any() *Type_any {
 // V_initialize_any
 func V_initialize_any(
 	value *Type_any) {
-	value.P_type = T_any
 	value.backref = value
+	value.refcount = 0
+	value.P_mixin = E_mixin
+	value.P_type = T_any
 }
 
 // V_release_any
@@ -49,21 +48,37 @@ func V_release_any(
 	return output
 }
 
+// V_replace_any
+func V_replace_any(
+	old_value *Type_any,
+	new_value *Type_any) *Type_any {
+	var output *Type_any = new_value
+	if new_value != old_value {
+		V_release_any(
+			old_value)
+		V_reserve_any(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_any
+func V_reserve_any(
+	type_any *Type_any) *Type_any {
+	type_any.refcount += 1
+	var output *Type_any = type_any
+	return output
+}
+
 // V_shutdown_any
 func V_shutdown_any(
 	value *Type_any) {
 	value.backref = nil
-	var type_msgblock *Type_msgblock = value.P_msgblock
-	if type_msgblock != E_msgblock {
-		value.P_msgblock = E_msgblock
-		V_release_any(
-			type_msgblock.P_any)
-	}
-	var type_const *Type_const = value.P_const
-	if type_const != E_const {
-		value.P_const = E_const
-		V_release_any(
-			type_const.P_any)
+	value.refcount = 0
+	var type_mixin *Type_mixin = value.P_mixin
+	if type_mixin != E_mixin {
+		value.P_mixin = V_release_mixin(
+			type_mixin)
 	}
 	value.P_type = E_type
 }
@@ -79,7 +94,7 @@ func V_startup_any() *Type_type {
 		"vx/core",
 		"any",
 		"any",
-		E_string,
+		"",
 		e_variable)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{
@@ -90,44 +105,12 @@ func V_startup_any() *Type_type {
 				"refcount",
 				T_intn),
 			V_var_new_public_from_namen_type(
+				"mixin",
+				T_mixin),
+			V_var_new_public_from_namen_type(
 				"type",
-				T_type),
-			V_var_new_public_from_namen_type(
-				"const",
-				T_const),
-			V_var_new_public_from_namen_type(
-				"msgblock",
-				T_msgblock),
-			V_var_new_public_from_namen_type(
-				"delta",
-				T_delta),
-			V_var_new_public_from_namen_type(
-				"isrun",
-				T_booleann)})
+				T_type)})
 	var output *Type_type = t_variable
-	return output
-}
-
-// V_any_from_type_backref
-func V_any_from_type_backref(
-	type_type *Type_type,
-	backref any) *Type_any {
-	var output *Type_any = V_create_any()
-	output.P_type = type_type
-	output.backref = backref
-	return output
-}
-
-// V_cast_any
-func V_cast_any(
-	type_type *Type_type,
-	type_any *Type_any) *Type_any {
-	var type_generic *Type_generic = V_generic_from_type(
-		type_type)
-	var output *Type_any = V_cast_generic(
-		type_generic,
-		type_type,
-		type_any)
 	return output
 }
 
@@ -137,58 +120,58 @@ func A_copy_any(
 	type_any *Type_any) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_copy_generic(
-		type_generic,
-		type_any,
-		type_anylist)
-	return output
-}
-
-// V_new_any
-func V_new_any(
-	type_type *Type_type,
-	type_anylist *Type_anylist) *Type_any {
-	var type_generic *Type_generic = V_generic_from_type(
-		type_type)
-	var output *Type_any = V_new_generic(
-		type_generic,
-		type_type,
-		type_anylist)
-	return output
-}
-
-// V_count_any
-func V_count_any(
-	type_any *Type_any) int {
-	var type_generic *Type_generic = V_generic_from_any(
-		type_any)
-	var output int = V_count_generic(
-		type_generic,
-		type_any)
-	return output
-}
-
-// V_get_keyn_any
-func V_get_keyn_any(
-	keyn string,
-	type_any *Type_any) *Type_any {
-	var type_generic *Type_generic = V_generic_from_any(
-		type_any)
-	var output *Type_any = V_get_keyn_generic(
-		keyn,
+	var output *Type_any = V_copy_from_generic(
+		type_anylist,
 		type_any,
 		type_generic)
 	return output
 }
 
-// V_get_indexn_any
-func V_get_indexn_any(
+// A_new_any
+func A_new_any(
+	type_type *Type_type,
+	type_anylist *Type_anylist) *Type_any {
+	var type_generic *Type_generic = V_generic_from_type(
+		type_type)
+	var output *Type_any = V_new_from_generic(
+		type_type,
+		type_anylist,
+		type_generic)
+	return output
+}
+
+// A_count_any
+func A_count_any(
+	type_any *Type_any) int {
+	var type_generic *Type_generic = V_generic_from_any(
+		type_any)
+	var output int = V_count_from_generic(
+		type_any,
+		type_generic)
+	return output
+}
+
+// A_get_indexn_any
+func A_get_indexn_any(
 	indexn int,
 	type_any *Type_any) *Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output *Type_any = V_get_indexn_generic(
+	var output *Type_any = V_get_indexn_from_generic(
 		indexn,
+		type_any,
+		type_generic)
+	return output
+}
+
+// A_get_keyn_any
+func A_get_keyn_any(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var type_generic *Type_generic = V_generic_from_any(
+		type_any)
+	var output *Type_any = V_get_keyn_from_generic(
+		keyn,
 		type_any,
 		type_generic)
 	return output
@@ -199,7 +182,7 @@ func A_listany_any(
 	type_any *Type_any) []*Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output []*Type_any = V_listany_generic(
+	var output []*Type_any = V_listany_from_generic(
 		type_any,
 		type_generic)
 	return output
@@ -210,7 +193,7 @@ func A_listkey_any(
 	type_any *Type_any) []string {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output []string = V_listkey_generic(
+	var output []string = V_listkey_from_generic(
 		type_any,
 		type_generic)
 	return output
@@ -221,17 +204,9 @@ func A_mapany_any(
 	type_any *Type_any) map[string]*Type_any {
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
-	var output map[string]*Type_any = V_mapany_generic(
+	var output map[string]*Type_any = V_mapany_from_generic(
 		type_any,
 		type_generic)
-	return output
-}
-
-// V_reserve_any
-func V_reserve_any(
-	type_any *Type_any) *Type_any {
-	type_any.refcount += 1
-	var output *Type_any = type_any
 	return output
 }
 
@@ -241,15 +216,15 @@ func A_shutdown_any(
 	var type_generic *Type_generic = V_generic_from_any(
 		type_any)
 	V_shutdown_from_generic(
-		type_generic,
-		type_any)
+		type_any,
+		type_generic)
 }
 
 // F_any
 func F_any(
 	type_type *Type_type,
 	type_anylist *Type_anylist) *Type_any {
-	var output *Type_any = V_new_any(
+	var output *Type_any = A_new_any(
 		type_type,
 		type_anylist)
 	return output

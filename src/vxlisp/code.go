@@ -95,6 +95,7 @@ func listconst_from_listvxconst(
 	return output
 }
 
+// listpackage_from_listvxpackage
 func listpackage_from_listvxpackage(
 	listvxpackage []*vxpackage) []*vx_core.Type_package {
 	var output []*vx_core.Type_package
@@ -117,67 +118,97 @@ func listtype_from_listvxtype(
 	return output
 }
 
+// package_from_vxpackage
 func package_from_vxpackage(
 	vxpackage *vxpackage) *vx_core.Type_package {
 	var output *vx_core.Type_package = vx_core.V_create_package()
 	var listvxconst []*vxconst = vxpackage.listconst
 	var listconst []*vx_core.Type_const = listconst_from_listvxconst(
 		listvxconst)
-	var listtype []*vxtype = vxpackage.listtype
-	var listfunc []*vxfunc = vxpackage.listfunc
-	var listtypefunc []*vxtype = ListTypeFromListFunc(
-		listfunc)
-	var listvxtype []*vxtype = append(listtype, listtypefunc...)
+	var listvxtype []*vxtype = vxpackage.listtype
+	var listvxfunc []*vxfunc = vxpackage.listfunc
+	var listfuncvxtype []*vxtype = ListTypeFromListFunc(
+		listvxfunc)
+	var listallvxtype []*vxtype = append(listvxtype, listfuncvxtype...)
 	var listalltype []*vx_core.Type_type = listtype_from_listvxtype(
-		listvxtype)
-	output.P_path = vxpackage.name
-	output.P_typemap = vx_core.V_typemap_from_listtype(
+		listallvxtype)
+	var type_typemap *vx_core.Type_typemap = vx_core.V_typemap_from_listtype(
 		listalltype)
-	output.P_constmap = vx_core.V_constmap_from_listconst(
+	var type_constmap *vx_core.Type_constmap = vx_core.V_constmap_from_listconst(
 		listconst)
+	switch vxpackage.name {
+	case "vx/core":
+		var extra_typemap *vx_core.Type_typemap = vx_core.V_typemap_from_listtype(
+			[]*vx_core.Type_type{
+				vx_core.T_any,
+				vx_core.T_boolean,
+				vx_core.T_booleann,
+				vx_core.T_const,
+				vx_core.T_constlist,
+				vx_core.T_constmap,
+				vx_core.T_delta,
+				vx_core.T_float,
+				vx_core.T_floatn,
+				vx_core.T_generic,
+				vx_core.T_global,
+				vx_core.T_int,
+				vx_core.T_intn,
+				vx_core.T_lang,
+				vx_core.T_mixin,
+				vx_core.T_package,
+				vx_core.T_packagemap,
+				vx_core.T_project,
+				vx_core.T_scope,
+				vx_core.T_string,
+				vx_core.T_stringn,
+				vx_core.T_type,
+				vx_core.T_var,
+				vx_core.T_varlist,
+				vx_core.T_varmap,
+				vx_core.T_cast_funcn,
+				vx_core.T_code_funcn,
+				vx_core.T_copy_funcn,
+				vx_core.T_count_funcn,
+				vx_core.T_get_keyn_funcn,
+				vx_core.T_get_indexn_funcn,
+				vx_core.T_listany_funcn,
+				vx_core.T_listkeyn_funcn,
+				vx_core.T_mapany_funcn,
+				vx_core.T_new_funcn,
+				vx_core.T_run_funcn,
+				vx_core.T_set_anymap_funcn,
+				vx_core.T_set_keyn_funcn,
+				vx_core.T_set_indexn_funcn,
+				vx_core.T_shutdown_funcn,
+				vx_core.T_value_funcn})
+		vx_core.V_set_valuemap_typemap(
+			extra_typemap,
+			type_typemap)
+		var extra_constmap *vx_core.Type_constmap = vx_core.V_constmap_from_listconst(
+			[]*vx_core.Type_const{})
+		/*				vx_core.V_const_from_any(
+							vx_core.C_extends_func.P_any),
+						vx_core.V_const_from_any(
+							vx_core.C_extends_list.P_any),
+						vx_core.V_const_from_any(
+							vx_core.C_extends_map.P_any),
+						vx_core.V_const_from_any(
+							vx_core.C_extends_struct.P_any)})*/
+		vx_core.V_set_valuemap_constmap(
+			extra_constmap,
+			type_constmap)
+	}
+	output.P_path = vxpackage.name
+	output.P_typemap = type_typemap
+	output.P_constmap = type_constmap
 	return output
 }
-
-/*
-func package_link_from_project_vxproject(
-	type_package *vx_core.Type_package,
-	type_project *vx_core.Type_project,
-	vxproject *vxproject) {
-	//var type_typemap *vx_core.Type_typemap = type_package.P_typemap
-	println("!!!!")
-	var type_constmap *vx_core.Type_constmap = type_package.P_constmap
-	var pkgnamen string = type_package.P_path
-	var mapvxpackage map[string]*vxpackage = vxpackagemap_from_vxproject(
-		vxproject)
-	var vxpackage *vxpackage = mapvxpackage[pkgnamen]
-	var mapvxconst map[string]*vxconst = vxpackage.mapconst
-	var listkey []string = type_constmap.P_listkey
-	for _, keyn := range listkey {
-		println("!!!key-" + keyn)
-		var type_const *vx_core.Type_const = vx_core.V_const_from_constmap_keyn(
-			type_constmap,
-			keyn)
-		var vxconst *vxconst = mapvxconst[keyn]
-		var lookup_vxtype *vxtype = vxconst.vxtype
-		var lookuppkgnamen string = lookup_vxtype.pkgname
-		var lookupnamen string = lookup_vxtype.name
-		println("!!!lookup_pkgnamen-" + lookuppkgnamen)
-		println("!!!lookup_namen-" + lookupnamen)
-		var lookup_type *vx_core.Type_type = vx_core.V_type_from_project_pkgnamen_typenamen(
-			type_project,
-			lookuppkgnamen,
-			lookupnamen)
-		println("!!!lookup_type-" + lookup_type.P_name)
-		type_const.P_type = lookup_type
-	}
-}
-*/
 
 func project_from_vxproject(
 	vxproject *vxproject) *vx_core.Type_project {
 	var output *vx_core.Type_project = vxproject.P_project
 	if output == nil {
-		var output *vx_core.Type_project = vx_core.V_project_create()
+		var output *vx_core.Type_project = vx_core.V_create_project()
 		output.P_name = vxproject.name
 		var listvxpackage []*vxpackage = vxproject.listpackage
 		var listpackage []*vx_core.Type_package = listpackage_from_listvxpackage(
@@ -275,46 +306,64 @@ func project_linktype_package(
 		}
 		var vxtype, oktype = mapvxtype[namen]
 		if oktype {
-			var p_allowtypes = type_type.P_allowtypes
-			var p_listallowtypes = p_allowtypes.P_listtype
-			var vxallowtypes = vxtype.allowtypes
-			if len(vxallowtypes) > 0 {
-				for _, vxsubtype := range vxallowtypes {
-					var lookuppkgnamen = vxsubtype.pkgname
-					var lookuptypenamen = vxsubtype.name
-					var lookup_type *vx_core.Type_type = vx_core.V_type_from_project_pkgnamen_typenamen(
-						type_project,
-						lookuppkgnamen,
-						lookuptypenamen)
-					if type_type == vx_core.E_type {
-						println("Error:Missing (type :allowtype) :func " + pathfuncn)
-						println(lookuppkgnamen + "/" + lookuptypenamen)
-					} else {
-						p_listallowtypes = append(p_listallowtypes, lookup_type)
+			var allow_typelist = type_type.P_allowtypes
+			var allow_listtype = allow_typelist.P_listtype
+			if len(allow_listtype) == 0 {
+				allow_listtype = []*vx_core.Type_type{}
+				var vxallowtypes = vxtype.allowtypes
+				if len(vxallowtypes) > 0 {
+					for _, vxsubtype := range vxallowtypes {
+						var lookuppkgnamen = vxsubtype.pkgname
+						var lookuptypenamen = vxsubtype.name
+						var lookup_type *vx_core.Type_type = vx_core.V_type_from_project_pkgnamen_typenamen(
+							type_project,
+							lookuppkgnamen,
+							lookuptypenamen)
+						if type_type == vx_core.E_type {
+							println("Error:Missing (type :allowtype) :func " + pathfuncn)
+							println(lookuppkgnamen + "/" + lookuptypenamen)
+						} else {
+							allow_listtype = append(allow_listtype, lookup_type)
+						}
 					}
 				}
-			}
-			var vxallowfuncs = vxtype.allowfuncs
-			if len(vxallowfuncs) > 0 {
-				for _, vxsubtype := range vxallowfuncs {
-					var lookuppkgnamen string = vxsubtype.pkgname
-					var lookuptypenamen string = vxsubtype.name
-					var lookup_type *vx_core.Type_type = vx_core.V_type_from_project_pkgnamen_typenamen(
-						type_project,
-						lookuppkgnamen,
-						lookuptypenamen)
-					if type_type == vx_core.E_type {
-						println("Error:Missing (type :allowfunc) :func " + pathfuncn)
-						println(lookuppkgnamen + "/" + lookuptypenamen)
-					} else {
-						p_listallowtypes = append(p_listallowtypes, lookup_type)
+				var vxallowfuncs = vxtype.allowfuncs
+				if len(vxallowfuncs) > 0 {
+					for _, vxsubtype := range vxallowfuncs {
+						var lookuppkgnamen string = vxsubtype.pkgname
+						var lookuptypenamen string = vxsubtype.name
+						var lookup_type *vx_core.Type_type = vx_core.V_type_from_project_pkgnamen_typenamen(
+							type_project,
+							lookuppkgnamen,
+							lookuptypenamen)
+						if type_type == vx_core.E_type {
+							println("Error:Missing (type :allowfunc) :func " + pathfuncn)
+							println(lookuppkgnamen + "/" + lookuptypenamen)
+						} else {
+							allow_listtype = append(allow_listtype, lookup_type)
+						}
 					}
 				}
-			}
-			if len(p_listallowtypes) == 1 {
-				type_type.P_container = p_listallowtypes[0]
-			} else {
-				type_type.P_container = vx_core.T_any
+				if len(allow_listtype) > 0 {
+					switch type_type.P_path {
+					case "vx/core/constlist":
+						type_type.P_container = vx_core.T_const
+						allow_listtype = []*vx_core.Type_type{
+							type_type.P_container}
+					case "vx/core/typelist", "vx/core/typemap":
+						type_type.P_container = vx_core.T_type
+						allow_listtype = []*vx_core.Type_type{
+							type_type.P_container}
+					default:
+						if len(allow_listtype) == 1 {
+							type_type.P_container = allow_listtype[0]
+						} else {
+							type_type.P_container = vx_core.T_any
+						}
+					}
+					allow_typelist = vx_core.V_typelist_from_listtype(
+						allow_listtype)
+				}
 			}
 			var propertymap *vx_core.Type_varmap = type_type.P_propertymap
 			var listvxarg []vxarg = vxtype.properties
@@ -354,7 +403,7 @@ func project_linktype_package(
 			var _, okfunc = mapvxfunc[funcn]
 			if okfunc {
 			} else {
-				println("!!!(error :code typenotfound :name " + keyn + " :func " + pathfuncn)
+				//println("!!!(error :code typenotfound :name " + keyn + " :func " + pathfuncn)
 			}
 		}
 	}
@@ -374,75 +423,63 @@ func scope_from_vxlang(
 
 func type_from_vxtype(
 	type_vxtype *vxtype) *vx_core.Type_type {
-	var output *vx_core.Type_type = vx_core.E_type
-	switch NameFromType(type_vxtype) {
-	case "vx/core/any":
-		output = vx_core.T_any
-	case "vx/core/boolean":
-		output = vx_core.T_boolean
-	case "vx/core/const":
-		output = vx_core.T_const
-	case "vx/core/float":
-		output = vx_core.T_float
-	case "vx/core/int":
-		output = vx_core.T_int
-	case "vx/core/package":
-		output = vx_core.T_package
-	case "vx/core/project":
-		output = vx_core.T_project
-	case "vx/core/string":
-		output = vx_core.T_string
-	case "vx/core/type":
-		output = vx_core.T_type
-	default:
-		output = vx_core.V_create_type()
-		var suffix string = ""
-		if type_vxtype.isfunc {
-			var idx int = type_vxtype.vxfunc.idx
-			if idx > 0 {
-				suffix = "_" + vx_core.V_stringn_cast_intn(
-					idx)
+	var t_variable *vx_core.Type_type = vx_core.V_create_type()
+	var suffix string = ""
+	if type_vxtype.isfunc {
+		var idx int = type_vxtype.vxfunc.idx
+		if idx > 0 {
+			suffix = "_" + vx_core.V_stringn_cast_intn(
+				idx)
+		}
+	}
+	var name string = type_vxtype.name + suffix
+	var alias string = type_vxtype.alias + suffix
+	if alias == "" {
+		alias = name
+	}
+	var pkgname string = type_vxtype.pkgname
+	var extends string = type_vxtype.extends
+	/*
+		var allowtypes_typelist *vx_core.Type_typelist = vx_core.E_typelist
+		var container_type *vx_core.Type_type = vx_core.E_type
+		switch extends {
+		case ":list", ":map":
+			var listallowtype []*vx_core.Type_type = []*vx_core.Type_type{}
+			container_type = vx_core.T_any
+			var listallowvxtype []*vxtype = type_vxtype.allowtypes
+			if len(listallowvxtype) > 0 {
+				for _, allow_vxtype := range listallowvxtype {
+					var allow_type *vx_core.Type_type = vx_core.V_type_new_from_pkgnamen_namen_aliasn(
+						allow_vxtype.pkgname,
+						allow_vxtype.name,
+						allow_vxtype.alias)
+					listallowtype = append(listallowtype, allow_type)
+				}
+				allowtypes_typelist = vx_core.V_typelist_from_listtype(
+					listallowtype)
 			}
 		}
-		var name string = type_vxtype.name + suffix
-		var alias string = type_vxtype.alias + suffix
-		if alias == "" {
-			alias = name
-		}
-		var pkgname string = type_vxtype.pkgname
-		var path string = name
-		if pkgname != "" {
-			path = pkgname + "/" + name
-		}
-		var extends *vx_core.Type_string = vx_core.E_string
-		switch type_vxtype.extends {
-		case ":func":
-			extends = vx_core.C_extends_func
-		case ":list":
-			extends = vx_core.C_extends_list
-		case ":map":
-			extends = vx_core.C_extends_map
-		case ":struct":
-			extends = vx_core.C_extends_struct
-		}
-		output.P_name = name
-		output.P_pkgname = pkgname
-		output.P_alias = alias
-		output.P_extends = extends
-		output.P_path = path
-		output.P_propertymap = varmap_from_listvxarg(
-			type_vxtype.properties)
-	}
+		//	}
+	*/
+	var propertymap_varmap *vx_core.Type_varmap = varmap_from_listvxarg(
+		type_vxtype.properties)
+	var e_variable *vx_core.Type_any = vx_core.V_constructor_any()
+	vx_core.V_initialize_any(
+		e_variable)
+	e_variable.P_type = t_variable
+	vx_core.V_type_t_startup(
+		t_variable,
+		pkgname,
+		name,
+		alias,
+		extends,
+		e_variable)
+	//t_variable.P_container = container_type
+	//t_variable.P_allowtypes = allowtypes_typelist
+	t_variable.P_propertymap = propertymap_varmap
+	var output *vx_core.Type_type = t_variable
 	return output
 }
-
-/*
-func type_link_from_project_vxproject(
-	type_type *vx_core.Type_type,
-	type_project *vx_core.Type_project,
-	vxproject *vxproject) {
-}
-*/
 
 func varmap_from_listvxarg(
 	listvxarg []vxarg) *vx_core.Type_varmap {

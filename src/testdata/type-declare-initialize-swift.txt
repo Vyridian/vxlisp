@@ -3,6 +3,8 @@
   public static func v_initialize_any(
     _ value : Vx_Core.Type_any
   ) {
-    value.p_type = Vx_Core.t_any
     value.backref = value
+    value.refcount = 0
+    value.p_mixin = Vx_Core.e_mixin
+    value.p_type = Vx_Core.t_any
   }

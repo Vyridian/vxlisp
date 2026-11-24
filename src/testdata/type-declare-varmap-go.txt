@@ -1,0 +1,241 @@
+
+// (type varmap)
+type Type_varmap struct {
+	P_any     *Type_any
+	P_listkey []string
+	P_mapvar  map[string]*Type_var
+}
+
+// V_constructor_varmap
+func V_constructor_varmap() *Type_varmap {
+	var output *Type_varmap = new(Type_varmap)
+	return output
+}
+
+// V_create_varmap
+func V_create_varmap() *Type_varmap {
+	var output *Type_varmap = V_constructor_varmap()
+	V_initialize_varmap(
+		output)
+	return output
+}
+
+// V_initialize_varmap
+func V_initialize_varmap(
+	value *Type_varmap) {
+	value.P_any = V_any_from_type_backref(
+		T_varmap,
+		value)
+	value.P_listkey = []string{}
+	value.P_mapvar = map[string]*Type_var{}
+}
+
+// V_release_varmap
+func V_release_varmap(
+	value *Type_varmap) *Type_varmap {
+	if value != E_varmap {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_varmap = E_varmap
+	return output
+}
+
+// V_replace_varmap
+func V_replace_varmap(
+	old_value *Type_varmap,
+	new_value *Type_varmap) *Type_varmap {
+	var output *Type_varmap = new_value
+	if new_value != old_value {
+		V_release_varmap(
+			old_value)
+		V_reserve_varmap(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_varmap
+func V_reserve_varmap(
+	value *Type_varmap) *Type_varmap {
+	V_reserve_any(
+		value.P_any)
+	var output *Type_varmap = value
+	return output
+}
+
+// V_shutdown_varmap
+func V_shutdown_varmap(
+	value *Type_varmap) {
+	var listany []*Type_any = A_listany_any(
+		value.P_any)
+	V_release_listany(
+		listany)
+	value.P_listkey = nil
+	value.P_mapvar = nil
+	V_shutdown_any(
+		value.P_any)
+}
+
+// V_startup_varmap
+func V_startup_varmap() *Type_type {
+	var t_variable *Type_type = T_varmap
+	var e_variable *Type_varmap = E_varmap
+	V_initialize_varmap(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"varmap",
+		"varmap",
+		":map",
+		e_variable.P_any)
+	t_variable.P_container = T_var
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_copy_funcn = A_copy_varmap
+	type_generic.P_new_funcn = A_new_varmap
+	type_generic.P_get_keyn_funcn = A_get_keyn_varmap
+	type_generic.P_listkey_funcn = A_listkey_varmap
+	type_generic.P_mapany_funcn = A_mapany_varmap
+	t_variable.type_generic = type_generic
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_varmap
+func V_cast_varmap(
+	type_any *Type_any) *Type_varmap {
+	var output *Type_varmap = E_varmap
+	var value, ok = type_any.backref.(*Type_varmap)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_varmap
+func A_cast_varmap(
+	value *Type_varmap) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_clone_varmap
+func V_clone_varmap(
+	value *Type_varmap) *Type_varmap {
+	var output *Type_varmap = V_create_varmap()
+	return output
+}
+
+// V_copy_varmap
+func V_copy_varmap(
+	type_anylist *Type_anylist,
+	value *Type_varmap) *Type_varmap {
+	var output *Type_varmap = E_varmap
+	return output
+}
+
+// A_copy_varmap
+func A_copy_varmap(
+	type_anylist *Type_anylist,
+	type_any *Type_any) *Type_any {
+	var value *Type_varmap = V_cast_varmap(
+		type_any)
+	var copy_value *Type_varmap = V_copy_varmap(
+		type_anylist,
+		value)
+	var output *Type_any = copy_value.P_any
+	return output
+}
+
+// V_new_varmap
+func V_new_varmap(
+	type_anylist *Type_anylist) *Type_varmap {
+	var output *Type_varmap = V_copy_varmap(
+		type_anylist,
+		E_varmap)
+	return output
+}
+
+// A_new_varmap
+func A_new_varmap(
+	type_anylist *Type_anylist) *Type_any {
+	var value *Type_varmap = V_new_varmap(
+		type_anylist)
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_get_keyn_varmap
+func V_get_keyn_varmap(
+	keyn string,
+	value *Type_varmap) *Type_var {
+	var mapvalue map[string]*Type_var = value.P_mapvar
+	var output *Type_var = V_get_keyn_orelse(mapvalue, keyn, E_var)
+	return output
+}
+
+// A_get_keyn_varmap
+func A_get_keyn_varmap(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_varmap = V_cast_varmap(
+		type_any)
+	var item *Type_var = V_get_keyn_varmap(
+		keyn,
+		value)
+	var output *Type_any = item.P_any
+	return output
+}
+
+// V_listkey_varmap
+func V_listkey_varmap(
+	value *Type_varmap) []string {
+	var output []string = value.P_listkey
+	return output
+}
+
+// A_listkey_varmap
+func A_listkey_varmap(
+	type_any *Type_any) []string {
+	var value *Type_varmap = V_cast_varmap(
+		type_any)
+	var output []string = V_listkey_varmap(
+		value)
+	return output
+}
+
+// V_mapany_varmap
+func V_mapany_varmap(
+	value *Type_varmap) map[string]*Type_any {
+	var output map[string]*Type_any = map[string]*Type_any{}
+	var listkey []string = value.P_listkey
+	for _, keyn := range listkey {
+		var item_value *Type_var = V_get_keyn_varmap(
+			keyn,
+			value)
+		output[keyn] = item_value.P_any
+	}
+	return output
+}
+
+// A_mapany_varmap
+func A_mapany_varmap(
+	type_any *Type_any) map[string]*Type_any {
+	var value *Type_varmap = V_cast_varmap(
+		type_any)
+	var output map[string]*Type_any = V_mapany_varmap(
+		value)
+	return output
+}
+
+// F_varmap
+func F_varmap(
+	type_anylist *Type_anylist) *Type_varmap {
+	var output *Type_varmap = V_new_varmap(
+		type_anylist)
+	return output
+}
+
+var T_varmap *Type_type = V_constructor_type()
+var E_varmap *Type_varmap = V_constructor_varmap()

@@ -1,28 +1,32 @@
 
   // (type type)
-  public class Type_type {
+  public class Type_type : Equatable {
     var p_any : Vx_Core.Type_any!
     var type_generic : Vx_Core.Type_generic!
-    var p_path : String
-    var p_pkgname : String
-    var p_name : String
-    var p_alias : String
-    var p_idx : Int
-    var p_extends : Vx_Core.Type_string!
+    var p_path : String = ""
+    var p_pkgname : String = ""
+    var p_name : String = ""
+    var p_alias : String = ""
+    var p_idx : Int = 0
+    var p_extends : String = ""
     var p_empty : Vx_Core.Type_any!
     var p_propertymap : Vx_Core.Type_varmap!
     var p_container : Vx_Core.Type_type!
     var p_allowtypes : Vx_Core.Type_typelist!
-    var p_func : Vx_Core.Type_func!
-    var p_isnative : Bool
-    var p_prefix : String
+    var p_return_type : Vx_Core.Type_type!
+    var p_value : Vx_Core.Type_any!
+    var p_isnative : Bool = false
+    var p_prefix : String = ""
     public init() {}
+    public static func == (value1 : Type_type, value2 : Type_type) -> Bool {
+      return value1 === value2
+    }
   }
 
   // v_constructor_type
   public static func v_constructor_type(
   ) -> Vx_Core.Type_type {
-    Vx_Core.v_reserve_global()
+    Vx_Core.v_global_countup()
     let output : Vx_Core.Type_type = Vx_Core.Type_type()
     return output
   }
@@ -49,12 +53,13 @@
     value.p_name = ""
     value.p_alias = ""
     value.p_idx = 0
-    value.p_extends = Vx_Core.e_string
+    value.p_extends = ""
     value.p_empty = Vx_Core.e_any
     value.p_propertymap = Vx_Core.e_varmap
     value.p_container = Vx_Core.e_type
     value.p_allowtypes = Vx_Core.e_typelist
-    value.p_func = Vx_Core.e_func
+    value.p_return_type = Vx_Core.e_type
+    value.p_value = Vx_Core.e_any
     value.p_isnative = false
     value.p_prefix = ""
   }
@@ -68,6 +73,21 @@
         value.p_any)
     }
     let output : Vx_Core.Type_type = Vx_Core.e_type
+    return output
+  }
+
+  // v_replace_type
+  public static func v_replace_type(
+    _ old_value : Vx_Core.Type_type,
+    _ new_value : Vx_Core.Type_type
+  ) -> Vx_Core.Type_type {
+    var output : Vx_Core.Type_type = new_value
+    if new_value !== old_value {
+      Vx_Core.v_release_type(
+        old_value)
+      Vx_Core.v_reserve_type(
+        new_value)
+    }
     return output
   }
 
@@ -92,8 +112,7 @@
     value.p_name = ""
     value.p_alias = ""
     value.p_idx = 0
-    value.p_extends = Vx_Core.v_release_string(
-      value.p_extends)
+    value.p_extends = ""
     value.p_empty = Vx_Core.v_release_any(
       value.p_empty)
     value.p_propertymap = Vx_Core.v_release_varmap(
@@ -101,13 +120,14 @@
     value.p_container = Vx_Core.e_type
     value.p_allowtypes = Vx_Core.v_release_typelist(
       value.p_allowtypes)
-    value.p_func = Vx_Core.v_release_func(
-      value.p_func)
+    value.p_return_type = Vx_Core.e_type
+    value.p_value = Vx_Core.v_release_any(
+      value.p_value)
     value.p_isnative = false
     value.p_prefix = ""
     Vx_Core.v_shutdown_any(
       value.p_any)
-    Vx_Core.v_release_global()
+    Vx_Core.v_global_countdown()
   }
 
   // v_startup_type
@@ -122,7 +142,7 @@
       "vx/core",
       "type",
       "type",
-      Vx_Core.e_string,
+      "",
       e_variable.p_any)
     t_variable.p_propertymap = Vx_Core.v_varmap_from_listvar(
       [
@@ -146,7 +166,7 @@
           Vx_Core.t_intn),
         Vx_Core.v_var_new_public_from_namen_type(
           "extends",
-          Vx_Core.t_string),
+          Vx_Core.t_stringn),
         Vx_Core.v_var_new_public_from_namen_type(
           "empty",
           Vx_Core.t_any),
@@ -160,8 +180,11 @@
           "allowtypes",
           Vx_Core.t_typelist),
         Vx_Core.v_var_new_public_from_namen_type(
-          "func",
-          Vx_Core.t_func),
+          "return-type",
+          Vx_Core.t_type),
+        Vx_Core.v_var_new_public_from_namen_type(
+          "value",
+          Vx_Core.t_any),
         Vx_Core.v_var_new_public_from_namen_type(
           "isnative",
           Vx_Core.t_booleann),

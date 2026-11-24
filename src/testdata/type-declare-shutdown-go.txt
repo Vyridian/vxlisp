@@ -3,17 +3,11 @@
 func V_shutdown_any(
 	value *Type_any) {
 	value.backref = nil
-	var type_msgblock *Type_msgblock = value.P_msgblock
-	if type_msgblock != E_msgblock {
-		value.P_msgblock = E_msgblock
-		V_release_any(
-			type_msgblock.P_any)
-	}
-	var type_const *Type_const = value.P_const
-	if type_const != E_const {
-		value.P_const = E_const
-		V_release_any(
-			type_const.P_any)
+	value.refcount = 0
+	var type_mixin *Type_mixin = value.P_mixin
+	if type_mixin != E_mixin {
+		value.P_mixin = V_release_mixin(
+			type_mixin)
 	}
 	value.P_type = E_type
 }

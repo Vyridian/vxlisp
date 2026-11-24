@@ -1,0 +1,305 @@
+
+// (type var)
+type Type_var struct {
+	P_any      *Type_any
+	P_pkgname  *Type_string
+	P_name     *Type_string
+	P_type     *Type_type
+	P_value    *Type_any
+	P_mutable  *Type_boolean
+	P_nullable *Type_boolean
+	P_private  *Type_boolean
+	P_public   *Type_boolean
+	P_static   *Type_boolean
+}
+
+// V_constructor_var
+func V_constructor_var() *Type_var {
+	var output *Type_var = new(Type_var)
+	return output
+}
+
+// V_create_var
+func V_create_var() *Type_var {
+	var output *Type_var = V_constructor_var()
+	V_initialize_var(
+		output)
+	return output
+}
+
+// V_initialize_var
+func V_initialize_var(
+	value *Type_var) {
+	value.P_any = V_any_from_type_backref(
+		T_var,
+		value)
+	value.P_pkgname = E_string
+	value.P_name = E_string
+	value.P_type = E_type
+	value.P_value = E_any
+	value.P_mutable = C_false
+	value.P_nullable = C_false
+	value.P_private = C_false
+	value.P_public = C_false
+	value.P_static = C_false
+}
+
+// V_release_var
+func V_release_var(
+	value *Type_var) *Type_var {
+	if value != E_var {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_var = E_var
+	return output
+}
+
+// V_replace_var
+func V_replace_var(
+	old_value *Type_var,
+	new_value *Type_var) *Type_var {
+	var output *Type_var = new_value
+	if new_value != old_value {
+		V_release_var(
+			old_value)
+		V_reserve_var(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_var
+func V_reserve_var(
+	value *Type_var) *Type_var {
+	V_reserve_any(
+		value.P_any)
+	var output *Type_var = value
+	return output
+}
+
+// V_shutdown_var
+func V_shutdown_var(
+	value *Type_var) {
+	value.P_pkgname = V_release_string(
+		value.P_pkgname)
+	value.P_name = V_release_string(
+		value.P_name)
+	value.P_type = E_type
+	value.P_value = V_release_any(
+		value.P_value)
+	value.P_mutable = V_release_boolean(
+		value.P_mutable)
+	value.P_nullable = V_release_boolean(
+		value.P_nullable)
+	value.P_private = V_release_boolean(
+		value.P_private)
+	value.P_public = V_release_boolean(
+		value.P_public)
+	value.P_static = V_release_boolean(
+		value.P_static)
+	V_shutdown_any(
+		value.P_any)
+}
+
+// V_startup_var
+func V_startup_var() *Type_type {
+	var t_variable *Type_type = T_var
+	var e_variable *Type_var = E_var
+	V_initialize_var(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"var",
+		"var",
+		":struct",
+		e_variable.P_any)
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"pkgname",
+				T_string),
+			V_var_new_public_from_namen_type(
+				"name",
+				T_string),
+			V_var_new_public_from_namen_type(
+				"type",
+				T_type),
+			V_var_new_public_from_namen_type(
+				"value",
+				T_any),
+			V_var_new_public_from_namen_type(
+				"mutable",
+				T_boolean),
+			V_var_new_public_from_namen_type(
+				"nullable",
+				T_boolean),
+			V_var_new_public_from_namen_type(
+				"private",
+				T_boolean),
+			V_var_new_public_from_namen_type(
+				"public",
+				T_boolean),
+			V_var_new_public_from_namen_type(
+				"static",
+				T_boolean)})
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_copy_funcn = A_copy_var
+	type_generic.P_new_funcn = A_new_var
+	type_generic.P_get_keyn_funcn = A_get_keyn_var
+	type_generic.P_mapany_funcn = A_mapany_var
+	t_variable.type_generic = type_generic
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_var
+func V_cast_var(
+	type_any *Type_any) *Type_var {
+	var output *Type_var = E_var
+	var value, ok = type_any.backref.(*Type_var)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_var
+func A_cast_var(
+	value *Type_var) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_clone_var
+func V_clone_var(
+	value *Type_var) *Type_var {
+	var output *Type_var = V_create_var()
+	return output
+}
+
+// V_copy_var
+func V_copy_var(
+	type_anylist *Type_anylist,
+	value *Type_var) *Type_var {
+	var output *Type_var = E_var
+	return output
+}
+
+// A_copy_var
+func A_copy_var(
+	type_anylist *Type_anylist,
+	type_any *Type_any) *Type_any {
+	var value *Type_var = V_cast_var(
+		type_any)
+	var copy_value *Type_var = V_copy_var(
+		type_anylist,
+		value)
+	var output *Type_any = copy_value.P_any
+	return output
+}
+
+// V_new_var
+func V_new_var(
+	type_anylist *Type_anylist) *Type_var {
+	var output *Type_var = V_copy_var(
+		type_anylist,
+		E_var)
+	return output
+}
+
+// A_new_var
+func A_new_var(
+	type_anylist *Type_anylist) *Type_any {
+	var value *Type_var = V_new_var(
+		type_anylist)
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_get_keyn_var
+func V_get_keyn_var(
+	keyn string,
+	value *Type_var) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "pkgname":
+		output = A_cast_string(
+			value.P_pkgname)
+	case "name":
+		output = A_cast_string(
+			value.P_name)
+	case "type":
+		output = A_cast_type(
+			value.P_type)
+	case "value":
+		output = value.P_value
+	case "mutable":
+		output = A_cast_boolean(
+			value.P_mutable)
+	case "nullable":
+		output = A_cast_boolean(
+			value.P_nullable)
+	case "private":
+		output = A_cast_boolean(
+			value.P_private)
+	case "public":
+		output = A_cast_boolean(
+			value.P_public)
+	case "static":
+		output = A_cast_boolean(
+			value.P_static)
+	}
+	return output
+}
+
+// A_get_keyn_var
+func A_get_keyn_var(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_var = V_cast_var(
+		type_any)
+	var output *Type_any = V_get_keyn_var(
+		keyn,
+		value)
+	return output
+}
+
+// V_mapany_var
+func V_mapany_var(
+	value *Type_var) map[string]*Type_any {
+	var output map[string]*Type_any = map[string]*Type_any{}
+	var listkey []string = A_listkey_any(
+		value.P_any)
+	for _, keyn := range listkey {
+		var item_value *Type_any = V_get_keyn_var(
+			keyn,
+			value)
+		if item_value != E_any {
+			output[keyn] = item_value
+		}
+	}
+	return output
+}
+
+// A_mapany_var
+func A_mapany_var(
+	type_any *Type_any) map[string]*Type_any {
+	var value *Type_var = V_cast_var(
+		type_any)
+	var output map[string]*Type_any = V_mapany_var(
+		value)
+	return output
+}
+
+// F_var
+func F_var(
+	type_anylist *Type_anylist) *Type_var {
+	var output *Type_var = V_new_var(
+		type_anylist)
+	return output
+}
+
+var T_var *Type_type = V_constructor_type()
+var E_var *Type_var = V_constructor_var()

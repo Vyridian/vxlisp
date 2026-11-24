@@ -1,0 +1,237 @@
+
+// (type global)
+type Type_global struct {
+	P_any      *Type_any
+	P_refcount int
+	P_project  *Type_project
+}
+
+// V_constructor_global
+func V_constructor_global() *Type_global {
+	var output *Type_global = new(Type_global)
+	return output
+}
+
+// V_create_global
+func V_create_global() *Type_global {
+	var output *Type_global = V_constructor_global()
+	V_initialize_global(
+		output)
+	return output
+}
+
+// V_initialize_global
+func V_initialize_global(
+	value *Type_global) {
+	value.P_any = V_any_from_type_backref(
+		T_global,
+		value)
+	value.P_refcount = 0
+	value.P_project = E_project
+}
+
+// V_release_global
+func V_release_global(
+	value *Type_global) *Type_global {
+	if value != E_global {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_global = E_global
+	return output
+}
+
+// V_replace_global
+func V_replace_global(
+	old_value *Type_global,
+	new_value *Type_global) *Type_global {
+	var output *Type_global = new_value
+	if new_value != old_value {
+		V_release_global(
+			old_value)
+		V_reserve_global(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_global
+func V_reserve_global(
+	value *Type_global) *Type_global {
+	V_reserve_any(
+		value.P_any)
+	var output *Type_global = value
+	return output
+}
+
+// V_shutdown_global
+func V_shutdown_global(
+	value *Type_global) {
+	value.P_refcount = 0
+	value.P_project = V_release_project(
+		value.P_project)
+	V_shutdown_any(
+		value.P_any)
+}
+
+// V_startup_global
+func V_startup_global() *Type_type {
+	var t_variable *Type_type = T_global
+	var e_variable *Type_global = E_global
+	V_initialize_global(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"global",
+		"global",
+		":struct",
+		e_variable.P_any)
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"refcount",
+				T_intn),
+			V_var_new_public_from_namen_type(
+				"project",
+				T_project)})
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_copy_funcn = A_copy_global
+	type_generic.P_new_funcn = A_new_global
+	type_generic.P_get_keyn_funcn = A_get_keyn_global
+	type_generic.P_mapany_funcn = A_mapany_global
+	t_variable.type_generic = type_generic
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_global
+func V_cast_global(
+	type_any *Type_any) *Type_global {
+	var output *Type_global = E_global
+	var value, ok = type_any.backref.(*Type_global)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_global
+func A_cast_global(
+	value *Type_global) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_clone_global
+func V_clone_global(
+	value *Type_global) *Type_global {
+	var output *Type_global = V_create_global()
+	return output
+}
+
+// V_copy_global
+func V_copy_global(
+	type_anylist *Type_anylist,
+	value *Type_global) *Type_global {
+	var output *Type_global = E_global
+	return output
+}
+
+// A_copy_global
+func A_copy_global(
+	type_anylist *Type_anylist,
+	type_any *Type_any) *Type_any {
+	var value *Type_global = V_cast_global(
+		type_any)
+	var copy_value *Type_global = V_copy_global(
+		type_anylist,
+		value)
+	var output *Type_any = copy_value.P_any
+	return output
+}
+
+// V_new_global
+func V_new_global(
+	type_anylist *Type_anylist) *Type_global {
+	var output *Type_global = V_copy_global(
+		type_anylist,
+		E_global)
+	return output
+}
+
+// A_new_global
+func A_new_global(
+	type_anylist *Type_anylist) *Type_any {
+	var value *Type_global = V_new_global(
+		type_anylist)
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_get_keyn_global
+func V_get_keyn_global(
+	keyn string,
+	value *Type_global) *Type_any {
+	var output *Type_any = E_any
+	switch keyn {
+	case "refcount":
+		output = A_cast_int(
+			V_int_cast_intn(
+				value.P_refcount))
+	case "project":
+		output = A_cast_project(
+			value.P_project)
+	}
+	return output
+}
+
+// A_get_keyn_global
+func A_get_keyn_global(
+	keyn string,
+	type_any *Type_any) *Type_any {
+	var value *Type_global = V_cast_global(
+		type_any)
+	var output *Type_any = V_get_keyn_global(
+		keyn,
+		value)
+	return output
+}
+
+// V_mapany_global
+func V_mapany_global(
+	value *Type_global) map[string]*Type_any {
+	var output map[string]*Type_any = map[string]*Type_any{}
+	var listkey []string = A_listkey_any(
+		value.P_any)
+	for _, keyn := range listkey {
+		var item_value *Type_any = V_get_keyn_global(
+			keyn,
+			value)
+		if item_value != E_any {
+			output[keyn] = item_value
+		}
+	}
+	return output
+}
+
+// A_mapany_global
+func A_mapany_global(
+	type_any *Type_any) map[string]*Type_any {
+	var value *Type_global = V_cast_global(
+		type_any)
+	var output map[string]*Type_any = V_mapany_global(
+		value)
+	return output
+}
+
+// F_global
+func F_global(
+	type_anylist *Type_anylist) *Type_global {
+	var output *Type_global = V_new_global(
+		type_anylist)
+	return output
+}
+
+var T_global *Type_type = V_constructor_type()
+var E_global *Type_global = V_constructor_global()

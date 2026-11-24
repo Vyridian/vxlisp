@@ -39,6 +39,20 @@ func V_release_string(
 	return output
 }
 
+// V_replace_string
+func V_replace_string(
+	old_value *Type_string,
+	new_value *Type_string) *Type_string {
+	var output *Type_string = new_value
+	if new_value != old_value {
+		V_release_string(
+			old_value)
+		V_reserve_string(
+			new_value)
+	}
+	return output
+}
+
 // V_reserve_string
 func V_reserve_string(
 	value *Type_string) *Type_string {
@@ -67,7 +81,7 @@ func V_startup_string() *Type_type {
 		"vx/core",
 		"string",
 		"string",
-		E_string,
+		"",
 		e_variable.P_any)
 	t_variable.P_propertymap = V_varmap_from_listvar(
 		[]*Type_var{

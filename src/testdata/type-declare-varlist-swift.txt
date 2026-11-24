@@ -1,0 +1,259 @@
+
+  // (type varlist)
+  public class Type_varlist : Equatable {
+    var p_any : Vx_Core.Type_any!
+    var p_listvar : [Vx_Core.Type_var]!
+    public init() {}
+    public static func == (value1 : Type_varlist, value2 : Type_varlist) -> Bool {
+      return value1 === value2
+    }
+  }
+
+  // v_constructor_varlist
+  public static func v_constructor_varlist(
+  ) -> Vx_Core.Type_varlist {
+    Vx_Core.v_global_countup()
+    let output : Vx_Core.Type_varlist = Vx_Core.Type_varlist()
+    return output
+  }
+
+  // v_create_varlist
+  public static func v_create_varlist(
+  ) -> Vx_Core.Type_varlist {
+    var output : Vx_Core.Type_varlist = Vx_Core.v_constructor_varlist()
+    Vx_Core.v_initialize_varlist(
+      output)
+    return output
+  }
+
+  // v_initialize_varlist
+  public static func v_initialize_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) {
+    value.p_any = Vx_Core.v_any_from_type_backref(
+      Vx_Core.t_varlist,
+      value)
+    value.p_listvar = []
+  }
+
+  // v_release_varlist
+  public static func v_release_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_varlist {
+    if value !== Vx_Core.e_varlist {
+      Vx_Core.v_release_any(
+        value.p_any)
+    }
+    let output : Vx_Core.Type_varlist = Vx_Core.e_varlist
+    return output
+  }
+
+  // v_replace_varlist
+  public static func v_replace_varlist(
+    _ old_value : Vx_Core.Type_varlist,
+    _ new_value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_varlist {
+    var output : Vx_Core.Type_varlist = new_value
+    if new_value !== old_value {
+      Vx_Core.v_release_varlist(
+        old_value)
+      Vx_Core.v_reserve_varlist(
+        new_value)
+    }
+    return output
+  }
+
+  // v_reserve_varlist
+  public static func v_reserve_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_varlist {
+    Vx_Core.v_reserve_any(
+      value.p_any)
+    let output : Vx_Core.Type_varlist = value
+    return output
+  }
+
+  // v_shutdown_varlist
+  public static func v_shutdown_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) {
+    let listany : [Vx_Core.Type_any] = Vx_Core.a_listany_any(
+      value.p_any)
+    Vx_Core.v_release_listany(
+      listany)
+    value.p_listvar = nil
+    Vx_Core.v_shutdown_any(
+      value.p_any)
+    Vx_Core.v_global_countdown()
+  }
+
+  // v_startup_varlist
+  public static func v_startup_varlist(
+  ) -> Vx_Core.Type_type {
+    var t_variable : Vx_Core.Type_type = Vx_Core.t_varlist
+    var e_variable : Vx_Core.Type_varlist = Vx_Core.e_varlist
+    Vx_Core.v_initialize_varlist(
+      e_variable)
+    Vx_Core.v_type_t_startup(
+      t_variable,
+      "vx/core",
+      "varlist",
+      "varlist",
+      ":list",
+      e_variable.p_any)
+    t_variable.p_container = Vx_Core.t_var
+    var type_generic : Vx_Core.Type_generic = Vx_Core.v_create_generic()
+    type_generic.p_copy_funcn = Vx_Core.a_copy_varlist
+    type_generic.p_new_funcn = Vx_Core.a_new_varlist
+    type_generic.p_get_indexn_funcn = Vx_Core.a_get_indexn_varlist
+    type_generic.p_listany_funcn = Vx_Core.a_listany_varlist
+    t_variable.type_generic = type_generic
+    let output : Vx_Core.Type_type = t_variable
+    return output
+  }
+
+  // v_cast_varlist
+  public static func v_cast_varlist(
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_varlist {
+    var output : Vx_Core.Type_varlist = Vx_Core.e_varlist
+    if type_any.p_type === Vx_Core.t_varlist {
+      output = unsafeBitCast(type_any.backref, to: Vx_Core.Type_varlist.self)
+    }
+    return output
+  }
+
+  // a_cast_varlist
+  public static func a_cast_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_any {
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_clone_varlist
+  public static func v_clone_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_varlist {
+    var output : Vx_Core.Type_varlist = Vx_Core.v_create_varlist()
+    return output
+  }
+
+  // v_copy_varlist
+  public static func v_copy_varlist(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_varlist {
+    let output : Vx_Core.Type_varlist = Vx_Core.e_varlist
+    return output
+  }
+
+  // a_copy_varlist
+  public static func a_copy_varlist(
+    _ type_anylist : Vx_Core.Type_anylist,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_varlist = Vx_Core.v_cast_varlist(
+      type_any)
+    let copy_value : Vx_Core.Type_varlist = Vx_Core.v_copy_varlist(
+      type_anylist,
+      value)
+    let output : Vx_Core.Type_any = copy_value.p_any
+    return output
+  }
+
+  // v_new_varlist
+  public static func v_new_varlist(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_varlist {
+    let output : Vx_Core.Type_varlist = Vx_Core.v_copy_varlist(
+      type_anylist,
+      Vx_Core.e_varlist)
+    return output
+  }
+
+  // a_new_varlist
+  public static func a_new_varlist(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_varlist = Vx_Core.v_new_varlist(
+      type_anylist)
+    let output : Vx_Core.Type_any = value.p_any
+    return output
+  }
+
+  // v_get_indexn_varlist
+  public static func v_get_indexn_varlist(
+    _ indexn : Int,
+    _ value : Vx_Core.Type_varlist
+  ) -> Vx_Core.Type_var {
+    var output : Vx_Core.Type_var = Vx_Core.e_var
+    let listitem : [Vx_Core.Type_var] = value.p_listvar
+    if listitem.count <= indexn {
+      let offsetn : Int = indexn -
+        1
+      let item : Vx_Core.Type_var = listitem[offsetn]
+      output = item
+    }
+    return output
+  }
+
+  // a_get_indexn_varlist
+  public static func a_get_indexn_varlist(
+    _ indexn : Int,
+    _ type_any : Vx_Core.Type_any
+  ) -> Vx_Core.Type_any {
+    let value : Vx_Core.Type_varlist = Vx_Core.v_cast_varlist(
+      type_any)
+    let item : Vx_Core.Type_var = Vx_Core.v_get_indexn_varlist(
+      indexn,
+      value)
+    let output : Vx_Core.Type_any = item.p_any
+    return output
+  }
+
+  // v_listany_varlist
+  public static func v_listany_varlist(
+    _ value : Vx_Core.Type_varlist
+  ) -> [Vx_Core.Type_any] {
+    var output : [Vx_Core.Type_any] = []
+    let listvar : [Vx_Core.Type_var] = value.p_listvar
+    for item in listvar {
+      output.append(item.p_any)
+    }
+    return output
+  }
+
+  // a_listany_varlist
+  public static func a_listany_varlist(
+    _ type_any : Vx_Core.Type_any
+  ) -> [Vx_Core.Type_any] {
+    let value : Vx_Core.Type_varlist = Vx_Core.v_cast_varlist(
+      type_any)
+    let output : [Vx_Core.Type_any] = Vx_Core.v_listany_varlist(
+      value)
+    return output
+  }
+
+  // v_listany_from_listvar_varlist
+  public static func v_listany_from_listvar_varlist(
+    _ listvar : [Vx_Core.Type_var]
+  ) -> [Vx_Core.Type_any] {
+    var output : [Vx_Core.Type_any] = []
+    for value in listvar {
+      output.append(value.p_any)
+    }
+    return output
+  }
+
+  // f_varlist
+  public static func f_varlist(
+    _ type_anylist : Vx_Core.Type_anylist
+  ) -> Vx_Core.Type_varlist {
+    let output : Vx_Core.Type_varlist = Vx_Core.v_new_varlist(
+      type_anylist)
+    return output
+  }
+
+  public static let t_varlist : Vx_Core.Type_type = Vx_Core.v_constructor_type()
+  public static let e_varlist : Vx_Core.Type_varlist = Vx_Core.v_constructor_varlist()

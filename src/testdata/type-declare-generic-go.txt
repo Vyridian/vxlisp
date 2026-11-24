@@ -1,0 +1,252 @@
+
+type Type_cast_funcn func(type_type *Type_type, type_any *Type_any) *Type_any
+type Type_code_funcn func(type_scope *Type_scope, indent int, path string, type_any *Type_any) string
+type Type_copy_funcn func(type_anylist *Type_anylist, type_any *Type_any) *Type_any
+type Type_count_funcn func(type_any *Type_any) int
+type Type_get_keyn_funcn func(keyn string, type_any *Type_any) *Type_any
+type Type_get_indexn_funcn func(indexn int, type_any *Type_any) *Type_any
+type Type_listany_funcn func(type_any *Type_any) []*Type_any
+type Type_listkey_funcn func(type_any *Type_any) []string
+type Type_mapany_funcn func(type_any *Type_any) map[string]*Type_any
+type Type_new_funcn func(type_anylist *Type_anylist) *Type_any
+type Type_run_funcn func(type_anylist *Type_anylist) *Type_any
+type Type_set_anymap_funcn func(type_anymap *Type_anymap, type_any *Type_any) *Type_any
+type Type_set_keyn_funcn func(keyn string, value *Type_any, type_any *Type_any) *Type_any
+type Type_set_indexn_funcn func(indexn int, value *Type_any, type_any *Type_any) *Type_any
+type Type_shutdown_funcn func(type_any *Type_any)
+type Type_value_funcn func(type_scope *Type_scope, type_type *Type_type) *Type_any
+
+// (type generic)
+type Type_generic struct {
+	P_any              *Type_any
+	P_cast_funcn       Type_cast_funcn
+	P_code_funcn       Type_code_funcn
+	P_copy_funcn       Type_copy_funcn
+	P_count_funcn      Type_count_funcn
+	P_get_keyn_funcn   Type_get_keyn_funcn
+	P_get_indexn_funcn Type_get_indexn_funcn
+	P_listany_funcn    Type_listany_funcn
+	P_listkey_funcn    Type_listkey_funcn
+	P_mapany_funcn     Type_mapany_funcn
+	P_new_funcn        Type_new_funcn
+	P_run_funcn        Type_run_funcn
+	P_set_anymap_funcn Type_set_anymap_funcn
+	P_set_keyn_funcn   Type_set_keyn_funcn
+	P_set_indexn_funcn Type_set_indexn_funcn
+	P_shutdown_funcn   Type_shutdown_funcn
+	P_value_funcn      Type_value_funcn
+}
+
+// V_constructor_generic
+func V_constructor_generic() *Type_generic {
+	var output *Type_generic = new(Type_generic)
+	return output
+}
+
+// V_create_generic
+func V_create_generic() *Type_generic {
+	var output *Type_generic = V_constructor_generic()
+	V_initialize_generic(
+		output)
+	return output
+}
+
+// V_initialize_generic
+func V_initialize_generic(
+	value *Type_generic) {
+	value.P_any = V_any_from_type_backref(
+		T_generic,
+		value)
+	value.P_cast_funcn = nil
+	value.P_code_funcn = nil
+	value.P_copy_funcn = nil
+	value.P_count_funcn = nil
+	value.P_get_keyn_funcn = nil
+	value.P_get_indexn_funcn = nil
+	value.P_listany_funcn = nil
+	value.P_listkey_funcn = nil
+	value.P_mapany_funcn = nil
+	value.P_new_funcn = nil
+	value.P_run_funcn = nil
+	value.P_set_anymap_funcn = nil
+	value.P_set_keyn_funcn = nil
+	value.P_set_indexn_funcn = nil
+	value.P_shutdown_funcn = nil
+	value.P_value_funcn = nil
+}
+
+// V_release_generic
+func V_release_generic(
+	value *Type_generic) *Type_generic {
+	if value != E_generic {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_generic = E_generic
+	return output
+}
+
+// V_shutdown_generic
+func V_shutdown_generic(
+	value *Type_generic) {
+	value.P_cast_funcn = nil
+	value.P_code_funcn = nil
+	value.P_copy_funcn = nil
+	value.P_count_funcn = nil
+	value.P_get_keyn_funcn = nil
+	value.P_get_indexn_funcn = nil
+	value.P_listany_funcn = nil
+	value.P_listkey_funcn = nil
+	value.P_mapany_funcn = nil
+	value.P_new_funcn = nil
+	value.P_run_funcn = nil
+	value.P_set_anymap_funcn = nil
+	value.P_set_keyn_funcn = nil
+	value.P_set_indexn_funcn = nil
+	value.P_shutdown_funcn = nil
+	value.P_value_funcn = nil
+	V_shutdown_any(
+		value.P_any)
+}
+
+// V_startup_generic
+func V_startup_generic() *Type_type {
+	var t_variable *Type_type = T_generic
+	var e_variable *Type_generic = E_generic
+	V_initialize_generic(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"generic",
+		"generic",
+		"",
+		e_variable.P_any)
+	t_variable.P_propertymap = V_varmap_from_listvar(
+		[]*Type_var{
+			V_var_new_public_from_namen_type(
+				"cast-funcn",
+				T_cast_funcn),
+			V_var_new_public_from_namen_type(
+				"code-funcn",
+				T_code_funcn),
+			V_var_new_public_from_namen_type(
+				"copy-funcn",
+				T_copy_funcn),
+			V_var_new_public_from_namen_type(
+				"count-funcn",
+				T_count_funcn),
+			V_var_new_public_from_namen_type(
+				"get-keyn-funcn",
+				T_get_keyn_funcn),
+			V_var_new_public_from_namen_type(
+				"get-indexn-funcn",
+				T_get_indexn_funcn),
+			V_var_new_public_from_namen_type(
+				"listany-funcn",
+				T_listany_funcn),
+			V_var_new_public_from_namen_type(
+				"listkey-funcn",
+				T_listkeyn_funcn),
+			V_var_new_public_from_namen_type(
+				"mapany-funcn",
+				T_mapany_funcn),
+			V_var_new_public_from_namen_type(
+				"new-funcn",
+				T_new_funcn),
+			V_var_new_public_from_namen_type(
+				"run-funcn",
+				T_run_funcn),
+			V_var_new_public_from_namen_type(
+				"set-anymap-funcn",
+				T_set_anymap_funcn),
+			V_var_new_public_from_namen_type(
+				"set-keyn-funcn",
+				T_set_keyn_funcn),
+			V_var_new_public_from_namen_type(
+				"set-indexn-funcn",
+				T_set_indexn_funcn),
+			V_var_new_public_from_namen_type(
+				"shutdown-funcn",
+				T_shutdown_funcn),
+			V_var_new_public_from_namen_type(
+				"value-funcn",
+				T_value_funcn)})
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_generic
+func V_cast_generic(
+	type_any *Type_any) *Type_generic {
+	var output *Type_generic = E_generic
+	var value, ok = type_any.backref.(*Type_generic)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_generic
+func A_cast_generic(
+	value *Type_generic) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_clone_generic
+func V_clone_generic(
+	value *Type_generic) *Type_generic {
+	var output *Type_generic = V_create_generic()
+	return output
+}
+
+// V_copy_generic
+func V_copy_generic(
+	type_anylist *Type_anylist,
+	value *Type_generic) *Type_generic {
+	var output *Type_generic = E_generic
+	return output
+}
+
+// A_copy_generic
+func A_copy_generic(
+	type_anylist *Type_anylist,
+	type_any *Type_any) *Type_any {
+	var value *Type_generic = V_cast_generic(
+		type_any)
+	var copy_value *Type_generic = V_copy_generic(
+		type_anylist,
+		value)
+	var output *Type_any = copy_value.P_any
+	return output
+}
+
+// V_new_generic
+func V_new_generic(
+	type_anylist *Type_anylist) *Type_generic {
+	var output *Type_generic = V_copy_generic(
+		type_anylist,
+		E_generic)
+	return output
+}
+
+// A_new_generic
+func A_new_generic(
+	type_anylist *Type_anylist) *Type_any {
+	var value *Type_generic = V_new_generic(
+		type_anylist)
+	var output *Type_any = value.P_any
+	return output
+}
+
+// F_generic
+func F_generic(
+	type_anylist *Type_anylist) *Type_generic {
+	var output *Type_generic = V_new_generic(
+		type_anylist)
+	return output
+}
+
+var T_generic *Type_type = V_constructor_type()
+var E_generic *Type_generic = V_constructor_generic()

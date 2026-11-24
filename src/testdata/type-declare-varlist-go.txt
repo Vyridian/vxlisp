@@ -1,0 +1,233 @@
+
+// (type varlist)
+type Type_varlist struct {
+	P_any     *Type_any
+	P_listvar []*Type_var
+}
+
+// V_constructor_varlist
+func V_constructor_varlist() *Type_varlist {
+	var output *Type_varlist = new(Type_varlist)
+	return output
+}
+
+// V_create_varlist
+func V_create_varlist() *Type_varlist {
+	var output *Type_varlist = V_constructor_varlist()
+	V_initialize_varlist(
+		output)
+	return output
+}
+
+// V_initialize_varlist
+func V_initialize_varlist(
+	value *Type_varlist) {
+	value.P_any = V_any_from_type_backref(
+		T_varlist,
+		value)
+	value.P_listvar = []*Type_var{}
+}
+
+// V_release_varlist
+func V_release_varlist(
+	value *Type_varlist) *Type_varlist {
+	if value != E_varlist {
+		V_release_any(
+			value.P_any)
+	}
+	var output *Type_varlist = E_varlist
+	return output
+}
+
+// V_replace_varlist
+func V_replace_varlist(
+	old_value *Type_varlist,
+	new_value *Type_varlist) *Type_varlist {
+	var output *Type_varlist = new_value
+	if new_value != old_value {
+		V_release_varlist(
+			old_value)
+		V_reserve_varlist(
+			new_value)
+	}
+	return output
+}
+
+// V_reserve_varlist
+func V_reserve_varlist(
+	value *Type_varlist) *Type_varlist {
+	V_reserve_any(
+		value.P_any)
+	var output *Type_varlist = value
+	return output
+}
+
+// V_shutdown_varlist
+func V_shutdown_varlist(
+	value *Type_varlist) {
+	var listany []*Type_any = A_listany_any(
+		value.P_any)
+	V_release_listany(
+		listany)
+	value.P_listvar = nil
+	V_shutdown_any(
+		value.P_any)
+}
+
+// V_startup_varlist
+func V_startup_varlist() *Type_type {
+	var t_variable *Type_type = T_varlist
+	var e_variable *Type_varlist = E_varlist
+	V_initialize_varlist(
+		e_variable)
+	V_type_t_startup(
+		t_variable,
+		"vx/core",
+		"varlist",
+		"varlist",
+		":list",
+		e_variable.P_any)
+	t_variable.P_container = T_var
+	var type_generic *Type_generic = V_create_generic()
+	type_generic.P_copy_funcn = A_copy_varlist
+	type_generic.P_new_funcn = A_new_varlist
+	type_generic.P_get_indexn_funcn = A_get_indexn_varlist
+	type_generic.P_listany_funcn = A_listany_varlist
+	t_variable.type_generic = type_generic
+	var output *Type_type = t_variable
+	return output
+}
+
+// V_cast_varlist
+func V_cast_varlist(
+	type_any *Type_any) *Type_varlist {
+	var output *Type_varlist = E_varlist
+	var value, ok = type_any.backref.(*Type_varlist)
+	if ok {
+		output = value
+	}
+	return output
+}
+
+// A_cast_varlist
+func A_cast_varlist(
+	value *Type_varlist) *Type_any {
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_clone_varlist
+func V_clone_varlist(
+	value *Type_varlist) *Type_varlist {
+	var output *Type_varlist = V_create_varlist()
+	return output
+}
+
+// V_copy_varlist
+func V_copy_varlist(
+	type_anylist *Type_anylist,
+	value *Type_varlist) *Type_varlist {
+	var output *Type_varlist = E_varlist
+	return output
+}
+
+// A_copy_varlist
+func A_copy_varlist(
+	type_anylist *Type_anylist,
+	type_any *Type_any) *Type_any {
+	var value *Type_varlist = V_cast_varlist(
+		type_any)
+	var copy_value *Type_varlist = V_copy_varlist(
+		type_anylist,
+		value)
+	var output *Type_any = copy_value.P_any
+	return output
+}
+
+// V_new_varlist
+func V_new_varlist(
+	type_anylist *Type_anylist) *Type_varlist {
+	var output *Type_varlist = V_copy_varlist(
+		type_anylist,
+		E_varlist)
+	return output
+}
+
+// A_new_varlist
+func A_new_varlist(
+	type_anylist *Type_anylist) *Type_any {
+	var value *Type_varlist = V_new_varlist(
+		type_anylist)
+	var output *Type_any = value.P_any
+	return output
+}
+
+// V_get_indexn_varlist
+func V_get_indexn_varlist(
+	indexn int,
+	value *Type_varlist) *Type_var {
+	var output *Type_var = E_var
+	var listitem []*Type_var = value.P_listvar
+	if len(listitem) <= indexn {
+		var offsetn int = indexn -
+			1
+		var item *Type_var = listitem[offsetn]
+		output = item
+	}
+	return output
+}
+
+// A_get_indexn_varlist
+func A_get_indexn_varlist(
+	indexn int,
+	type_any *Type_any) *Type_any {
+	var value *Type_varlist = V_cast_varlist(
+		type_any)
+	var item *Type_var = V_get_indexn_varlist(
+		indexn,
+		value)
+	var output *Type_any = item.P_any
+	return output
+}
+
+// V_listany_varlist
+func V_listany_varlist(
+	value *Type_varlist) []*Type_any {
+	var output []*Type_any = []*Type_any{}
+	var listvar []*Type_var = value.P_listvar
+	for _, item := range listvar {
+		output = append(output, item.P_any)
+	}
+	return output
+}
+
+// A_listany_varlist
+func A_listany_varlist(
+	type_any *Type_any) []*Type_any {
+	var value *Type_varlist = V_cast_varlist(
+		type_any)
+	var output []*Type_any = V_listany_varlist(
+		value)
+	return output
+}
+
+// V_listany_from_listvar_varlist
+func V_listany_from_listvar_varlist(
+	listvar []*Type_var) []*Type_any {
+	var output []*Type_any = []*Type_any{}
+	for _, value := range listvar {
+		output = append(output, value.P_any)
+	}
+	return output
+}
+
+// F_varlist
+func F_varlist(
+	type_anylist *Type_anylist) *Type_varlist {
+	var output *Type_varlist = V_new_varlist(
+		type_anylist)
+	return output
+}
+
+var T_varlist *Type_type = V_constructor_type()
+var E_varlist *Type_varlist = V_constructor_varlist()
